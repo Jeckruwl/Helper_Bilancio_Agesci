@@ -47,3 +47,6 @@ L'interfaccia usa i colori e la struttura del restyling Emergent, con superfici 
 ## Prima nota
 
 Dalla dashboard apri **Mostra prima nota** per consultare le operazioni restituite dal Tool Bilancio per anno e contesto selezionati. La schermata è in sola lettura, con ricerca e pulsante Aggiorna; non modifica né elimina movimenti. Alcune operazioni possono essere raggruppate dal Tool. È necessaria la connessione: le operazioni non vengono memorizzate offline.
+
+### Ricevuta facoltativa
+Nella nuova operazione si può scegliere una foto dalla fotocamera oppure un file immagine o PDF. Dopo il salvataggio confermato sul Tool, l’app propone un nome generato da data, entrata/uscita, importo e descrizione e offre la condivisione tramite il dispositivo o il download. La condivisione non è un allegato al Tool e l’app non può verificare il salvataggio su Drive. La ricevuta rimane temporaneamente in memoria: chiudendo o ricaricando la pagina non è conservata. Per la condivisione di file servono HTTPS e un browser compatibile; Drive deve comparire tra le destinazioni del dispositivo.

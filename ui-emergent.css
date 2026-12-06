@@ -250,3 +250,5 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
 @media(max-width:700px){.ledger-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.ledger-filters .field:first-child{grid-column:1/-1}.ledger-table-wrap{overscroll-behavior-x:contain}.ledger-controls input{width:0}}
 
 #ledgerStatus:empty{display:none}
+.receipt-field{display:flex;align-items:center;gap:8px;min-width:0}.receipt-field .btn{padding:6px 10px;font-size:13px;white-space:nowrap}.receipt-field span{font-size:12px;color:var(--muted)}.receipt-actions{display:flex;flex-wrap:wrap;gap:8px}.receipt-actions button{min-height:42px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--txt);font:inherit;font-weight:600;cursor:pointer}.receipt-actions button:focus-visible{outline:3px solid #fdc500;outline-offset:2px}.receipt-dialog p{margin-bottom:14px}.receipt-dialog [hidden]{display:none}
+@media(max-width:700px){#tab-nuova>.receipt-field{flex:none;min-height:32px}#tab-nuova .receipt-field .btn{min-height:32px;padding:4px 8px}}

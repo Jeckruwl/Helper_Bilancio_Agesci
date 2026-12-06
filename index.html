@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=88">
+<link rel="stylesheet" href="ui-emergent.css?v=89">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -326,6 +326,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
       <div class="grid2 paired-fields"><div class="field"><label for="fTipo">Tipologia *</label><select id="fTipo"></select></div><div class="field"><label for="fImporto">Importo (€) *</label><input id="fImporto" type="number" step="0.01" min="0.01" placeholder="0,00"></div></div>
       <div class="field"><label for="fDesc">Descrizione *</label><input id="fDesc" placeholder="Descrivi l'operazione"></div>
       <div class="grid2"><div class="field"><label for="fCat">Categoria</label><select id="fCat"><option value="">— Nessuna —</option></select></div><div class="field"><label class="note-label" for="fNote"><span>Note</span><span class="muted" id="noteCount">0/150</span></label><input id="fNote" maxlength="150" placeholder="Facoltative"></div></div>
+      <div class="receipt-field" id="receiptField"><button type="button" class="btn ghost" id="receiptChoose">Aggiungi ricevuta (facoltativa)</button><span id="receiptSelected" aria-live="polite"></span></div>
       <div class="field hidden" id="unitaField"><label for="fUnita">Unità</label><select id="fUnita"></select></div>
 
 
@@ -389,6 +390,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
   <section class="map-side"><h3>Categorie</h3><input id="mapSearchCategories" type="search" placeholder="Cerca" aria-label="Cerca categoria"><div id="mapCategories" class="map-palette"></div></section>
  </div>
 </section>
+<dialog class="map-confirm-dialog receipt-dialog" id="receiptPicker" aria-labelledby="receiptPickerTitle"><h2 id="receiptPickerTitle">Aggiungi ricevuta</h2><p>Scegli come aggiungere il file. La ricevuta non viene inviata al Tool Bilancio.</p><div class="receipt-actions"><button type="button" id="receiptCamera">Scatta foto</button><button type="button" id="receiptFile">Scegli file</button><button type="button" id="receiptRemove" hidden>Rimuovi ricevuta</button><button type="button" id="receiptPickerClose">Chiudi</button></div></dialog>
+<dialog class="map-confirm-dialog receipt-dialog" id="receiptShareDialog" aria-labelledby="receiptShareTitle"><h2 id="receiptShareTitle">Operazione salvata</h2><p>La ricevuta non è allegata al Tool Bilancio. Condividila su Drive scegliendo la cartella, oppure scaricala. Il completamento della condivisione non può essere verificato dall’app.</p><p id="receiptFilename"></p><p id="receiptShareStatus" role="status" aria-live="polite"></p><div class="receipt-actions"><button type="button" id="receiptShare">Condividi ricevuta</button><button type="button" id="receiptDownload">Scarica ricevuta</button><button type="button" id="receiptDone">Chiudi</button></div></dialog>
+<input type="file" id="receiptCameraInput" accept="image/*" capture="environment" hidden><input type="file" id="receiptFileInput" accept="image/*,application/pdf,.pdf" hidden>
 <dialog class="map-confirm-dialog" id="mapConfirmDialog" aria-labelledby="mapConfirmTitle" aria-describedby="mapConfirmText">
  <h2 id="mapConfirmTitle">Conferma eliminazione</h2><p id="mapConfirmText"></p>
  <div class="map-confirm-actions"><button type="button" id="mapConfirmCancel">Annulla</button><button type="button" id="mapConfirmAccept">Elimina</button></div>
@@ -982,13 +986,16 @@ function clearCorrectedFieldErrors(){ requiredFieldIds.forEach(id=>{if($(id).cla
 function clearFieldErrors(){ requiredFieldIds.forEach(id=>markRequiredField(id,false)); }
 requiredFieldIds.forEach(id=>{ ["input","change"].forEach(event=>$(id).addEventListener(event,clearCorrectedFieldErrors)); });
 function updatePayloadPreview(){ $("noteCount").textContent=$("fNote").value.length+"/150"; }
+let operationSaving=false;
 async function saveOperation(duplicateAfter=false){
+  if(operationSaving)return false;
   hideMsg("saveMsg");
   const {voce, contoObj}=readForm();
   requiredFieldIds.forEach(id=>markRequiredField(id,requiredFieldMissing(id)));
   const errs=validateForm(voce, contoObj);
   if(errs.length){ showMsg("saveMsg",""+errs.join(" "),"err"); return false; }
-  $("btnSave").disabled=true;
+  const receiptSnapshot=window.receiptSnapshot?.();
+  operationSaving=true; $("btnSave").disabled=true; $("btnSaveDup").disabled=true;
   try{
     const req=buildReq(voce.idconto);
     const res=await api("/api/vocecassa/save",{body:{req, vocecassa:voce}});
@@ -1001,12 +1008,13 @@ async function saveOperation(duplicateAfter=false){
       $("fDesc").value=""; $("fImporto").value="";
     }
     updatePayloadPreview();
+    try{ window.receiptAfterSave?.(receiptSnapshot,voce); }catch(error){ showMsg("saveMsg","Operazione salvata, ma impossibile preparare la ricevuta. Non salvare di nuovo l’operazione.","err"); }
     return true;
   }catch(err){
     showMsg("saveMsg","Errore: "+err.message,"err");
     pushHistory({data:voce.data_operazione, descrizione:voce.descrizione, tipo:state.tipo, importo:state.tipo==="i"?voce.e_importo:voce.u_importo, conto:voce.conto, ok:false, error:err.message});
     return false;
-  }finally{ $("btnSave").disabled=false; }
+  }finally{ operationSaving=false; $("btnSave").disabled=false; $("btnSaveDup").disabled=false; }
 }
 function pushHistory(h){
   let hist=JSON.parse(localStorage.getItem(LS.hist)||"[]");
@@ -1097,7 +1105,7 @@ function invalidateNavigation(){
 }
 function navEntry(){ const n=history.state?.abaNavigation; return n?.session===navSession?n:null; }
 function pushView(view){ history.pushState({...history.state,abaNavigation:{session:navSession,view}},""); }
-function closeOperation(){ cancelTemplateEdit(); $("appCard").classList.add("hidden"); $("btnAdd").setAttribute("aria-expanded","false"); document.body.classList.remove("modal-open","keyboard-open"); if(state.user) $("btnAdd").focus(); }
+function closeOperation(){ window.receiptClear?.(); cancelTemplateEdit(); $("appCard").classList.add("hidden"); $("btnAdd").setAttribute("aria-expanded","false"); document.body.classList.remove("modal-open","keyboard-open"); if(state.user) $("btnAdd").focus(); }
 let operationViewportHeight=0;
 function showOperation(resetDate){ operationViewportHeight=window.visualViewport?.height || window.innerHeight; $("appCard").classList.remove("hidden"); $("btnAdd").setAttribute("aria-expanded","true"); document.body.classList.add("modal-open"); if(resetDate){ $("fData").value=isoToInputDate(new Date()); clearFieldErrors(); } }
 function updateKeyboardViewport(){
@@ -1166,7 +1174,7 @@ document.querySelectorAll("#tipoToggle button").forEach(b=>b.onclick=()=>setTipo
 $("btnSave").onclick=()=>saveOperation(false);
 $("btnSaveDup").onclick=()=>saveOperation(true);
 $("btnSaveTpl").onclick=saveCurrentAsTemplate;
-$("btnClear").onclick=()=>{ ["fDesc","fImporto","fNote"].forEach(id=>$(id).value=""); $("fTipo").value=""; clearFieldErrors(); updatePayloadPreview(); };
+$("btnClear").onclick=()=>{ window.receiptClear?.(); ["fDesc","fImporto","fNote"].forEach(id=>$(id).value=""); $("fTipo").value=""; clearFieldErrors(); updatePayloadPreview(); };
 /* ---------- PWA: service worker + installazione ---------- */
 if("serviceWorker" in navigator){
   window.addEventListener("load", ()=>{
@@ -1219,6 +1227,7 @@ window.addEventListener("storage", (e)=>{
 /* Modifica del modello: campi, selezioni e stato indipendenti dalla nuova operazione. */
 (function initTemplateEditor(){
   const form=$("tab-nuova").cloneNode(true); form.id="edit-fields";
+  form.querySelector("#receiptField")?.remove();
   form.querySelectorAll("[id]").forEach(el=>{el.id="edit-"+el.id;});
   form.querySelectorAll("label[for]").forEach(el=>{el.htmlFor="edit-"+el.htmlFor;});
   const nameField=document.createElement("div"); nameField.className="field";
@@ -1425,5 +1434,6 @@ window.addEventListener("storage", (e)=>{
 <script src="bank-import-v10.js"></script>
 <script src="categories.js"></script>
 <script src="ledger.js?v=87"></script>
+<script src="receipt.js?v=1"></script>
 </body>
 </html>
