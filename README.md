@@ -46,7 +46,9 @@ L'interfaccia usa i colori e la struttura del restyling Emergent, con superfici 
 
 ## Prima nota
 
-Dalla dashboard apri **Mostra prima nota** per consultare le operazioni restituite dal Tool Bilancio per anno e contesto selezionati. La schermata è in sola lettura, con ricerca e pulsante Aggiorna; non modifica né elimina movimenti. Alcune operazioni possono essere raggruppate dal Tool. È necessaria la connessione: le operazioni non vengono memorizzate offline.
+Dalla dashboard apri **Mostra prima nota** per consultare le operazioni restituite dal Tool Bilancio per anno e contesto selezionati. La schermata offre ricerca, aggiornamento, modifica ed eliminazione delle operazioni ordinarie quando consentito dal contesto. Alcune operazioni possono essere raggruppate dal Tool. È necessaria la connessione: le operazioni non vengono memorizzate offline.
 
 ### Ricevuta facoltativa
 Nella nuova operazione si può scegliere una foto dalla fotocamera oppure un file immagine o PDF. Prima del salvataggio l’app cerca i codici R nella prima nota visibile e aggiunge il successivo alle note e al nome generato della ricevuta. Dopo il salvataggio confermato tenta la condivisione automatica; se il browser la blocca, sono disponibili un nuovo tentativo o il download. La numerazione è locale e non garantisce unicità tra dispositivi: gli utenti possono vedere solo una parte della prima nota e due salvataggi contemporanei possono scegliere lo stesso codice. La condivisione non è un allegato al Tool e l’app non può verificare il salvataggio su Drive. La ricevuta rimane temporaneamente in memoria: chiudendo o ricaricando la pagina non è conservata. Per la condivisione di file servono HTTPS e un browser compatibile; Drive deve comparire tra le destinazioni del dispositivo.
+
+Le operazioni ordinarie modificabili nella prima nota possono essere modificate o eliminate con conferma. Saldi iniziali, movimenti raggruppati e casi speciali rimangono esclusi. Se l’esito non è verificabile, l’app blocca altre modifiche nello stesso contesto finché l’utente non controlla sul Tool.

@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=90">
+<link rel="stylesheet" href="ui-emergent.css?v=91">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -404,6 +404,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
  <colgroup><col class="ledger-col-date"><col class="ledger-col-description"><col class="ledger-col-type"><col class="ledger-col-category"><col class="ledger-col-amount"><col class="ledger-col-amount"><col class="ledger-col-notes"></colgroup>
  <thead><tr class="ledger-summary"><td colspan="3" aria-hidden="true"></td><th scope="col">Saldo iniziale <strong id="ledgerOpening">—</strong></th><th scope="col" class="ledger-amount-heading">Totale entrate <strong id="ledgerIncome">—</strong></th><th scope="col" class="ledger-amount-heading">Totale uscite <strong id="ledgerExpense">—</strong></th><th scope="col">Saldo finale <strong id="ledgerClosing">—</strong></th></tr><tr><th scope="col">Data</th><th scope="col">Descrizione</th><th scope="col">Tipologia</th><th scope="col">Categoria</th><th scope="col" class="ledger-amount-heading">Entrata</th><th scope="col" class="ledger-amount-heading">Uscita</th><th scope="col">Note</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
 </section>
+<dialog id="ledgerEditDialog" class="map-confirm-dialog ledger-edit-dialog" aria-labelledby="ledgerEditTitle"><h2 id="ledgerEditTitle">Modifica operazione</h2><form id="ledgerEditForm"><div class="ledger-edit-grid"><label>Data <input id="leDate" type="date" required></label><label>Conto <select id="leAccount" required></select></label><label>Operazione <select id="leDirection"><option value="i">Entrata</option><option value="o">Uscita</option></select></label><label>Importo <input id="leAmount" type="number" min="0.01" step="0.01" required></label><label>Tipologia <select id="leType" required></select></label><label>Categoria <select id="leCategory"></select></label><label>Unità <select id="leUnit"></select></label><label>Descrizione <input id="leDescription" required></label><label>Note <textarea id="leNote" maxlength="150"></textarea></label></div><p id="leStatus" role="status"></p><div class="receipt-actions"><button type="submit" id="leSave">Salva modifiche</button><button type="button" id="leCancel">Annulla</button></div></form></dialog>
+<dialog id="ledgerDeleteDialog" class="map-confirm-dialog" aria-labelledby="ledgerDeleteTitle"><h2 id="ledgerDeleteTitle">Elimina operazione</h2><p id="ledgerDeleteText"></p><p id="ledgerDeleteStatus" role="status"></p><div class="receipt-actions"><button type="button" id="ledgerDeleteConfirm">Elimina</button><button type="button" id="ledgerDeleteCancel">Annulla</button></div></dialog>
 <section id="categoriesScreen" class="categories-screen hidden" role="dialog" aria-modal="true" aria-labelledby="categoriesTitle" tabindex="-1">
  <div class="categories-inner"><header class="categories-header"><button type="button" class="categories-back" id="categoriesBack" aria-label="Torna alla dashboard">←</button><div><h2 id="categoriesTitle">Gestione categorie</h2><p>Modifica le categorie del Tool Bilancio nel contesto selezionato.</p></div></header>
  <div class="categories-controls"><input type="search" id="categoriesSearch" placeholder="Cerca una categoria" aria-label="Cerca categoria"><button type="button" class="btn" id="categoriesAdd">Aggiungi categoria</button></div>
@@ -1442,7 +1444,7 @@ window.addEventListener("storage", (e)=>{
 <script src="mapping-v15.js"></script>
 <script src="bank-import-v10.js"></script>
 <script src="categories.js"></script>
-<script src="ledger.js?v=87"></script>
+<script src="ledger.js?v=91"></script>
 <script src="receipt.js?v=2"></script>
 </body>
 </html>

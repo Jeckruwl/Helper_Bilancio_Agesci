@@ -1,8 +1,9 @@
-/* Prima nota in sola lettura. Filtri locali alla schermata, dati sempre dal Tool. */
+/* Prima nota: lettura e modifica delle operazioni ordinarie del Tool. */
 (function(){
   'use strict';
   const $l=id=>document.getElementById(id),screen=$l('ledgerScreen'),status=$l('ledgerStatus'),list=$l('ledgerRows'),year=$l('ledgerYear'),account=$l('ledgerAccount'),unit=$l('ledgerUnit');
   let rows=[],accounts=[],categories=[],marker=null,version=0,context=null,ready=false;
+  let actionRow=null,busy=false,editTypes={i:[],o:[]};
   const key=()=>JSON.stringify([state.user?.userInfo?.codiceSocio??null,state.year?.value??null,state.incarico?.tipoIncarico??null,state.incarico?.accessoTipo??null,state.incarico?.dati?.creg??null,state.incarico?.dati?.czona??null,state.incarico?.dati?.ord??null,state.incarico?.codiceUnita??null,state.unita?.cun??null,state.unita?.prog??null]);
   const canChooseUnit=()=>!!state.incarico&&[3,4].includes(state.incarico.accessoTipo)&&Array.isArray(state.incarico.dati?.unita)&&state.incarico.dati.unita.length>0;
   const date=s=>{if(!s)return '—';const m=String(s).match(/^(\d{4})-(\d\d)-(\d\d)/);return m?m[3]+'/'+m[2]+'/'+m[1]:String(s);};
@@ -44,7 +45,7 @@
     const q=$l('ledgerSearch').value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it');
     movements.forEach(r=>{const tr=document.createElement('tr');const values=amounts(r),e=amount(r.e_importo),u=amount(r.u_importo);if(!values)complete=false;else{income+=values.e;expense+=values.u;}
       if(q&&!String([r.descrizione,r.note,r.e_descrizionetipo,r.u_descrizionetipo,category(r),date(r.data_operazione)].join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it').includes(q))return;
-      cell(tr,date(r.data_operazione),'ledger-date');cell(tr,r.descrizione);cell(tr,r.e_descrizionetipo||r.u_descrizionetipo);cell(tr,category(r));cell(tr,e!==null&&e!==0?fmtEUR(e):'—','ledger-in');cell(tr,u!==null&&u!==0?fmtEUR(u):'—','ledger-out');cell(tr,r.note);list.append(tr);
+      cell(tr,date(r.data_operazione),'ledger-date');cell(tr,r.descrizione);addActions(tr.lastElementChild,r);cell(tr,r.e_descrizionetipo||r.u_descrizionetipo);cell(tr,category(r));cell(tr,e!==null&&e!==0?fmtEUR(e):'—','ledger-in');cell(tr,u!==null&&u!==0?fmtEUR(u):'—','ledger-out');cell(tr,r.note);list.append(tr);
     });
     $l('ledgerIncome').textContent=complete?fmtEUR(income/100):'—';$l('ledgerExpense').textContent=complete?fmtEUR(expense/100):'—';
     // Un saldo ha significato certo solo per un conto selezionato con una sola riga iniziale.
@@ -54,7 +55,84 @@
     status.textContent=movements.length?(q&&!list.children.length?'Nessuna operazione corrisponde alla ricerca.':''):'Nessuna operazione per la selezione corrente.';
     if(!complete)status.textContent+=' Totali non disponibili: alcuni importi mancano o non sono validi.';
     if(account.value&&!opening)status.textContent+=' Saldo iniziale non disponibile o non univoco per il conto selezionato.';
+    if(isLocked()){const p=document.createElement('span');p.textContent=' Esito modifica non confermato. Verifica sul Tool Bilancio prima di continuare. ';const b=document.createElement('button');b.type='button';b.textContent='Ho verificato sul Tool';b.onclick=()=>{try{localStorage.removeItem(lockKey());render();}catch(_){}};status.append(p,b);}
   }
+  const lockKey=()=> 'ab_ledger_uncertain:'+key()+':'+year.value+':'+unit.value;
+  function isLocked(){try{return localStorage.getItem(lockKey())==='1';}catch(_){return true;}}
+  function allowed(r){
+    if(readOnlyRole()||!state.years.some(y=>String(y.value)===year.value))return false;
+    if(!Number.isSafeInteger(Number(r.id))||Number(r.id)<=0||!Number.isSafeInteger(Number(r.idconto))||Number(r.idconto)<=0)return false;
+    if(r.is_saldoiniziale||r.is_saldo_totale||r.isdummy||r.is_raccolta_fondi||r.is_movimento_rf||r.idRaccoltaFondi||r.idconto_movimento||r.consolidata||r.conto_no_longer_active)return false;
+    const req=reqForSelection(Number(r.idconto));
+    if(state.incarico?.tipoIncarico===3&&(!req.codiceUnita||String(r.unita_codice||'')!==String(req.codiceUnita)))return false;
+    return true;
+  }
+  function addActions(td,r){
+    if(!allowed(r))return;const wrap=document.createElement('div');wrap.className='ledger-row-actions';
+    for(const [name,fn,cls] of [['Modifica',openEdit,''],['Elimina',openDelete,'ledger-delete']]){const b=document.createElement('button');b.type='button';b.textContent=name;b.className=cls;b.disabled=busy||isLocked();b.setAttribute('aria-label',name+' operazione '+(r.descrizione||''));b.onclick=()=>fn(r);wrap.append(b);}td.append(wrap);
+  }
+  function dialogClose(id){if(!busy)$l(id).close();}
+  function typeOptions(){
+    const dir=$l('leDirection').value,sel=$l('leType'),old=sel.value;sel.replaceChildren();option(sel,'','— Seleziona tipologia —');
+    const level=state.incarico?.tipoIncarico===1?'z':'g';
+    editTypes[dir].filter(t=>t.selezionabile!==false&&(!t.gruppoZona||t.gruppoZona===level)).forEach(t=>option(sel,t.value,t.label));sel.value=old;
+  }
+  async function openEdit(row){
+    if(busy||isLocked()||!allowed(row))return;actionRow={...row};const d=$l('ledgerEditDialog');$l('leStatus').textContent='Caricamento tipologie…';$l('leSave').disabled=true;d.showModal();
+    const run=version,c=key(),y=year.value;
+    try{const [i,o]=await Promise.all([api('/api/vocecassa/tipi_entrata?all=false&rendicontoId='+encodeURIComponent(y),{method:'GET'}),api('/api/vocecassa/tipi_uscita?all=false&rendicontoId='+encodeURIComponent(y),{method:'GET'})]);if(!d.open||!isCurrent(run,c)||y!==year.value)return;if(!Array.isArray(i)||!Array.isArray(o))throw Error();editTypes={i,o};
+      $l('leDate').value=String(row.data_operazione||'').slice(0,10);$l('leDescription').value=row.descrizione||'';$l('leNote').value=row.note||'';
+      const dir=Number(row.e_importo)>0?'i':'o';$l('leDirection').value=dir;$l('leAmount').value=dir==='i'?row.e_importo:row.u_importo;typeOptions();$l('leType').value=String(dir==='i'?row.e_idtipo:row.u_idtipo);
+      $l('leAccount').replaceChildren();for(const a of accounts)option($l('leAccount'),a.value,a.label||a.value);$l('leAccount').value=String(row.idconto);
+      $l('leCategory').replaceChildren();option($l('leCategory'),'','— Nessuna —');for(const a of categories)option($l('leCategory'),a.value,a.label||a.value);$l('leCategory').value=String(row.idcategoria||'');
+      $l('leUnit').replaceChildren();const choices=state.incarico?.dati?.unita||[];option($l('leUnit'),'','— Nessuna —');for(const u of choices)option($l('leUnit'),String(u.cun)+String(u.prog),u.nome||String(u.cun)+String(u.prog));
+      if(row.unita_codice&&![...$l('leUnit').options].some(x=>x.value===String(row.unita_codice)))option($l('leUnit'),row.unita_codice,row.unitaFullName||row.unita_nome||row.unita_codice);
+      $l('leUnit').value=row.unita_codice||'';$l('leUnit').disabled=!canChooseUnit();
+      if(!$l('leType').value||!$l('leAccount').value||(row.idcategoria&&!$l('leCategory').value)){ $l('leStatus').textContent='Conto, categoria o tipologia non disponibili nel contesto: modifica non consentita.';return; }
+      $l('leStatus').textContent='';$l('leSave').disabled=false;
+    }catch(e){if(d.open)$l('leStatus').textContent='Impossibile caricare le tipologie. Riprova.';}
+  }
+  function openDelete(row){if(busy||isLocked()||!allowed(row))return;actionRow={...row};$l('ledgerDeleteText').textContent='Eliminare l’operazione «'+(row.descrizione||'')+'»? L’azione è irreversibile.';$l('ledgerDeleteStatus').textContent='';$l('ledgerDeleteDialog').showModal();}
+  function formRow(){
+    const r=actionRow,dir=$l('leDirection').value,ty=editTypes[dir].find(x=>String(x.value)===$l('leType').value),acc=accounts.find(x=>String(x.value)===$l('leAccount').value),cat=categories.find(x=>String(x.value)===$l('leCategory').value);
+    const date=$l('leDate').value,desc=$l('leDescription').value.trim(),v=Number($l('leAmount').value),yr=(state.allYears||[]).find(y=>String(y.value)===year.value);
+    if(!r||!ty||!acc||!date||!desc||!Number.isFinite(v)||v<=0)throw Error('Compila tutti i campi obbligatori.');
+    if((yr?.start&&date<String(yr.start).slice(0,10))||(yr?.end&&date>String(yr.end).slice(0,10)))throw Error('La data deve rientrare nell’anno selezionato.');
+    if((acc.data_inizio_attivita&&date<String(acc.data_inizio_attivita).slice(0,10))||(acc.data_fine_attivita&&date>String(acc.data_fine_attivita).slice(0,10)))throw Error('Data fuori dal periodo di attività del conto.');
+    const uc=$l('leUnit').value,u=(state.incarico?.dati?.unita||[]).find(x=>String(x.cun)+String(x.prog)===uc);
+    const out={...r,idconto:Number(acc.value),conto:acc.label,data_operazione:date+'T00:00:00.000Z',descrizione:desc,idcategoria:cat?Number(cat.value):null,categoria:cat?.label||null,note:$l('leNote').value,unita_codice:uc||null,unita_nome:u?.nome||(uc===String(r.unita_codice||'')?r.unita_nome:null),unita_codice_orig:r.unita_codice||null};
+    out.e_importo=dir==='i'?v:null;out.u_importo=dir==='o'?v:null;
+    const previousDir=Number(r.e_importo)>0?'i':'o',previousType=previousDir==='i'?r.e_idtipo:r.u_idtipo;
+    if(dir!==previousDir||String(previousType)!==String(ty.value)){
+      if(ty.codice==='C.2'&&Number(String(yr?.label||'').split('-')[1])>=25)throw Error('Tipologia C.2 non selezionabile per questo anno.');
+      for(const d of ['i','o']){const prefix=d==='i'?'e':'u';out[prefix+'_idtipo']=d===dir?Number(ty.value):null;out[prefix+'_descrizionetipo']=d===dir?ty.label:null;out[prefix+'_codicetipo']=d===dir?(ty.codice||null):null;out[d==='i'?'tipoEntrataMinisteroId':'tipoUscitaMinisteroId']=d===dir?(ty.voceMinisteroId??null):null;}
+    }
+    return out;
+  }
+  async function mutate(kind){
+    const out=$l(kind==='save'?'leStatus':'ledgerDeleteStatus');if(busy||isLocked()||!actionRow||!allowed(actionRow))return;
+    let edited;try{if(kind==='save')edited=formRow();}catch(e){out.textContent=e.message;return;}
+    busy=true;const c=key(),run=version,y=year.value,lock=lockKey(),row={...actionRow},req=reqForSelection(Number(row.idconto));out.textContent='Verifica permessi…';$l('leSave').disabled=true;$l('ledgerDeleteConfirm').disabled=true;
+    try{
+      const editable=editableResult(await postReq('/api/rendiconto/checkifnoteditable',{...req,contoid:0}));
+      if(!isCurrent(run,c)||year.value!==y||!allowed(row))throw Error('Contesto cambiato: nessuna operazione inviata.');
+      if(!editable)throw Error('Anno non modificabile: nessuna operazione inviata.');
+      try{localStorage.setItem(lock,'1');}catch(e){throw Error('Impossibile registrare lo stato di sicurezza: nessuna operazione inviata.');}
+      const result=await api(kind==='save'?'/api/vocecassa/save':'/api/vocecassa/delete',{body:kind==='save'?{req,vocecassa:edited}:{req,voceCassaToDeleteId:Number(row.id)}});
+      if(typeof result==='string'&&!/^\d+$/.test(result)){localStorage.removeItem(lock);out.textContent='Il Tool ha rifiutato la richiesta: '+result;return;}
+      if(kind==='save'?(!result||typeof result!=='object'||Number(result.id)!==Number(row.id)):Number(result)!==Number(row.id))throw Error('Risposta non confermata');
+      const refresh=await postReq('/api/vocecassa/listbyparams',{...reqForSelection(account.value?Number(account.value):0),loadMovimentiGroupedRF:true});
+      if(!isCurrent(run,c)||year.value!==y||!Array.isArray(refresh))throw Error('Aggiornamento non confermato');
+      const saved=refresh.find(x=>Number(x.id)===Number(row.id));
+      if(kind==='delete'?!!saved:(!saved||String(saved.descrizione)!==edited.descrizione||String(saved.note||'')!==edited.note||Number(saved.idconto)!==edited.idconto||String(saved.data_operazione||'').slice(0,10)!==edited.data_operazione.slice(0,10)||Number(saved.e_idtipo||saved.u_idtipo)!==Number(edited.e_idtipo||edited.u_idtipo)||Math.abs(Number(saved.e_importo||saved.u_importo)-Number(edited.e_importo||edited.u_importo))>0.001||String(saved.idcategoria||'')!==String(edited.idcategoria||'')||String(saved.unita_codice||'')!==String(edited.unita_codice||'')))throw Error('Modifica non verificata');
+      localStorage.removeItem(lock);rows=refresh.slice().sort((a,b)=>String(b.data_operazione||'').localeCompare(String(a.data_operazione||'')));ready=true;busy=false;$l(kind==='save'?'ledgerEditDialog':'ledgerDeleteDialog').close();actionRow=null;render();
+    }catch(e){out.textContent=isLocked()?'Esito non confermato. Verifica sul Tool prima di riprovare.':e.message;}
+    finally{busy=false;$l('leSave').disabled=false;$l('ledgerDeleteConfirm').disabled=false;}
+  }
+  $l('leDirection').addEventListener('change',()=>{typeOptions();$l('leType').value='';});
+  $l('ledgerEditForm').addEventListener('submit',e=>{e.preventDefault();mutate('save');});
+  $l('ledgerDeleteConfirm').onclick=()=>mutate('delete');$l('leCancel').onclick=()=>dialogClose('ledgerEditDialog');$l('ledgerDeleteCancel').onclick=()=>dialogClose('ledgerDeleteDialog');
+  for(const id of ['ledgerEditDialog','ledgerDeleteDialog'])$l(id).addEventListener('cancel',e=>{if(busy)e.preventDefault();});
   function isCurrent(run,c){return run===version&&c===key()&&!screen.classList.contains('hidden');}
   async function loadRows(run,c){
     clear();status.textContent='Caricamento delle operazioni…';
@@ -67,7 +145,7 @@
     const req=reqForSelection(0);try{const [ac,cat]=await Promise.all([postReq('/api/conto/listbyparams',{...req,loadAllByZona:false}),postReq('/api/vocecassa/categorie',req).catch(()=>[])]);if(!isCurrent(run,c))return;if(!Array.isArray(ac)||!Array.isArray(cat))throw Error();accounts=ac.filter(x=>x&&x.isdummy!==true&&x.isdummy!==1&&x.value!=null);categories=cat;accounts.sort((a,b)=>String(a.label||'').localeCompare(String(b.label||''),'it'));for(const a of accounts)option(account,a.value,a.label||a.value);if([...account.options].some(o=>o.value===selected))account.value=selected;account.disabled=false;await loadRows(run,c);}
     catch(e){if(isCurrent(run,c)){clear();status.textContent='Impossibile caricare conti e categorie. Verifica la connessione e riprova cambiando selezione.';}}
   }
-  function close(){version++;ready=false;rows=[];accounts=[];categories=[];context=null;list.replaceChildren();resetTotals();status.textContent='';screen.classList.add('hidden');document.querySelector('.wrap').inert=false;const b=$l('btnLedger');if(state.user&&!b.disabled)b.focus({preventScroll:true});}
+  function close(){if($l('ledgerEditDialog').open)$l('ledgerEditDialog').close();if($l('ledgerDeleteDialog').open)$l('ledgerDeleteDialog').close();actionRow=null;version++;ready=false;rows=[];accounts=[];categories=[];context=null;list.replaceChildren();resetTotals();status.textContent='';screen.classList.add('hidden');document.querySelector('.wrap').inert=false;const b=$l('btnLedger');if(state.user&&!b.disabled)b.focus({preventScroll:true});}
   window.ledgerUpdate=()=>{$l('btnLedger').disabled=!(state.user&&state.year);if(!screen.classList.contains('hidden')&&context!==key())close();};
   window.ledgerSessionLost=()=>{if(!screen.classList.contains('hidden'))close();window.ledgerUpdate();};
   $l('btnLedger').onclick=()=>{if(!state.user||!state.year)return;marker=Date.now().toString(36)+Math.random().toString(36).slice(2);history.pushState({...history.state,abaLedger:marker},'');document.querySelector('.wrap').inert=true;screen.classList.remove('hidden');$l('ledgerSearch').value='';initialize();screen.focus({preventScroll:true});loadContext();};
