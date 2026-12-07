@@ -45,7 +45,7 @@
     const q=$l('ledgerSearch').value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it');
     movements.forEach(r=>{const tr=document.createElement('tr');const values=amounts(r),e=amount(r.e_importo),u=amount(r.u_importo);if(!values)complete=false;else{income+=values.e;expense+=values.u;}
       if(q&&!String([r.descrizione,r.note,r.e_descrizionetipo,r.u_descrizionetipo,category(r),date(r.data_operazione)].join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it').includes(q))return;
-      cell(tr,date(r.data_operazione),'ledger-date');cell(tr,r.descrizione);addActions(tr.lastElementChild,r);cell(tr,r.e_descrizionetipo||r.u_descrizionetipo);cell(tr,category(r));cell(tr,e!==null&&e!==0?fmtEUR(e):'—','ledger-in');cell(tr,u!==null&&u!==0?fmtEUR(u):'—','ledger-out');cell(tr,r.note);list.append(tr);
+      cell(tr,date(r.data_operazione),'ledger-date');cell(tr,r.descrizione);cell(tr,r.e_descrizionetipo||r.u_descrizionetipo);cell(tr,category(r));cell(tr,e!==null&&e!==0?fmtEUR(e):'—','ledger-in');cell(tr,u!==null&&u!==0?fmtEUR(u):'—','ledger-out');const note=document.createElement('td');note.className='ledger-notes-cell';const noteWrap=document.createElement('div');noteWrap.className='ledger-notes-content';const text=document.createElement('span');text.className='ledger-note-text';text.textContent=r.note||'—';noteWrap.append(text);addActions(noteWrap,r);note.append(noteWrap);tr.append(note);list.append(tr);
     });
     $l('ledgerIncome').textContent=complete?fmtEUR(income/100):'—';$l('ledgerExpense').textContent=complete?fmtEUR(expense/100):'—';
     // Un saldo ha significato certo solo per un conto selezionato con una sola riga iniziale.
@@ -67,9 +67,13 @@
     if(state.incarico?.tipoIncarico===3&&(!req.codiceUnita||String(r.unita_codice||'')!==String(req.codiceUnita)))return false;
     return true;
   }
-  function addActions(td,r){
+  function addActions(container,r){
     if(!allowed(r))return;const wrap=document.createElement('div');wrap.className='ledger-row-actions';
-    for(const [name,fn,cls] of [['Modifica',openEdit,''],['Elimina',openDelete,'ledger-delete']]){const b=document.createElement('button');b.type='button';b.textContent=name;b.className=cls;b.disabled=busy||isLocked();b.setAttribute('aria-label',name+' operazione '+(r.descrizione||''));b.onclick=()=>fn(r);wrap.append(b);}td.append(wrap);
+    const icons={Modifica:'M12 20h9 M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z',Elimina:'M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 10v6 M14 10v6'};
+    for(const [name,fn,cls] of [['Modifica',openEdit,''],['Elimina',openDelete,'ledger-delete']]){
+      const b=document.createElement('button');b.type='button';b.className=cls;b.disabled=busy||isLocked();b.setAttribute('aria-label',name+' operazione '+(r.descrizione||''));b.title=name;
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',icons[name]);svg.append(path);b.append(svg);b.onclick=()=>fn(r);wrap.append(b);
+    }container.append(wrap);
   }
   function dialogClose(id){if(!busy)$l(id).close();}
   function typeOptions(){
