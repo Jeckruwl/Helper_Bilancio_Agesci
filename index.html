@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=97">
+<link rel="stylesheet" href="ui-emergent.css?v=98">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -313,7 +313,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
   <!-- APP -->
   <section class="card operation-screen hidden" id="appCard" tabindex="-1" role="dialog" aria-modal="true" aria-label="Operazione">
     <div class="operation-inner">
-    <header class="operation-header"><button type="button" class="desktop-back" id="operationBack" aria-label="Torna alla schermata precedente"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <header class="operation-header"><button type="button" class="desktop-back" id="operationBack" aria-label="Torna alla schermata precedente"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
     <div class="tabs">
       <button class="on" data-tab="nuova">Nuova operazione</button>
       <button data-tab="modelli">Modelli</button>
@@ -355,7 +355,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
     </div>
     <section class="card operation-screen hidden" id="editScreen" tabindex="-1" role="dialog" aria-modal="true" aria-label="Modifica modello">
       <div class="operation-inner" id="editInner">
-        <header class="operation-edit-header"><button type="button" class="desktop-back" id="editBack" aria-label="Torna ai modelli"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Modifica modello</h2></header>
+        <header class="operation-edit-header"><button type="button" class="desktop-back" id="editBack" aria-label="Torna ai modelli"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Modifica modello</h2></header>
         <div id="editFormSlot"></div>
         <div class="operation-footer"><button type="button" class="btn" id="editSave">Salva modifiche</button></div>
       </div>
@@ -363,7 +363,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
   </section>
 
 <section class="bank-screen hidden" id="bankScreen" role="dialog" aria-modal="true" aria-labelledby="bankTitle" tabindex="-1">
- <div class="bank-inner"><header class="bank-header"><button type="button" class="desktop-back" id="bankBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="bankTitle">Carica operazioni da estratto conto</h2></header>
+ <div class="bank-inner"><header class="bank-header"><button type="button" class="desktop-back" id="bankBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="bankTitle">Carica operazioni da estratto conto</h2></header>
  <p>Il PDF viene letto sul dispositivo. Controlla ogni movimento e assegna una tipologia prima del caricamento.</p>
  <div class="field"><label for="bankFile">Estratto conto PDF</label><input id="bankFile" type="file" accept="application/pdf,.pdf"></div>
  <div class="field"><label for="bankAccount">Conto di destinazione</label><select id="bankAccount"><option value="">— Seleziona conto —</option></select></div>
@@ -378,14 +378,14 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
  <p class="bank-back-help">Per tornare alla dashboard usa il tasto o il gesto indietro.</p></div>
 </section>
 <section id="mappingScreen" class="mapping-screen hidden" role="dialog" aria-modal="true" aria-labelledby="mappingTitle" tabindex="-1">
- <header class="map-header"><button type="button" id="mapClose" class="map-back" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="mappingTitle">Mappatura Tipologie</h2><div class="map-header-actions"><button type="button" id="mapFit">Centra</button><button type="button" id="mapExport">Esporta</button></div></header>
+ <header class="map-header"><button type="button" id="mapClose" class="map-back" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="mappingTitle">Mappatura Tipologie</h2><div class="map-header-actions"><button type="button" id="mapFit">Centra</button><button type="button" id="mapExport">Esporta</button></div></header>
  <p class="map-help">Collega i punti o tocca una linea per eliminarla. Shift e trascina per selezionare più schede.</p>
  <p class="map-local-note">Mappatura salvata solo su questo dispositivo.</p><p class="map-rotate-hint">Per più spazio, ruota il dispositivo in orizzontale.</p><p id="mapMessage" role="status" aria-live="polite"></p>
  <div class="map-toolbar" aria-label="Controlli grafo"><div class="map-grid-control"><button type="button" id="mapAlign">Allinea alla griglia</button><label title="Allinea automaticamente alla griglia"><input type="checkbox" id="mapSnap" aria-label="Allineamento automatico alla griglia"></label></div><button type="button" id="mapZoomOut" aria-label="Riduci zoom">−</button><button type="button" id="mapZoomReset" aria-label="Ripristina zoom">100%</button><button type="button" id="mapZoomIn" aria-label="Aumenta zoom">+</button><button type="button" id="mapLayerIn" class="map-layer on" aria-pressed="true">Grafo entrate</button><button type="button" id="mapLayerOut" class="map-layer" aria-pressed="false">Grafo uscite</button></div>
  <div class="map-workspace">
   <section class="map-side"><h3>Tipologie Scout</h3><input id="mapSearchTypes" type="search" placeholder="Cerca" aria-label="Cerca tipologia Scout"><div id="mapTypes" class="map-palette"></div></section>
   <div class="map-scroll" id="mapViewport" tabindex="0" aria-label="Area del grafo: trascina lo sfondo o usa le frecce per spostarti"><div id="mapExtent"><div id="mapBoard" class="map-board"><svg id="mapLines" aria-label="Collegamenti del grafo"></svg></div></div></div>
-  <section class="map-side"><h3>Categorie</h3><input id="mapSearchCategories" type="search" placeholder="Cerca" aria-label="Cerca categoria"><div id="mapCategories" class="map-palette"></div></section>
+  <section class="map-side"><h3>Categorie</h3><input id="mapSearchCategories" type="search" placeholder="Cerca" aria-label="Cerca categoria"><div class="map-new-category-panel"><button type="button" id="mapNewCategory" class="map-palette-item">Nuova categoria</button></div><div id="mapCategoryStatus" role="status"></div><button type="button" id="mapCategoryVerify" hidden>Ho verificato sul Tool</button><div id="mapCategories" class="map-palette"></div></section>
  </div>
 </section>
 <dialog class="map-confirm-dialog receipt-dialog" id="receiptPicker" aria-labelledby="receiptPickerTitle"><h2 id="receiptPickerTitle">Aggiungi ricevuta</h2><p>Scegli come aggiungere il file. La ricevuta non viene inviata al Tool Bilancio.</p><div class="receipt-actions"><button type="button" id="receiptCamera">Scatta foto</button><button type="button" id="receiptFile">Scegli file</button><button type="button" id="receiptRemove" hidden>Rimuovi ricevuta</button><button type="button" id="receiptPickerClose">Chiudi</button></div></dialog>
@@ -395,7 +395,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
  <div class="map-confirm-actions"><button type="button" id="mapConfirmCancel">Annulla</button><button type="button" id="mapConfirmAccept">Elimina</button></div>
 </dialog>
 <section id="ledgerScreen" class="ledger-screen hidden" role="dialog" aria-modal="true" aria-labelledby="ledgerTitle" tabindex="-1">
- <div class="ledger-inner"><header class="ledger-header"><button type="button" class="ledger-back" id="ledgerBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="ledgerTitle">Prima nota</h2></header>
+ <div class="ledger-inner"><header class="ledger-header"><button type="button" class="ledger-back" id="ledgerBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="ledgerTitle">Prima nota</h2></header>
  <div class="ledger-filters"><div class="field"><label for="ledgerYear">Anno sociale</label><select id="ledgerYear"></select></div><div class="field"><label for="ledgerAccount">Conto</label><select id="ledgerAccount" disabled><option value="">Tutti i conti</option></select></div><div class="field"><label for="ledgerUnit">Unità</label><select id="ledgerUnit"></select></div></div>
  <div class="ledger-controls"><label class="ledger-search-label" for="ledgerSearch">Cerca nelle operazioni</label><input type="search" id="ledgerSearch" placeholder="Cerca nelle operazioni" autocomplete="off"><button type="button" class="btn" id="ledgerReload">Aggiorna</button></div><p id="ledgerStatus" role="status" aria-live="polite"></p>
  <div class="ledger-table-wrap" tabindex="0" role="region" aria-label="Operazioni di prima nota, tabella scorrevole"><table class="ledger-table"><caption>Operazioni di prima nota</caption>
@@ -405,7 +405,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 <dialog id="ledgerEditDialog" class="map-confirm-dialog ledger-edit-dialog" aria-labelledby="ledgerEditTitle"><h2 id="ledgerEditTitle">Modifica operazione</h2><form id="ledgerEditForm"><div class="ledger-edit-grid"><label>Data <input id="leDate" type="date" required></label><label>Conto <select id="leAccount" required></select></label><label>Operazione <select id="leDirection"><option value="i">Entrata</option><option value="o">Uscita</option></select></label><label>Importo <input id="leAmount" type="number" min="0.01" step="0.01" required></label><label>Tipologia <select id="leType" required></select></label><label>Categoria <select id="leCategory"></select></label><label>Unità <select id="leUnit"></select></label><label>Descrizione <input id="leDescription" required></label><label>Note <textarea id="leNote" maxlength="150"></textarea></label></div><p id="leStatus" role="status"></p><div class="receipt-actions"><button type="submit" id="leSave">Salva modifiche</button><button type="button" id="leCancel">Annulla</button></div></form></dialog>
 <dialog id="ledgerDeleteDialog" class="map-confirm-dialog" aria-labelledby="ledgerDeleteTitle"><h2 id="ledgerDeleteTitle">Elimina operazione</h2><p id="ledgerDeleteText"></p><p id="ledgerDeleteStatus" role="status"></p><div class="receipt-actions"><button type="button" id="ledgerDeleteConfirm">Elimina</button><button type="button" id="ledgerDeleteCancel">Annulla</button></div></dialog>
 <section id="categoriesScreen" class="categories-screen hidden" role="dialog" aria-modal="true" aria-labelledby="categoriesTitle" tabindex="-1">
- <div class="categories-inner"><header class="categories-header"><button type="button" class="categories-back" id="categoriesBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div><h2 id="categoriesTitle">Gestione categorie</h2><p>Modifica le categorie del Tool Bilancio nel contesto selezionato.</p></div></header>
+ <div class="categories-inner"><header class="categories-header"><button type="button" class="categories-back" id="categoriesBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div><h2 id="categoriesTitle">Gestione categorie</h2><p>Modifica le categorie del Tool Bilancio nel contesto selezionato.</p></div></header>
  <div class="categories-controls"><input type="search" id="categoriesSearch" placeholder="Cerca una categoria" aria-label="Cerca categoria"><button type="button" class="btn" id="categoriesAdd">Aggiungi categoria</button></div>
  <div id="categoriesStatus" class="categories-status" role="status" aria-live="polite"></div><div id="categoriesList" class="categories-list"></div></div>
 </section>
@@ -1439,9 +1439,9 @@ window.addEventListener("storage", (e)=>{
   updateConnUI();
 })();
 </script>
-<script src="mapping-v15.js"></script>
+<script src="mapping-v15.js?v=98"></script>
 <script src="bank-import-v10.js"></script>
-<script src="categories.js"></script>
+<script src="categories.js?v=98"></script>
 <script src="ledger.js?v=92"></script>
 <script src="receipt.js?v=2"></script>
 </body>

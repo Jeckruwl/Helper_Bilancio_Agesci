@@ -15,13 +15,13 @@ vm.runInNewContext(fs.readFileSync('sw.js', 'utf8'), {self, caches, URL, Promise
   let task;
   handlers.install({waitUntil: p => task = p}); await task;
   assert(shell.includes('./index.html'));
-  assert(shell.includes('./ui-emergent.css?v=97'));
+  assert(shell.includes('./ui-emergent.css?v=98'));
   assert(shell.includes('./assets/body-bg.png'));
   assert(shell.includes('./assets/body-bg-inverted.png'));
-  assert(shell.includes('./categories.js'));
+  assert(shell.includes('./categories.js?v=98'));
   assert(shell.includes('./ledger.js?v=92'));
   assert(shell.includes('./receipt.js?v=2'));
-  assert(shell.includes('./mapping-v15.js'));
+  assert(shell.includes('./mapping-v15.js?v=98'));
   assert(shell.includes('./vendor/roboto/Roboto-variable.ttf'));
   assert(shell.includes('./vendor/roboto/Roboto-variable-italic.ttf'));
   assert(!shell.some(s => /ocr/i.test(s)));

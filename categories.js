@@ -25,7 +25,7 @@
     if(isLocked){const p=document.createElement('p');p.textContent='Esito non confermato. Verifica sul Tool Bilancio se la modifica è stata eseguita prima di continuare.';const button=document.createElement('button');button.type='button';button.className='btn ghost';button.textContent='Ho verificato sul Tool';button.disabled=busy;button.onclick=async()=>{button.disabled=true;try{await refresh();unlock();}catch(e){button.disabled=false;p.textContent='Impossibile aggiornare le categorie. Riprova dopo aver verificato sul Tool Bilancio.';}};status.append(p,button);}
     list.replaceChildren();const rows=state.categorie.filter(c=>norm(c.label).includes(norm($c('categoriesSearch').value)));
     if(!rows.length){const p=document.createElement('p');p.className='categories-empty';p.textContent='Nessuna categoria trovata.';list.append(p);return;}
-    rows.forEach(row=>{const card=document.createElement('article');card.className='category-row';const info=document.createElement('div');info.className='category-info';const name=document.createElement('strong');name.textContent=row.label;info.append(name);if(row.unitaFullName){const u=document.createElement('span');u.textContent=row.unitaFullName;info.append(u);}const actions=document.createElement('div');actions.className='category-actions';for(const [label,handler,cls] of [['Modifica',()=>openEdit(row),''],['Elimina',()=>openDelete(row),'category-danger']]){const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.textContent=label;b.disabled=!enabled||!canEdit(row);b.setAttribute('aria-label',label+' categoria '+row.label);if(!canEdit(row))b.title='Categoria non modificabile con questo incarico';b.onclick=handler;actions.append(b);}card.append(info,actions);list.append(card);});
+    rows.forEach(row=>{const card=document.createElement('article');card.className='category-row';const info=document.createElement('div');info.className='category-info';const name=document.createElement('strong');name.textContent=row.label;info.append(name);if(row.unitaFullName){const u=document.createElement('span');u.textContent=row.unitaFullName;info.append(u);}const actions=document.createElement('div');actions.className='category-actions';for(const [label,handler,cls] of [['Modifica',()=>openEdit(row),''],['Elimina',()=>openDelete(row),'category-danger']]){const b=document.createElement('button');b.type='button';b.className='btn '+cls;const icons={Modifica:'M12 20h9 M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z',Elimina:'M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 10v6 M14 10v6'};const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',icons[label]);svg.append(path);b.append(svg);b.title=label;b.disabled=!enabled||!canEdit(row);b.setAttribute('aria-label',label+' categoria '+row.label);if(!canEdit(row))b.title='Categoria non modificabile con questo incarico';b.onclick=handler;actions.append(b);}card.append(info,actions);list.append(card);});
   }
   async function refresh(){const c=context,rows=await postReq('/api/vocecassa/categorie',req());if(!Array.isArray(rows)||c!==context||contextKey()!==c)throw Error('Elenco non confermato');state.categorie=rows;const select=$c('fCat'),old=select.value;fillSelect(select,rows,'— Nessuna —');select.value=old;window.refreshManualMapping?.();render();return rows;}
   function openDialog(dialog){if(!canChange()||locked()||busy||activeDialog)return;activeDialog=dialog;dialogMarker=Date.now().toString(36)+Math.random().toString(36).slice(2);history.pushState({...history.state,abaCategoryDialog:dialogMarker},'');dialog.showModal();}
@@ -72,5 +72,29 @@
     if(history.state?.abaCategories!==marker)close();
   });
   screen.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.altKey&&e.key==='ArrowLeft')){e.preventDefault();$c('categoriesBack').click();}if(e.key==='Tab'){const items=[...screen.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(x=>x.getClientRects().length);if(items.length&&e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items[items.length-1].focus();}else if(items.length&&!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();items[0].focus();}}});
+
+  // Stesso blocco anti-duplicazione usato dalla gestione categorie.
+  window.mapCreateCategory=async label=>{
+    label=String(label||'').trim();
+    if(busy||activeDialog)throw Error('Un’altra operazione sulle categorie è in corso.');
+    context=contextKey();const c=context;
+    if(!canChange())throw Error('Non hai i permessi per aggiungere categorie in questo contesto.');
+    if(locked())throw Error('Esito precedente non confermato. Verifica sul Tool prima di riprovare.');
+    if(!label)throw Error('Inserisci il nome della categoria.');
+    if(state.categorie.some(x=>norm(x.label)===norm(label)))throw Error('Una categoria con questo nome è già presente.');
+    if(!markPending(c))throw Error('Impossibile registrare lo stato di sicurezza. Operazione non inviata.');
+    busy=true;let confirmed=false;
+    try{
+      const result=await api('/api/vocecassa/saveCategoria',{body:{req:req(),categoria:{label}}});
+      if(typeof result==='string'&&result.trim()){clearLock(c);throw Error('Il Tool Bilancio ha rifiutato la richiesta: '+result);}
+      if(typeof result==='string'||result==null||result===false||result?.success===false||result?.ok===false)throw Error('Esito non confermato. Verifica sul Tool prima di riprovare.');
+      confirmed=true;const rows=await refresh();const matches=rows.filter(x=>Number(x.value)>0&&norm(x.label)===norm(label));
+      if(matches.length!==1||c!==context||contextKey()!==c||!clearLock(c))throw Error('Salvataggio inviato, ma verifica non confermata. Controlla sul Tool prima di riprovare.');
+      return matches[0];
+    }catch(e){if(locked()&&!String(e.message).includes('Tool'))throw Error(confirmed?'Salvataggio inviato, ma verifica non confermata. Controlla sul Tool prima di riprovare.':'Esito non confermato. Verifica sul Tool prima di riprovare.');throw e;}
+    finally{busy=false;}
+  };
+  window.mapCategoryLocked=()=>{context=contextKey();return locked();};
+  window.mapVerifyCategories=async()=>{context=contextKey();const c=context;if(busy||!canChange())throw Error('Impossibile aggiornare le categorie in questo contesto.');busy=true;try{await refresh();if(c!==context||contextKey()!==c||!clearLock(c))throw Error('Verifica non completata.');}finally{busy=false;}};
   window.categoriesSessionLost=()=>{if(!screen.classList.contains('hidden'))close();};
 })();
