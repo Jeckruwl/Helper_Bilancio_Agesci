@@ -308,7 +308,7 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
 :root.dark-mode :is(#operationBack,#editBack,#bankBack,#mapClose,#ledgerBack,#categoriesBack){color:#aeb0d9!important}
 #categoriesList .category-actions button.category-danger{background:transparent!important;border:0!important;box-shadow:none;color:#e74030!important}
 .mapping-screen .map-toolbar button.map-tool-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;padding:8px;background:transparent!important;border:0!important;box-shadow:none;color:#462678!important}
-.dark-mode .mapping-screen .map-toolbar button.map-tool-icon{color:#462678!important}
+.dark-mode .mapping-screen .map-toolbar button.map-tool-icon{color:#aeb0d9!important}
 .map-tool-icon svg{width:24px;height:24px;display:block}
 .mapping-screen #mapMessage{opacity:1;transition:opacity .35s ease}.mapping-screen #mapMessage.map-message-fade{opacity:0}
 .mapping-screen .map-new-draft button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palette-item,.bank-pending-link){display:block;width:100%;min-height:36px;margin-top:6px;padding:7px 10px;border:1px solid #817a9e!important;border-radius:8px;background:#aeb0d9!important;color:#211638!important;font:600 13px Roboto,sans-serif;cursor:pointer}
