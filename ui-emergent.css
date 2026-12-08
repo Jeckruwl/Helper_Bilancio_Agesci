@@ -280,3 +280,10 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
   .card.operation-screen#appCard{padding-bottom:28px}
   #appCard > .operation-inner > .operation-footer{position:static;margin:20px 0 0;padding:0;background:transparent;border:0;border-radius:0}
 }
+/* Freccia di ritorno uniforme, affiancata al titolo o alle schede. */
+:is(#operationBack,#editBack,#bankBack,#mapClose,#ledgerBack,#categoriesBack){display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;min-width:40px;min-height:40px;margin:0;padding:8px;border:0!important;border-radius:0;background:transparent!important;color:#aeb0d9!important;box-shadow:none;cursor:pointer}
+:is(#operationBack,#editBack,#bankBack,#mapClose,#ledgerBack,#categoriesBack) svg{display:block;width:24px;height:24px;flex:none}
+:is(#operationBack,#editBack,#bankBack,#mapClose,#ledgerBack,#categoriesBack):focus-visible{outline:2px solid #fdc500;outline-offset:2px}
+:is(.operation-header,.operation-edit-header,.bank-header){display:flex;align-items:center;gap:14px;margin-bottom:16px;min-width:0}
+.operation-header .tabs{flex:1;min-width:0;margin:0!important}.operation-edit-header h2,.bank-header h2{margin:0;min-width:0}
+@media(max-width:700px){.operation-header,.operation-edit-header,.bank-header{gap:8px;margin-bottom:12px}.operation-header .tabs{min-width:0}.operation-header .tabs button{flex:1;min-width:0;padding-left:4px;padding-right:4px;white-space:normal}.operation-edit-header h2{font-size:18px}}
