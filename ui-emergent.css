@@ -316,3 +316,7 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
 .operation-header{display:flex;flex-wrap:wrap;gap:8px}.operation-header .tabs{flex:0 0 100%;width:100%}
 @media(max-width:700px){.mapping-screen .map-toolbar button.map-tool-icon{width:34px;min-width:34px;height:34px;padding:5px}.operation-header{gap:4px;margin-bottom:8px}}
 @media(max-width:700px){.mapping-screen .map-toolbar{gap:2px}.mapping-screen .map-toolbar button.map-tool-icon{width:30px;min-width:30px;height:34px;padding:4px}.mapping-screen .map-toolbar button:not(.map-layer):not(.map-tool-icon){min-width:30px}.mapping-screen .map-toolbar .map-layer{min-width:60px;padding-left:3px;padding-right:3px}}
+#tab-nuova:not(.transfer-mode) .transfer-only,#tab-nuova.transfer-mode .ordinary-only,#tab-nuova.transfer-mode #unitaField{display:none!important}
+#tab-nuova.transfer-mode #receiptChoose,#tab-nuova.transfer-mode #receiptSelected{display:none!important}
+#appCard #tipoToggle button.on[data-t=g]{background:#92b3d7!important;color:#211638!important;border-color:#92b3d7!important}
+.transfer-lock:not(.hidden){padding:8px;border:1px solid var(--err);border-radius:8px;color:var(--err);font-size:13px}.transfer-lock button{margin-left:6px;padding:4px 8px;border-radius:8px}

@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=100">
+<link rel="stylesheet" href="ui-emergent.css?v=101">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -321,12 +321,13 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 
     <!-- NUOVA OPERAZIONE -->
     <div id="tab-nuova">
-      <div class="grid2 paired-fields"><div class="field"><label for="fData">Data operazione *</label><input id="fData" type="date"></div><div class="field"><label for="fConto">Conto *</label><select id="fConto"></select></div></div>
-      <div class="field"><label>Tipo operazione *</label><div class="toggle" id="tipoToggle"><button type="button" class="on" data-t="i">Entrata</button><button type="button" data-t="o">Uscita</button></div></div>
-      <div class="field"><label>Elenco voci tipologia</label><div class="toggle" id="voceToggle"><button type="button" class="on" data-mode="scout">Scout</button><button type="button" data-mode="ministero">Ministero</button></div></div>
-      <div class="grid2 paired-fields"><div class="field"><label for="fTipo">Tipologia *</label><select id="fTipo"></select></div><div class="field"><label for="fImporto">Importo (€) *</label><input id="fImporto" type="number" step="0.01" min="0.01" placeholder="0,00"></div></div>
-      <div class="field"><label for="fDesc">Descrizione *</label><input id="fDesc" placeholder="Descrivi l'operazione"></div>
-      <div class="grid2"><div class="field"><label for="fCat">Categoria</label><select id="fCat"><option value="">— Nessuna —</option></select></div><div class="field"><label class="note-label" for="fNote"><span>Note</span><span class="muted" id="noteCount">0/150</span></label><input id="fNote" maxlength="150" placeholder="Facoltative"></div></div>
+      <div class="grid2 paired-fields"><div class="field"><label for="fData">Data operazione *</label><input id="fData" type="date"></div><div class="field"><label for="fConto" id="fContoLabel">Conto *</label><select id="fConto"></select></div></div>
+      <div class="field"><label>Tipo operazione *</label><div class="toggle" id="tipoToggle"><button type="button" class="on" data-t="i">Entrata</button><button type="button" data-t="o">Uscita</button><button type="button" data-t="g">Giroconto</button></div></div>
+      <div class="field ordinary-only"><label>Elenco voci tipologia</label><div class="toggle" id="voceToggle"><button type="button" class="on" data-mode="scout">Scout</button><button type="button" data-mode="ministero">Ministero</button></div></div>
+      <div class="grid2 paired-fields ordinary-only"><div class="field"><label for="fTipo">Tipologia *</label><select id="fTipo"></select></div><div class="field"><label for="fImporto">Importo (€) *</label><input id="fImporto" type="number" step="0.01" min="0.01" placeholder="0,00"></div></div>
+      <div class="field ordinary-only"><label for="fDesc">Descrizione *</label><input id="fDesc" placeholder="Descrivi l'operazione"></div>
+      <div class="grid2 ordinary-only"><div class="field"><label for="fCat">Categoria</label><select id="fCat"><option value="">— Nessuna —</option></select></div><div class="field"><label class="note-label" for="fNote"><span>Note</span><span class="muted" id="noteCount">0/150</span></label><input id="fNote" maxlength="150" placeholder="Facoltative"></div></div>
+      <div class="grid2 paired-fields transfer-only"><div class="field"><label for="fFrom">Dal conto *</label><select id="fFrom"><option value="">— Seleziona conto —</option></select></div><div class="field"><label for="fTransferAmount">Importo (€) *</label><input id="fTransferAmount" type="number" step="0.01" min="0.01" placeholder="0,00"></div></div><div class="field transfer-only"><label for="fTransferNote">Note</label><input id="fTransferNote" maxlength="255" placeholder="Facoltative"></div><div class="transfer-only transfer-lock hidden" id="transferLock" role="status">Esito non confermato: verifica sul Tool Bilancio prima di riprovare. <button type="button" id="transferVerified">Ho verificato sul Tool</button></div>
       <div class="receipt-field" id="receiptField"><button type="button" class="btn ghost" id="receiptChoose">Aggiungi ricevuta (facoltativa)</button><span id="receiptSelected" aria-live="polite"></span><div id="receiptRecovery" hidden><span id="receiptRecoveryText" role="status"></span> <button type="button" id="receiptRetry">Condividi ricevuta</button> <button type="button" id="receiptDownload">Scarica ricevuta</button> <button type="button" id="receiptDismiss">Rimuovi</button></div></div>
       <div class="field hidden" id="unitaField"><label for="fUnita">Unità</label><select id="fUnita"></select></div>
 
@@ -867,6 +868,7 @@ async function loadContextData(){
     state.conti=(Array.isArray(rConti.value)?rConti.value:[]).filter(c=>c.isdummy!==true && c.isdummy!==1);
     state.conti.sort((a,b)=>String(a.label).localeCompare(String(b.label)));
     fillSelect($("fConto"), state.conti, "— Seleziona conto —");
+    refreshTransferAccounts();
   } else { errs.push("conti: "+rConti.reason.message); }
   if(rTipiE.status==="fulfilled"){ state.tipiE=Array.isArray(rTipiE.value)?rTipiE.value:[]; }
   else { errs.push("tipi entrata: "+rTipiE.reason.message); }
@@ -986,8 +988,28 @@ function clearFieldErrors(){ requiredFieldIds.forEach(id=>markRequiredField(id,f
 requiredFieldIds.forEach(id=>{ ["input","change"].forEach(event=>$(id).addEventListener(event,clearCorrectedFieldErrors)); });
 function updatePayloadPreview(){ $("noteCount").textContent=$("fNote").value.length+"/150"; }
 let operationSaving=false;
+const transferAccounts=()=>state.conti.filter(c=>Number.isSafeInteger(Number(c.value))&&Number(c.value)>0&&(c.assigned===true||c.assigned===1)&&(c.isdummy===false||c.isdummy===0));
+function transferLockKey(){const i=state.incarico,u=state.unita;return 'ab_transfer_uncertain:'+JSON.stringify([state.user?.userInfo?.codiceSocio,state.year?.value,i?.tipoIncarico,i?.accessoTipo,i?.dati?.creg,i?.dati?.czona,i?.dati?.ord,i?.codiceUnita,u?.cun,u?.prog]);}
+function refreshTransferAccounts(){const sel=$("fFrom"),old=sel.value;fillSelect(sel,transferAccounts(),"— Seleziona conto —");sel.value=old;try{$("transferLock").classList.toggle("hidden",localStorage.getItem(transferLockKey())!=="1");}catch(e){$("transferLock").classList.remove("hidden");}}
+$("transferVerified").onclick=()=>{try{localStorage.removeItem(transferLockKey());refreshTransferAccounts();}catch(e){showMsg("saveMsg","Impossibile aggiornare lo stato di sicurezza.","err");}};
+["fFrom","fTransferAmount"].forEach(id=>["input","change"].forEach(event=>$(id).addEventListener(event,()=>{if($(id).value.trim()&&(id!=="fTransferAmount"||Number($(id).value)>0))markRequiredField(id,false);})));
+function transferReq(){const e=state.user,t=state.incarico,o=state.unita;if(t){const req={rendicontoid:state.year?.value,filterbydate:true,codicesocio:e?.userInfo?.codiceSocio,creg:t?.dati?.creg,czona:t?.dati?.czona,ord:t?.dati?.ord,contoid:0,tipoIncaricoMain:e?.userInfo?.tipoIncarico,tipoIncarico:t?.tipoIncarico,accessoTipo:t?.accessoTipo,gruppozona_nome:t?.dati?.nome,codiceUnita:t?.codiceUnita||null,unita_nome:getNomeUnitaByIncarico(t)};if(o){req.codiceUnita=o.cun+o.prog;req.unita_nome=o.nome;}return req;}return {rendicontoid:state.year?.value,filterbydate:true,codicesocio:e?.userInfo?.codiceSocio,creg:null,czona:0,ord:0,contoid:0};}
+async function saveTransfer(duplicateAfter){
+  hideMsg("saveMsg");const from=$("fFrom").value,to=$("fConto").value,date=$("fData").value,amount=Number($("fTransferAmount").value),note=$("fTransferNote").value.trim(),accounts=transferAccounts();const source=accounts.find(c=>String(c.value)===from),dest=accounts.find(c=>String(c.value)===to);const errs=[];
+  for(const [id,bad] of [["fData",!date],["fConto",!dest],["fFrom",!source||from===to],["fTransferAmount",!Number.isFinite(amount)||amount<=0]])markRequiredField(id,bad);
+  if(!state.user||!state.year||readOnlyRole()||$("btnBankImport").disabled)errs.push("Operazione non consentita nel contesto corrente.");
+  if(!date)errs.push("Inserisci la data.");if(!dest)errs.push("Seleziona un conto di destinazione abilitato.");if(!source)errs.push("Seleziona un conto di partenza abilitato.");if(source&&dest&&from===to)errs.push("I conti di partenza e destinazione devono essere diversi.");if(!Number.isFinite(amount)||amount<=0)errs.push("Inserisci un importo maggiore di zero.");
+  if(date){const d=date.slice(0,10),start=state.year?.start?.slice(0,10),end=state.year?.end?.slice(0,10);if(start&&d<start||end&&d>end)errs.push("Data fuori dall’anno selezionato.");for(const c of [source,dest])if(c&&(c.data_inizio_attivita&&d<c.data_inizio_attivita.slice(0,10)||c.data_fine_attivita&&d>c.data_fine_attivita.slice(0,10)))errs.push("Data fuori dal periodo di attività di un conto.");}
+  if(errs.length){showMsg("saveMsg",errs.join(" "),"err");return false;}
+  const lock=transferLockKey();try{if(localStorage.getItem(lock)==="1"){refreshTransferAccounts();showMsg("saveMsg","Verifica sul Tool il precedente giroconto prima di riprovare.","err");return false;}localStorage.setItem(lock,"1");}catch(e){showMsg("saveMsg","Impossibile registrare lo stato di sicurezza: giroconto non inviato.","err");return false;}
+  operationSaving=true;$("btnSave").disabled=true;$("btnSaveDup").disabled=true;$("tipoToggle").querySelectorAll("button").forEach(b=>b.disabled=true);
+  try{const result=await api("/api/conto/saveGiroconto",{body:{req:transferReq(),giroconto:{dataEffettuazione:date+"T00:00:00.000Z",fromContoId:Number(from),toContoId:Number(to),importo:amount,note}}});if(typeof result==="string"||result==null||result===false||result?.success===false||result?.ok===false)throw Error("Esito non confermato");localStorage.removeItem(lock);$("fTransferAmount").value="";if(!duplicateAfter)$("fTransferNote").value="";showMsg("saveMsg","Giroconto salvato sul Tool Bilancio.","ok",3000);return true;
+  }catch(e){showMsg("saveMsg","Esito del giroconto non confermato. Verifica sul Tool prima di riprovare.","err");return false;}
+  finally{operationSaving=false;$("btnSave").disabled=readOnlyRole()||!state.user||$("btnBankImport").disabled;$("btnSaveDup").disabled=$("btnSave").disabled;$("tipoToggle").querySelectorAll("button").forEach(b=>b.disabled=false);refreshTransferAccounts();}
+}
 async function saveOperation(duplicateAfter=false){
   if(operationSaving)return false;
+  if(state.tipo==="g")return saveTransfer(duplicateAfter);
   hideMsg("saveMsg");
   const {voce, contoObj}=readForm();
   requiredFieldIds.forEach(id=>markRequiredField(id,requiredFieldMissing(id)));
@@ -1088,9 +1110,9 @@ function switchTab(name){
 }
 function setTipo(t){
   state.tipo=t;
+  $("tab-nuova").classList.toggle("transfer-mode",t==="g"); $("fContoLabel").textContent=t==="g"?"Verso il conto *":"Conto *"; $("btnSaveTpl").disabled=t==="g"; if(t==="g")refreshTransferAccounts();clearFieldErrors();
   document.querySelectorAll("#tipoToggle button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
-  refreshTipiSelect();
-  window.resetManualMapping?.();
+  if(t!=="g"){refreshTipiSelect(); window.resetManualMapping?.();}
   updatePayloadPreview();
 }
 
@@ -1183,7 +1205,7 @@ document.querySelectorAll("#tipoToggle button").forEach(b=>b.onclick=()=>setTipo
 $("btnSave").onclick=()=>saveOperation(false);
 $("btnSaveDup").onclick=()=>saveOperation(true);
 $("btnSaveTpl").onclick=saveCurrentAsTemplate;
-$("btnClear").onclick=()=>{ window.receiptClear?.(); ["fDesc","fImporto","fNote"].forEach(id=>$(id).value=""); $("fTipo").value=""; clearFieldErrors(); updatePayloadPreview(); };
+$("btnClear").onclick=()=>{ if(state.tipo==="g"){ $("fFrom").value="";$("fTransferAmount").value="";$("fTransferNote").value="";["fFrom","fTransferAmount"].forEach(id=>markRequiredField(id,false));return; } window.receiptClear?.(); ["fDesc","fImporto","fNote"].forEach(id=>$(id).value=""); $("fTipo").value=""; clearFieldErrors(); updatePayloadPreview(); };
 /* ---------- PWA: service worker + installazione ---------- */
 if("serviceWorker" in navigator){
   window.addEventListener("load", ()=>{
@@ -1236,7 +1258,7 @@ window.addEventListener("storage", (e)=>{
 /* Modifica del modello: campi, selezioni e stato indipendenti dalla nuova operazione. */
 (function initTemplateEditor(){
   const form=$("tab-nuova").cloneNode(true); form.id="edit-fields";
-  form.querySelector("#receiptField")?.remove();
+  form.querySelector("#receiptField")?.remove(); form.querySelectorAll(".transfer-only, #tipoToggle button[data-t=g]").forEach(el=>el.remove());
   form.querySelectorAll("[id]").forEach(el=>{el.id="edit-"+el.id;});
   form.querySelectorAll("label[for]").forEach(el=>{el.htmlFor="edit-"+el.htmlFor;});
   const nameField=document.createElement("div"); nameField.className="field";
@@ -1439,7 +1461,7 @@ window.addEventListener("storage", (e)=>{
   updateConnUI();
 })();
 </script>
-<script src="mapping-v15.js?v=100"></script>
+<script src="mapping-v15.js?v=101"></script>
 <script src="bank-import-v10.js"></script>
 <script src="categories.js?v=98"></script>
 <script src="ledger.js?v=92"></script>
