@@ -131,6 +131,10 @@
     if(e.target.closest('.map-new-draft'))return;
     const step=60;if(e.key==='ArrowLeft')camera.x+=step;else if(e.key==='ArrowRight')camera.x-=step;else if(e.key==='ArrowUp')camera.y+=step;else if(e.key==='ArrowDown')camera.y-=step;else if(e.key==='+'||e.key==='='){setZoom(zoom*1.25);e.preventDefault();return;}else if(e.key==='-'){setZoom(zoom/1.25);e.preventDefault();return;}else return;e.preventDefault();sizing();
   });
+  let nodeDragging=false;
+  function clearMultiSelection(){selectedNodes.clear();syncSelection();}
+  window.addEventListener('keyup',e=>{if(e.key==='Shift'&&!screen.classList.contains('hidden')&&!selectionDrag&&!nodeDragging)clearMultiSelection();});
+  window.addEventListener('blur',()=>{if(!selectionDrag&&!nodeDragging)clearMultiSelection();});
   function syncSelection(){board.querySelectorAll('.map-node').forEach(n=>n.classList.toggle('map-selected',selectedNodes.has(n.dataset.key)));}
   function cancelSelection(){if(selectionDrag?.box)selectionDrag.box.remove();selectionDrag=null;}
   function updateSelection(e){
@@ -156,7 +160,7 @@
   function endPointer(e){
     if(selectionDrag&&selectionDrag.id===e.pointerId){
       const d=selectionDrag;if(e.type==='pointercancel')selectedNodes=d.base;else if(!d.moved&&d.target){selectedNodes=new Set(d.base);if(selectedNodes.has(d.target))selectedNodes.delete(d.target);else selectedNodes.add(d.target);}
-      cancelSelection();syncSelection();return;
+      cancelSelection();if(!e.shiftKey)selectedNodes.clear();syncSelection();return;
     }
     if(pan&&pan.id===e.pointerId){if(e.type!=='pointercancel'&&!pan.moved){selectedNodes.clear();syncSelection();}pan=null;}
   }
@@ -230,10 +234,10 @@
         if(drag.moved&&!pinching){const dx=speed(drag.x,r.left,r.right),dy=speed(drag.y,r.top,r.bottom);if(dx||dy){camera.x+=dx;camera.y+=dy;sizing();moveNode(drag.x,drag.y);}}
         frame=requestAnimationFrame(autoPan);
       }
-      label.addEventListener('pointerdown',e=>{if(pinching||e.shiftKey||e.button!==0)return;if(!selectedNodes.has(nodeKey(n))){selectedNodes=new Set([nodeKey(n)]);syncSelection();}const p=point(e.clientX,e.clientY),items=valid.filter(item=>selectedNodes.has(nodeKey(item))).map(node=>({node,x:Number(node.x)||0,y:Number(node.y)||0}));drag={temporary:items.length===1,worldX:p.x,worldY:p.y,items,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};label.setPointerCapture(e.pointerId);frame=requestAnimationFrame(autoPan);});
+      label.addEventListener('pointerdown',e=>{if(pinching||e.button!==0)return;const shiftGroup=e.shiftKey&&selectedNodes.has(nodeKey(n))&&selectedNodes.size>1;if(e.shiftKey&&!shiftGroup)return;if(shiftGroup)e.stopPropagation();if(!selectedNodes.has(nodeKey(n))){selectedNodes=new Set([nodeKey(n)]);syncSelection();}const p=point(e.clientX,e.clientY),items=valid.filter(item=>selectedNodes.has(nodeKey(item))).map(node=>({node,x:Number(node.x)||0,y:Number(node.y)||0}));nodeDragging=true;drag={temporary:items.length===1,shiftGroup,worldX:p.x,worldY:p.y,items,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};label.setPointerCapture(e.pointerId);frame=requestAnimationFrame(autoPan);});
       label.addEventListener('pointermove',e=>{if(!drag||pinching)return;drag.x=e.clientX;drag.y=e.clientY;drag.moved=drag.moved||Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>3;moveNode(e.clientX,e.clientY);});
-      function stopDrag(save){if(!drag)return;const temporary=drag.temporary;drag=null;if(temporary)selectedNodes.clear();if(frame!==null)cancelAnimationFrame(frame);frame=null;if(save){if(!write(data))data=read();}else data=read();render();}
-      label.addEventListener('pointercancel',()=>stopDrag(false));label.addEventListener('pointerup',()=>stopDrag(true));
+      function stopDrag(save,e){if(!drag)return;const {temporary,shiftGroup,moved}=drag;drag=null;nodeDragging=false;if(temporary||!e.shiftKey)selectedNodes.clear();else if(shiftGroup&&!moved&&save)selectedNodes.delete(nodeKey(n));if(frame!==null)cancelAnimationFrame(frame);frame=null;if(save){if(!write(data))data=read();}else data=read();render();}
+      label.addEventListener('pointercancel',e=>stopDrag(false,e));label.addEventListener('pointerup',e=>stopDrag(true,e));
     });
     drawLines();
 
