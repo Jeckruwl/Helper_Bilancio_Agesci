@@ -15,7 +15,7 @@ vm.runInNewContext(fs.readFileSync('sw.js', 'utf8'), {self, caches, URL, Promise
   let task;
   handlers.install({waitUntil: p => task = p}); await task;
   assert(shell.includes('./index.html'));
-  assert(shell.includes('./ui-emergent.css?v=93'));
+  assert(shell.includes('./ui-emergent.css?v=94'));
   assert(shell.includes('./assets/body-bg.png'));
   assert(shell.includes('./assets/body-bg-inverted.png'));
   assert(shell.includes('./categories.js'));

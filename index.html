@@ -262,11 +262,11 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=93">
+<link rel="stylesheet" href="ui-emergent.css?v=94">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
-<header class="app-bar" aria-label="Intestazione"><img src="icons/icon-192.png" alt=""><div class="app-title"><b>Helper Bilancio AGESCI</b><span>Prima Nota · Tool Bilancio</span></div><div class="app-stripe"></div></header>
+
 <div class="wrap">
   <div class="msg warn hidden" id="fileWarn">Apri l'app tramite HTTPS per utilizzare installazione e rinnovo automatico.</div>
   <section class="card hero hidden" id="installScreen">
@@ -296,7 +296,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
   <!-- CONTESTO -->
   <section class="card hidden" id="ctxCard">
     <div class="context-head">
-      <div class="greeting"><h2 id="helloName">Ciao</h2></div>
+      <div class="greeting"><svg class="profile-avatar" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="currentColor" opacity=".14"/><circle cx="24" cy="18" r="7" fill="currentColor"/><path d="M10 38c1-8 6-12 14-12s13 4 14 12" fill="currentColor"/></svg><h2 id="helloName">Ciao</h2></div>
     </div>
     <div class="grid3">
       <div class="field"><label>Anno sociale</label><select id="selYear"></select></div>

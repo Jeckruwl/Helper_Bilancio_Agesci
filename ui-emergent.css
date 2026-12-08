@@ -256,3 +256,16 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
 /* Le azioni della prima nota sono icone senza superficie. */
 .ledger-row-actions button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palette-item,.bank-pending-link){background:transparent!important;color:#aeb0d9!important;border:0;box-shadow:none}
 .ledger-row-actions button.ledger-delete:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palette-item,.bank-pending-link){color:#e74030!important}
+/* Dashboard: contenuto allineato e azioni uniformi. */
+.dashboard-active .greeting{align-items:center;gap:12px}.profile-avatar{width:42px;height:42px;flex:none;color:var(--viola)}
+.dashboard-active #operationHeading #btnAdd{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:18px 22px;font-size:16px;letter-spacing:0}
+.dashboard-active #operationHeading #btnAdd::before,.dashboard-active #operationHeading #btnAdd::after{content:none}
+.dashboard-active #operationHeading #btnAdd span{width:40px;height:40px;flex:none;margin:0;border-radius:11px;background:var(--viola-soft);color:#a48ad8;font-size:24px}
+.dashboard-active #operationHeading .dashboard-tools #btnManageCategories{gap:8px}
+.dashboard-active #operationHeading .dashboard-tools #btnManageCategories::before{content:'';width:18px;height:18px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7V5a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpath d='M7 11h10M7 15h7'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(hover:hover){.dashboard-active #operationHeading #btnLedger:hover:not(:disabled){border-color:#fdc500!important}}
+.dashboard-active #operationHeading :is(#btnAdd,#btnBankImport,#btnLedger):focus-visible{outline:2px solid #fdc500;outline-offset:1px}
+@media(min-width:901px){.dashboard-active .wrap{min-height:100dvh;padding-top:24px}.dashboard-active #ctxCard .grid3{align-content:start}}
+@media(max-width:700px){.dashboard-active .wrap{height:100%;padding-top:calc(12px + env(safe-area-inset-top))}.profile-avatar{width:34px;height:34px}.dashboard-active #operationHeading #btnAdd{padding:8px 12px;font-size:16px;gap:10px}.dashboard-active #operationHeading #btnAdd span{width:34px;height:34px;font-size:23px}.dashboard-active #operationHeading .dashboard-tools #btnManageCategories{gap:4px}.dashboard-active #operationHeading .dashboard-tools #btnManageCategories::before{width:14px;height:14px}}
+@media (display-mode:window-controls-overlay) and (min-width:901px){.dashboard-active .wrap{min-height:calc(100dvh - env(titlebar-area-height, 0px))}}
+@media (display-mode:window-controls-overlay) and (max-width:700px){.dashboard-active .wrap{height:calc(100% - env(titlebar-area-height, 0px));padding-top:12px}}
