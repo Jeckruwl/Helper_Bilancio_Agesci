@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=94">
+<link rel="stylesheet" href="ui-emergent.css?v=95">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -309,8 +309,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
   </section>
 
   <div id="operationHeading" class="section-heading hidden"><button class="btn add-btn" id="btnAdd" aria-expanded="false" aria-controls="appCard"><span>+</span> Aggiungi entrata/uscita</button><div class="dashboard-records"><button class="btn" id="btnBankImport" type="button">Carica operazioni da estratto conto</button><button class="btn ledger-open" id="btnLedger" type="button" disabled>Mostra prima nota</button></div><div class="dashboard-tools"><button type="button" id="btnMapping" class="btn map-open" disabled>Mappatura Tipologie</button><button type="button" id="btnManageCategories" class="btn category-open" disabled>Gestione categorie</button></div></div>
+</div>
   <!-- APP -->
-  <section class="card operation-screen hidden" id="appCard" role="dialog" aria-modal="true" aria-label="Operazione">
+  <section class="card operation-screen hidden" id="appCard" tabindex="-1" role="dialog" aria-modal="true" aria-label="Operazione">
     <div class="operation-inner">
     <button type="button" class="desktop-back" id="operationBack" aria-label="Torna alla schermata precedente">← Indietro</button>
     <div class="tabs">
@@ -360,9 +361,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
       </div>
     </section>
   </section>
-
-</div>
-
 
 <section class="bank-screen hidden" id="bankScreen" role="dialog" aria-modal="true" aria-labelledby="bankTitle" tabindex="-1">
  <div class="bank-inner"><button type="button" class="desktop-back" id="bankBack" aria-label="Torna alla dashboard">← Indietro</button><h2 id="bankTitle">Carica operazioni da estratto conto</h2>
@@ -740,7 +738,7 @@ function updateConnUI(){
   $("loginCard").classList.toggle("hidden",!!state.user || onboarding);
   $("ctxCard").classList.toggle("hidden",!state.user);
   $("operationHeading").classList.toggle("hidden",!state.user);
-  if(!state.user){ window.bankSessionLost?.(); window.categoriesSessionLost?.(); window.ledgerSessionLost?.(); invalidateNavigation(); cancelTemplateEdit(); $("appCard").classList.add("hidden"); $("btnAdd").setAttribute("aria-expanded","false"); document.body.classList.remove("modal-open","keyboard-open"); }
+  if(!state.user){ window.bankSessionLost?.(); window.categoriesSessionLost?.(); window.ledgerSessionLost?.(); invalidateNavigation(); cancelTemplateEdit(); $("appCard").classList.add("hidden"); document.querySelector(".wrap").inert=false; $("btnAdd").setAttribute("aria-expanded","false"); document.body.classList.remove("modal-open","keyboard-open"); }
   else { const name=localStorage.getItem(LS.firstName) || (state.user?.userInfo?.codiceSocio ? "Socio "+state.user.userInfo.codiceSocio : "Utente"); $("helloName").textContent="Ciao, "+name; }
 }
 let initPromise = null;
@@ -1116,9 +1114,9 @@ function invalidateNavigation(){
 }
 function navEntry(){ const n=history.state?.abaNavigation; return n?.session===navSession?n:null; }
 function pushView(view){ history.pushState({...history.state,abaNavigation:{session:navSession,view}},""); }
-function closeOperation(){ window.receiptClear?.(); cancelTemplateEdit(); $("appCard").classList.add("hidden"); $("btnAdd").setAttribute("aria-expanded","false"); document.body.classList.remove("modal-open","keyboard-open"); if(state.user) $("btnAdd").focus(); }
+function closeOperation(){ window.receiptClear?.(); cancelTemplateEdit(); $("appCard").classList.add("hidden"); document.querySelector(".wrap").inert=false; $("btnAdd").setAttribute("aria-expanded","false"); document.body.classList.remove("modal-open","keyboard-open"); if(state.user) $("btnAdd").focus({preventScroll:true}); }
 let operationViewportHeight=0;
-function showOperation(resetDate){ operationViewportHeight=window.visualViewport?.height || window.innerHeight; $("appCard").classList.remove("hidden"); $("btnAdd").setAttribute("aria-expanded","true"); document.body.classList.add("modal-open"); if(resetDate){ $("fData").value=isoToInputDate(new Date()); clearFieldErrors(); } }
+function showOperation(resetDate){ operationViewportHeight=window.visualViewport?.height || window.innerHeight; document.querySelector(".wrap").inert=true; $("appCard").classList.remove("hidden"); $("btnAdd").setAttribute("aria-expanded","true"); document.body.classList.add("modal-open"); if(resetDate){ $("fData").value=isoToInputDate(new Date()); clearFieldErrors(); } }
 function updateKeyboardViewport(){
   const active=document.activeElement, editing=active && $("appCard").contains(active) && (active.tagName==="INPUT" || active.tagName==="TEXTAREA") && active.type!=="file";
   const height=window.visualViewport?.height || window.innerHeight;
@@ -1149,7 +1147,7 @@ window.addEventListener("popstate",e=>{
     switchTab(entry.view);
   }else if(!$("appCard").classList.contains("hidden")) closeOperation();
 });
-$("btnAdd").onclick=()=>{ if(!state.user) return; pushView("nuova"); showOperation(true); switchTab("nuova"); $("appCard").querySelector(".tabs button").focus(); };
+$("btnAdd").onclick=()=>{ if(!state.user) return; pushView("nuova"); showOperation(true); switchTab("nuova"); $("appCard").focus({preventScroll:true}); };
 $("appCard").addEventListener("keydown",e=>{
   if(e.key==="Escape" || (e.key==="ArrowLeft" && e.altKey)){ e.preventDefault(); navigateBack(); return; }
   if(e.key!=="Tab") return;

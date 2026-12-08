@@ -269,3 +269,8 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
 @media(max-width:700px){.dashboard-active .wrap{height:100%;padding-top:calc(12px + env(safe-area-inset-top))}.profile-avatar{width:34px;height:34px}.dashboard-active #operationHeading #btnAdd{padding:8px 12px;font-size:16px;gap:10px}.dashboard-active #operationHeading #btnAdd span{width:34px;height:34px;font-size:23px}.dashboard-active #operationHeading .dashboard-tools #btnManageCategories{gap:4px}.dashboard-active #operationHeading .dashboard-tools #btnManageCategories::before{width:14px;height:14px}}
 @media (display-mode:window-controls-overlay) and (min-width:901px){.dashboard-active .wrap{min-height:calc(100dvh - env(titlebar-area-height, 0px))}}
 @media (display-mode:window-controls-overlay) and (max-width:700px){.dashboard-active .wrap{height:calc(100% - env(titlebar-area-height, 0px));padding-top:12px}}
+/* Schermata operazione: stessa superficie dell'import estratto conto. */
+@media(min-width:701px){
+  #appCard > .operation-inner{max-width:820px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+  #receiptChoose{display:none}
+}
