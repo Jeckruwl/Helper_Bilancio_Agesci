@@ -274,3 +274,9 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
   #appCard > .operation-inner{max-width:820px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
   #receiptChoose{display:none}
 }
+/* La schermata operazione non è una card; il suo bordo segue la pagina. */
+.card.operation-screen#appCard{border:0;border-radius:0;box-shadow:none}
+@media(min-width:701px){
+  .card.operation-screen#appCard{padding-bottom:28px}
+  #appCard > .operation-inner > .operation-footer{position:static;margin:20px 0 0;padding:0;background:transparent;border:0;border-radius:0}
+}
