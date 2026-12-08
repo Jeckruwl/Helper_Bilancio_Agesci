@@ -303,3 +303,16 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
 .map-new-draft{position:absolute;z-index:5;width:190px;padding:10px;border:1px solid #0004;border-radius:10px;background:#9b66a5;color:white;box-shadow:0 4px 14px #0005}.map-new-draft input{width:100%;min-height:36px}.map-new-draft p{font-size:11px;margin:4px 0}.map-new-draft button{font-size:11px;margin-top:4px}
 .map-drag-preview.map-drag-income{background:#21a067}.map-drag-preview.map-drag-expense{background:#e74030}
 .categories-list .categories-empty{margin:0;padding:14px 16px}
+/* Controlli leggeri e feedback coerente tra schermate. */
+:root:not(.dark-mode) :is(#operationBack,#editBack,#bankBack,#mapClose,#ledgerBack,#categoriesBack){color:#462678!important}
+:root.dark-mode :is(#operationBack,#editBack,#bankBack,#mapClose,#ledgerBack,#categoriesBack){color:#aeb0d9!important}
+#categoriesList .category-actions button.category-danger{background:transparent!important;border:0!important;box-shadow:none;color:#e74030!important}
+.mapping-screen .map-toolbar button.map-tool-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;padding:8px;background:transparent!important;border:0!important;box-shadow:none;color:#462678!important}
+.dark-mode .mapping-screen .map-toolbar button.map-tool-icon{color:#462678!important}
+.map-tool-icon svg{width:24px;height:24px;display:block}
+.mapping-screen #mapMessage{opacity:1;transition:opacity .35s ease}.mapping-screen #mapMessage.map-message-fade{opacity:0}
+.mapping-screen .map-new-draft button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palette-item,.bank-pending-link){display:block;width:100%;min-height:36px;margin-top:6px;padding:7px 10px;border:1px solid #817a9e!important;border-radius:8px;background:#aeb0d9!important;color:#211638!important;font:600 13px Roboto,sans-serif;cursor:pointer}
+.map-new-draft button:focus-visible{outline:2px solid #fdc500;outline-offset:2px}
+.operation-header{display:flex;flex-wrap:wrap;gap:8px}.operation-header .tabs{flex:0 0 100%;width:100%}
+@media(max-width:700px){.mapping-screen .map-toolbar button.map-tool-icon{width:34px;min-width:34px;height:34px;padding:5px}.operation-header{gap:4px;margin-bottom:8px}}
+@media(max-width:700px){.mapping-screen .map-toolbar{gap:2px}.mapping-screen .map-toolbar button.map-tool-icon{width:30px;min-width:30px;height:34px;padding:4px}.mapping-screen .map-toolbar button:not(.map-layer):not(.map-tool-icon){min-width:30px}.mapping-screen .map-toolbar .map-layer{min-width:60px;padding-left:3px;padding-right:3px}}

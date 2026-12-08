@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=98">
+<link rel="stylesheet" href="ui-emergent.css?v=99">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -378,10 +378,10 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
  <p class="bank-back-help">Per tornare alla dashboard usa il tasto o il gesto indietro.</p></div>
 </section>
 <section id="mappingScreen" class="mapping-screen hidden" role="dialog" aria-modal="true" aria-labelledby="mappingTitle" tabindex="-1">
- <header class="map-header"><button type="button" id="mapClose" class="map-back" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="mappingTitle">Mappatura Tipologie</h2><div class="map-header-actions"><button type="button" id="mapFit">Centra</button><button type="button" id="mapExport">Esporta</button></div></header>
+ <header class="map-header"><button type="button" id="mapClose" class="map-back" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="mappingTitle">Mappatura Tipologie</h2></header>
  <p class="map-help">Collega i punti o tocca una linea per eliminarla. Shift e trascina per selezionare più schede.</p>
  <p class="map-local-note">Mappatura salvata solo su questo dispositivo.</p><p class="map-rotate-hint">Per più spazio, ruota il dispositivo in orizzontale.</p><p id="mapMessage" role="status" aria-live="polite"></p>
- <div class="map-toolbar" aria-label="Controlli grafo"><div class="map-grid-control"><button type="button" id="mapAlign">Allinea alla griglia</button><label title="Allinea automaticamente alla griglia"><input type="checkbox" id="mapSnap" aria-label="Allineamento automatico alla griglia"></label></div><button type="button" id="mapZoomOut" aria-label="Riduci zoom">−</button><button type="button" id="mapZoomReset" aria-label="Ripristina zoom">100%</button><button type="button" id="mapZoomIn" aria-label="Aumenta zoom">+</button><button type="button" id="mapLayerIn" class="map-layer on" aria-pressed="true">Grafo entrate</button><button type="button" id="mapLayerOut" class="map-layer" aria-pressed="false">Grafo uscite</button></div>
+ <div class="map-toolbar" aria-label="Controlli grafo"><button type="button" id="mapFit" class="map-tool-icon" aria-label="Centra" title="Centra"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l6 6M4 9h5V4M21 3l-6 6m0-5v5h5M3 21l6-6m-5 0h5v5m12 1-6-6m0 5v-5h5"/></svg></button><button type="button" id="mapExport" class="map-tool-icon" aria-label="Esporta" title="Esporta"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-4 4 4-4 4 4M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg></button><button type="button" id="mapZoomOut" aria-label="Riduci zoom">−</button><button type="button" id="mapZoomReset" aria-label="Ripristina zoom">100%</button><button type="button" id="mapZoomIn" aria-label="Aumenta zoom">+</button><button type="button" id="mapLayerIn" class="map-layer on" aria-pressed="true">Grafo entrate</button><button type="button" id="mapLayerOut" class="map-layer" aria-pressed="false">Grafo uscite</button></div>
  <div class="map-workspace">
   <section class="map-side"><h3>Tipologie Scout</h3><input id="mapSearchTypes" type="search" placeholder="Cerca" aria-label="Cerca tipologia Scout"><div id="mapTypes" class="map-palette"></div></section>
   <div class="map-scroll" id="mapViewport" tabindex="0" aria-label="Area del grafo: trascina lo sfondo o usa le frecce per spostarti"><div id="mapExtent"><div id="mapBoard" class="map-board"><svg id="mapLines" aria-label="Collegamenti del grafo"></svg></div></div></div>
@@ -1439,7 +1439,7 @@ window.addEventListener("storage", (e)=>{
   updateConnUI();
 })();
 </script>
-<script src="mapping-v15.js?v=98"></script>
+<script src="mapping-v15.js?v=99"></script>
 <script src="bank-import-v10.js"></script>
 <script src="categories.js?v=98"></script>
 <script src="ledger.js?v=92"></script>

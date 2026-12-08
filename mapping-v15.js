@@ -46,14 +46,13 @@
 
   const screen=el('mappingScreen'),board=el('mapBoard'),svg=el('mapLines'),viewport=el('mapViewport'),extent=el('mapExtent');
   let data=null,selected=null,marker=null,zoom=1,pinching=null,camera={x:0,y:0},pan=null,layer='i',views={},selectedNodes=new Set(),selectionDrag=null;
-  const gridSize=20,snapKey='ab_mapping_snap';
+  const gridSize=20;
   const snapValue=n=>Math.round(n/gridSize)*gridSize;
-  const snapEnabled=()=>el('mapSnap').checked;
-  try{el('mapSnap').checked=localStorage.getItem(snapKey)==='1';}catch(e){}
+  const snapEnabled=()=>true;
   let messageTimer=null;
   function message(s){
-    clearTimeout(messageTimer);el('mapMessage').textContent=s;
-    if(s&&s!=='Seleziona il punto dell’altro nodo.')messageTimer=setTimeout(()=>{el('mapMessage').textContent='';},3000);
+    clearTimeout(messageTimer);const box=el('mapMessage');box.classList.remove('map-message-fade');box.textContent=s;
+    if(s)messageTimer=setTimeout(()=>{box.classList.add('map-message-fade');messageTimer=setTimeout(()=>{box.textContent='';box.classList.remove('map-message-fade');},350);},1800);
   }
   const confirmDialog=el('mapConfirmDialog');let pendingConfirm=null,confirmMarker=null,confirmChoice=false,confirmReturning=false;
   function confirmMapping(text,action){
@@ -127,13 +126,9 @@
   el('mapZoomOut').onclick=()=>setZoom(zoom/1.25);
   el('mapZoomReset').onclick=()=>setZoom(1);
   el('mapFit').onclick=fit;
-  // L'allineamento interessa soltanto il grafo attivo, anche per nodi non più disponibili.
-  function alignGrid(){if(!data)return;const next={...data,nodes:data.nodes.map(n=>n.dir===layer?{...n,x:snapValue(Number(n.x)||0),y:snapValue(Number(n.y)||0)}:n)};if(write(next)){data=next;render();}}
-  el('mapAlign').onclick=alignGrid;
-  el('mapSnap').addEventListener('change',()=>{try{localStorage.setItem(snapKey,snapEnabled()?'1':'0');}catch(e){}if(snapEnabled())alignGrid();});
-
   viewport.addEventListener('wheel',e=>{e.preventDefault();if(e.deltaY!==0)setZoom(zoom*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY);},{passive:false});
   viewport.addEventListener('keydown',e=>{
+    if(e.target.closest('.map-new-draft'))return;
     const step=60;if(e.key==='ArrowLeft')camera.x+=step;else if(e.key==='ArrowRight')camera.x-=step;else if(e.key==='ArrowUp')camera.y+=step;else if(e.key==='ArrowDown')camera.y-=step;else if(e.key==='+'||e.key==='='){setZoom(zoom*1.25);e.preventDefault();return;}else if(e.key==='-'){setZoom(zoom/1.25);e.preventDefault();return;}else return;e.preventDefault();sizing();
   });
   function syncSelection(){board.querySelectorAll('.map-node').forEach(n=>n.classList.toggle('map-selected',selectedNodes.has(n.dataset.key)));}
@@ -148,7 +143,7 @@
     board.querySelectorAll('.map-node').forEach(node=>{const b=node.getBoundingClientRect();if(b.left<=right&&b.right>=left&&b.top<=bottom&&b.bottom>=top)selectedNodes.add(node.dataset.key);});syncSelection();
   }
   viewport.addEventListener('pointerdown',e=>{
-    if(e.button!==0||pinching)return;
+    if(e.button!==0||pinching||e.target.closest('.map-new-draft'))return;
     if(e.shiftKey&&!e.target.closest('.map-port,.map-node-remove')){
       e.preventDefault();selected=null;board.querySelectorAll('.map-port[aria-pressed="true"]').forEach(p=>p.setAttribute('aria-pressed','false'));
       const box=document.createElement('div');box.className='map-selection-box';viewport.append(box);
@@ -171,7 +166,7 @@
   viewport.addEventListener('touchend',e=>{if(e.touches.length<2)pinching=null;});viewport.addEventListener('touchcancel',()=>{pinching=null;});
   function add(n,x,y){if(data.nodes.some(a=>nodeKey(a)===nodeKey(n)))return;const count=data.nodes.filter(a=>a.kind===n.kind&&a.dir===layer).length;const p={...n,x:x??(n.kind==='type'?20:430),y:y??(25+count*85)};if(snapEnabled()){p.x=snapValue(p.x);p.y=snapValue(p.y);}const next={...data,nodes:[...data.nodes,p]};if(write(next)){data=next;render();}}
   function remove(n){const next={...data,nodes:data.nodes.filter(x=>nodeKey(x)!==nodeKey(n)),links:data.links.filter(l=>n.kind==='type'?!(l.dir===n.dir&&id(l.type)===id(n.value)):!(l.dir===n.dir&&id(l.category)===id(n.value)))};if(write(next)){data=next;selected=null;render();}}
-  function connect(a,b){if(!a||!b||!resolve(a)?.available||!resolve(b)?.available||a.kind===b.kind||a.dir!==b.dir){message('Scegli una tipologia e una categoria.');return;}const t=a.kind==='type'?a:b,c=a.kind==='category'?a:b;if(data.links.some(l=>l.dir===t.dir&&id(l.type)===id(t.value)&&id(l.category)===id(c.value))){message('Il collegamento esiste già.');return;}if(data.links.some(l=>id(l.category)===id(c.value)&&(l.dir!==t.dir||id(l.type)!==id(t.value)))){selected=null;message('Questa categoria è già collegata a un’altra tipologia. Rimuovi prima il collegamento esistente.');render();return;}const next={...data,links:[...data.links,{dir:t.dir,type:id(t.value),category:id(c.value)}]};if(write(next)){data=next;selected=null;message('Collegamento salvato.');render();}}
+  function connect(a,b){if(!a||!b||!resolve(a)?.available||!resolve(b)?.available||a.kind===b.kind||a.dir!==b.dir){message('Scegli una tipologia e una categoria.');return;}const t=a.kind==='type'?a:b,c=a.kind==='category'?a:b;if(data.links.some(l=>l.dir===t.dir&&id(l.type)===id(t.value)&&id(l.category)===id(c.value))){message('Il collegamento esiste già.');return;}if(data.links.some(l=>id(l.category)===id(c.value)&&(l.dir!==t.dir||id(l.type)!==id(t.value)))){selected=null;message('Questa categoria ha già un collegamento, Ad ogni categoria può essere associata una sola tipologia');render();return;}const next={...data,links:[...data.links,{dir:t.dir,type:id(t.value),category:id(c.value)}]};if(write(next)){data=next;selected=null;message('Collegamento salvato.');render();}}
   function removeLink(l){const next={...data,links:data.links.filter(x=>!(x.dir===l.dir&&id(x.type)===id(l.type)&&id(x.category)===id(l.category)))};if(write(next)){data=next;render();}}
   function linkCount(n){
     const valid=new Set(data.nodes.filter(n=>resolve(n)?.available).map(nodeKey));
@@ -198,7 +193,7 @@
   el('mapCategoryVerify').onclick=async()=>{try{await window.mapVerifyCategories();categoryStatus('Categorie aggiornate.');render();}catch(e){categoryStatus(e.message);}};
   function draftCategory(x,y){
     if(board.querySelector('.map-new-draft')){board.querySelector('.map-new-draft input')?.focus();return;}
-    const draft=document.createElement('div');draft.className='map-new-draft';draft.style.left=x+'px';draft.style.top=y+'px';
+    const draft=document.createElement('div');draft.className='map-new-draft';x=snapValue(x);y=snapValue(y);draft.style.left=x+'px';draft.style.top=y+'px';
     const input=document.createElement('input');input.placeholder='Nome categoria';input.setAttribute('aria-label','Nome nuova categoria');input.maxLength=150;
     const status=document.createElement('p');status.setAttribute('role','status');const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annulla';cancel.onclick=()=>draft.remove();draft.append(input,status,cancel);board.append(draft);input.focus();
     const mappingKey=key(),dir=layer,openMarker=marker;
@@ -235,9 +230,9 @@
         if(drag.moved&&!pinching){const dx=speed(drag.x,r.left,r.right),dy=speed(drag.y,r.top,r.bottom);if(dx||dy){camera.x+=dx;camera.y+=dy;sizing();moveNode(drag.x,drag.y);}}
         frame=requestAnimationFrame(autoPan);
       }
-      label.addEventListener('pointerdown',e=>{if(pinching||e.shiftKey||e.button!==0)return;if(!selectedNodes.has(nodeKey(n))){selectedNodes=new Set([nodeKey(n)]);syncSelection();}const p=point(e.clientX,e.clientY),items=valid.filter(item=>selectedNodes.has(nodeKey(item))).map(node=>({node,x:Number(node.x)||0,y:Number(node.y)||0}));drag={worldX:p.x,worldY:p.y,items,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};label.setPointerCapture(e.pointerId);frame=requestAnimationFrame(autoPan);});
+      label.addEventListener('pointerdown',e=>{if(pinching||e.shiftKey||e.button!==0)return;if(!selectedNodes.has(nodeKey(n))){selectedNodes=new Set([nodeKey(n)]);syncSelection();}const p=point(e.clientX,e.clientY),items=valid.filter(item=>selectedNodes.has(nodeKey(item))).map(node=>({node,x:Number(node.x)||0,y:Number(node.y)||0}));drag={temporary:items.length===1,worldX:p.x,worldY:p.y,items,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};label.setPointerCapture(e.pointerId);frame=requestAnimationFrame(autoPan);});
       label.addEventListener('pointermove',e=>{if(!drag||pinching)return;drag.x=e.clientX;drag.y=e.clientY;drag.moved=drag.moved||Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>3;moveNode(e.clientX,e.clientY);});
-      function stopDrag(save){if(!drag)return;drag=null;if(frame!==null)cancelAnimationFrame(frame);frame=null;if(save){if(!write(data))data=read();}else data=read();render();}
+      function stopDrag(save){if(!drag)return;const temporary=drag.temporary;drag=null;if(temporary)selectedNodes.clear();if(frame!==null)cancelAnimationFrame(frame);frame=null;if(save){if(!write(data))data=read();}else data=read();render();}
       label.addEventListener('pointercancel',()=>stopDrag(false));label.addEventListener('pointerup',()=>stopDrag(true));
     });
     drawLines();
