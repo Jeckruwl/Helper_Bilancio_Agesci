@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=103">
+<link rel="stylesheet" href="ui-emergent.css?v=104">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -308,7 +308,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
     <div class="context-bottom"><div class="context-actions"><button class="btn ghost small" id="btnRefresh">Ricarica</button><button class="btn danger small" id="btnLogout">Esci</button></div><label class="theme-switch"><input id="darkToggle" type="checkbox" role="switch" aria-label="Attiva modalità scura"><span class="theme-track" aria-hidden="true"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg></span></label></div>
   </section>
 
-  <div id="operationHeading" class="section-heading hidden"><button class="btn add-btn" id="btnAdd" aria-expanded="false" aria-controls="appCard"><span>+</span> Aggiungi entrata/uscita</button><div class="dashboard-records"><button class="btn" id="btnBankImport" type="button">Carica operazioni da estratto conto</button><button class="btn ledger-open" id="btnLedger" type="button" disabled>Mostra prima nota</button></div><div class="dashboard-tools"><button type="button" id="btnMapping" class="btn map-open" disabled>Mappatura Tipologie</button><button type="button" id="btnManageCategories" class="btn category-open" disabled>Gestione categorie</button></div></div>
+  <div id="operationHeading" class="section-heading hidden"><button class="btn add-btn" id="btnAdd" aria-expanded="false" aria-controls="appCard"><span>+</span> Aggiungi entrata/uscita</button><div class="dashboard-records"><button class="btn" id="btnBankImport" type="button">Carica operazioni da estratto conto</button><button class="btn ledger-open" id="btnLedger" type="button" disabled>Mostra prima nota</button></div><div class="dashboard-tools"><button type="button" id="btnManageCategories" class="btn category-open" disabled>Descrizioni di spesa</button></div></div>
 </div>
   <!-- APP -->
   <section class="card operation-screen hidden" id="appCard" tabindex="-1" role="dialog" aria-modal="true" aria-label="Operazione">
@@ -325,7 +325,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
       <div class="field"><label>Tipo operazione *</label><div class="toggle" id="tipoToggle"><button type="button" class="on" data-t="i">Entrata</button><button type="button" data-t="o">Uscita</button><button type="button" data-t="g">Giroconto</button></div></div>
       <div class="field ordinary-only"><label>Elenco voci tipologia</label><div class="toggle" id="voceToggle"><button type="button" class="on" data-mode="scout">Scout</button><button type="button" data-mode="ministero">Ministero</button></div></div>
       <div class="grid2 paired-fields ordinary-only"><div class="field"><label for="fTipo">Tipologia *</label><select id="fTipo"></select></div><div class="field"><label for="fImporto">Importo (€) *</label><input id="fImporto" type="number" step="0.01" min="0.01" placeholder="0,00"></div></div>
-      <div class="field ordinary-only"><label for="fDesc">Descrizione *</label><input id="fDesc" placeholder="Descrivi l'operazione"></div>
+      <div class="field ordinary-only"><label for="fDescriptionPreset">Descrizione salvata</label><select id="fDescriptionPreset"><option value="">— Scrivi liberamente —</option></select></div><div class="field ordinary-only"><label for="fDesc">Descrizione *</label><input id="fDesc" placeholder="Descrivi l'operazione"></div>
       <div class="grid2 ordinary-only"><div class="field"><label for="fCat">Categoria</label><select id="fCat"><option value="">— Nessuna —</option></select></div><div class="field"><label class="note-label" for="fNote"><span>Note</span><span class="muted" id="noteCount">0/150</span></label><input id="fNote" maxlength="150" placeholder="Facoltative"></div></div>
       <div class="grid2 paired-fields transfer-only"><div class="field"><label for="fFrom">Dal conto *</label><select id="fFrom"><option value="">— Seleziona conto —</option></select></div><div class="field"><label for="fTransferAmount">Importo (€) *</label><input id="fTransferAmount" type="number" step="0.01" min="0.01" placeholder="0,00"></div></div><div class="field transfer-only"><label for="fTransferNote">Note</label><input id="fTransferNote" maxlength="255" placeholder="Facoltative"></div><div class="transfer-only transfer-lock hidden" id="transferLock" role="status">Esito non confermato: verifica sul Tool Bilancio prima di riprovare. <button type="button" id="transferVerified">Ho verificato sul Tool</button></div>
       <div class="receipt-field" id="receiptField"><button type="button" class="btn ghost" id="receiptChoose">Aggiungi ricevuta (facoltativa)</button><span id="receiptSelected" aria-live="polite"></span><div id="receiptRecovery" hidden><span id="receiptRecoveryText" role="status"></span> <button type="button" id="receiptRetry">Condividi ricevuta</button> <button type="button" id="receiptDownload">Scarica ricevuta</button> <button type="button" id="receiptDismiss">Rimuovi</button></div></div>
@@ -379,15 +379,10 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
  <p class="bank-back-help">Per tornare alla dashboard usa il tasto o il gesto indietro.</p></div>
 </section>
 <section id="mappingScreen" class="mapping-screen hidden" role="dialog" aria-modal="true" aria-labelledby="mappingTitle" tabindex="-1">
- <header class="map-header"><button type="button" id="mapClose" class="map-back" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="mappingTitle">Mappatura Tipologie</h2></header>
- <p class="map-help">Collega i punti o tocca una linea per eliminarla. Shift e trascina per selezionare più schede.</p>
- <p class="map-local-note">Mappatura salvata solo su questo dispositivo.</p><p class="map-rotate-hint">Per più spazio, ruota il dispositivo in orizzontale.</p><p id="mapMessage" role="status" aria-live="polite"></p>
- <div class="map-toolbar" aria-label="Controlli grafo"><button type="button" id="mapFit" class="map-tool-icon" aria-label="Centra" title="Centra"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l6 6M4 9h5V4M21 3l-6 6m0-5v5h5M3 21l6-6m-5 0h5v5m12 1-6-6m0 5v-5h5"/></svg></button><button type="button" id="mapExport" class="map-tool-icon" aria-label="Esporta" title="Esporta"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-4 4 4-4 4 4M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg></button><button type="button" id="mapZoomOut" aria-label="Riduci zoom">−</button><button type="button" id="mapZoomReset" aria-label="Ripristina zoom">100%</button><button type="button" id="mapZoomIn" aria-label="Aumenta zoom">+</button><button type="button" id="mapLayerIn" class="map-layer on" aria-pressed="true">Grafo entrate</button><button type="button" id="mapLayerOut" class="map-layer" aria-pressed="false">Grafo uscite</button></div>
- <div class="map-workspace">
-  <section class="map-side"><h3>Tipologie Scout</h3><input id="mapSearchTypes" type="search" placeholder="Cerca" aria-label="Cerca tipologia Scout"><div id="mapTypes" class="map-palette"></div></section>
-  <div class="map-scroll" id="mapViewport" tabindex="0" aria-label="Area del grafo: trascina lo sfondo o usa le frecce per spostarti"><div id="mapExtent"><div id="mapBoard" class="map-board"><svg id="mapLines" aria-label="Collegamenti del grafo"></svg></div></div></div>
-  <section class="map-side"><h3>Categorie</h3><input id="mapSearchCategories" type="search" placeholder="Cerca" aria-label="Cerca categoria"><div class="map-new-category-panel"><button type="button" id="mapNewCategory" class="map-palette-item">Nuova categoria</button></div><div id="mapCategoryStatus" role="status"></div><button type="button" id="mapCategoryVerify" hidden>Ho verificato sul Tool</button><div id="mapCategories" class="map-palette"></div></section>
- </div>
+<header class="map-header"><button type="button" id="mapClose" class="map-back" aria-label="Torna alle descrizioni"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="mappingTitle">Mappatura descrizioni</h2></header>
+<p class="map-help">Seleziona una descrizione e poi una tipologia o categoria per aggiornare il collegamento. I dati sono salvati solo su questo dispositivo.</p><p id="mapMessage" role="status"></p>
+<div class="map-toolbar"><button id="mapExport" type="button">Esporta JSON</button><button id="mapZoomOut" type="button" aria-label="Riduci zoom">−</button><button id="mapZoomReset" type="button" aria-label="Ripristina zoom">100%</button><button id="mapZoomIn" type="button" aria-label="Aumenta zoom">+</button><button id="mapLayerIn" type="button">Entrate</button><button id="mapLayerOut" type="button">Uscite</button></div>
+<div class="new-map-layout"><aside><h3>Tipologie</h3><input id="mapSearchTypes" type="search" placeholder="Cerca tipologia"><div id="mapTypes"></div></aside><div id="mapViewport" class="new-map-viewport"><div id="newMapCanvas" class="new-map-canvas"><svg id="mapLines" aria-label="Collegamenti"></svg><div id="mapBoard"></div></div></div><aside><div class="map-tabs"><button type="button" id="mapTabCategories">Categorie</button><button type="button" id="mapTabDescriptions">Descrizioni</button></div><input id="mapSearchRight" type="search" placeholder="Cerca"><div id="mapRight"></div></aside></div>
 </section>
 <dialog class="map-confirm-dialog receipt-dialog" id="receiptPicker" aria-labelledby="receiptPickerTitle"><h2 id="receiptPickerTitle">Aggiungi ricevuta</h2><p>Scegli come aggiungere il file. La ricevuta non viene inviata al Tool Bilancio.</p><div class="receipt-actions"><button type="button" id="receiptCamera">Scatta foto</button><button type="button" id="receiptFile">Scegli file</button><button type="button" id="receiptRemove" hidden>Rimuovi ricevuta</button><button type="button" id="receiptPickerClose">Chiudi</button></div></dialog>
 <input type="file" id="receiptCameraInput" accept="image/*" capture="environment" hidden><input type="file" id="receiptFileInput" accept="image/*,application/pdf,.pdf" hidden>
@@ -405,13 +400,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 </section>
 <dialog id="ledgerEditDialog" class="map-confirm-dialog ledger-edit-dialog" aria-labelledby="ledgerEditTitle"><h2 id="ledgerEditTitle">Modifica operazione</h2><form id="ledgerEditForm"><div class="ledger-edit-grid"><label>Data <input id="leDate" type="date" required></label><label>Conto <select id="leAccount" required></select></label><label>Operazione <select id="leDirection"><option value="i">Entrata</option><option value="o">Uscita</option></select></label><label>Importo <input id="leAmount" type="number" min="0.01" step="0.01" required></label><label>Tipologia <select id="leType" required></select></label><label>Categoria <select id="leCategory"></select></label><label>Unità <select id="leUnit"></select></label><label>Descrizione <input id="leDescription" required></label><label>Note <textarea id="leNote" maxlength="150"></textarea></label></div><p id="leStatus" role="status"></p><div class="receipt-actions"><button type="submit" id="leSave">Salva modifiche</button><button type="button" id="leCancel">Annulla</button></div></form></dialog>
 <dialog id="ledgerDeleteDialog" class="map-confirm-dialog" aria-labelledby="ledgerDeleteTitle"><h2 id="ledgerDeleteTitle">Elimina operazione</h2><p id="ledgerDeleteText"></p><p id="ledgerDeleteStatus" role="status"></p><div class="receipt-actions"><button type="button" id="ledgerDeleteConfirm">Elimina</button><button type="button" id="ledgerDeleteCancel">Annulla</button></div></dialog>
-<section id="categoriesScreen" class="categories-screen hidden" role="dialog" aria-modal="true" aria-labelledby="categoriesTitle" tabindex="-1">
- <div class="categories-inner"><header class="categories-header"><button type="button" class="categories-back" id="categoriesBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div><h2 id="categoriesTitle">Gestione categorie</h2><p>Modifica le categorie del Tool Bilancio nel contesto selezionato.</p></div></header>
- <div class="categories-controls"><input type="search" id="categoriesSearch" placeholder="Cerca una categoria" aria-label="Cerca categoria"></div>
- <div id="categoriesStatus" class="categories-status" role="status" aria-live="polite"></div><div id="categoriesList"><section class="category-group"><header class="category-group-header"><button type="button" class="category-group-toggle" id="unitCategoriesToggle" aria-expanded="true" aria-controls="unitCategories">Categorie dell’unità <span aria-hidden="true">⌄</span></button><button type="button" class="btn" id="categoriesAdd">Aggiungi categoria</button></header><div id="unitCategories" class="categories-list"></div></section><section class="category-group"><header class="category-group-header"><button type="button" class="category-group-toggle" id="inheritedCategoriesToggle" aria-expanded="true" aria-controls="inheritedCategories">Categorie ereditate <span aria-hidden="true">⌄</span></button><label class="category-hide-label"><input type="checkbox" id="hideInheritedCategories"> Nascondi categorie ereditate</label></header><div id="inheritedCategories" class="categories-list"></div></section></div></div>
-</section>
-<dialog class="bank-dialog categories-dialog" id="categoryEditDialog" aria-labelledby="categoryEditTitle"><form id="categoryEditForm"><h2 id="categoryEditTitle">Aggiungi categoria</h2><label for="categoryEditName">Nome categoria *</label><input id="categoryEditName" autocomplete="off" required maxlength="255"><p id="categoryEditStatus" role="status" aria-live="polite"></p><div class="row"><button type="button" class="btn ghost" id="categoryEditCancel">Annulla</button><button type="submit" class="btn" id="categoryEditSave">Salva</button></div></form></dialog>
-<dialog class="bank-dialog categories-dialog" id="categoryDeleteDialog" aria-labelledby="categoryDeleteTitle"><h2 id="categoryDeleteTitle">Elimina categoria</h2><p id="categoryDeleteText"></p><p>La categoria verrà eliminata dal Tool Bilancio: verifica prima l’effetto sulle operazioni associate. I collegamenti locali non saranno più applicabili finché la categoria non è disponibile.</p><p id="categoryDeleteStatus" role="status" aria-live="polite"></p><div class="row"><button type="button" class="btn ghost" id="categoryDeleteCancel">Annulla</button><button type="button" class="btn category-danger" id="categoryDeleteConfirm">Elimina categoria</button></div></dialog>
+<section id="categoriesScreen" class="categories-screen hidden" role="dialog" aria-modal="true" aria-labelledby="categoriesTitle" tabindex="-1"><div class="categories-inner"><header class="categories-header"><button type="button" class="categories-back" id="categoriesBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div><h2 id="categoriesTitle">Descrizioni di spesa</h2><p>Descrizioni e collegamenti salvati solo su questo dispositivo.</p></div></header><div class="categories-controls"><input type="search" id="categoriesSearch" placeholder="Cerca una descrizione" aria-label="Cerca descrizione"><button type="button" class="btn" id="categoriesAdd">Aggiungi descrizione</button><button type="button" class="btn" id="btnMapping">Mappatura</button></div><div id="categoriesStatus" class="categories-status" role="status"></div><div class="descriptions-table-wrap"><table class="descriptions-table"><thead><tr><th>Descrizione</th><th>Voce modello D</th><th>Categoria</th><th>Azioni</th></tr></thead><tbody id="descriptionsRows"></tbody></table></div></div></section>
+<dialog class="bank-dialog categories-dialog" id="descriptionDialog" aria-labelledby="descriptionTitle"><form id="descriptionForm"><h2 id="descriptionTitle">Aggiungi descrizione</h2><label for="descriptionDirection">Operazione</label><select id="descriptionDirection"><option value="o">Uscita</option><option value="i">Entrata</option></select><label for="descriptionName">Descrizione *</label><input id="descriptionName" required maxlength="255"><label for="descriptionMode">Elenco tipologie</label><select id="descriptionMode"><option value="scout">Scout</option><option value="ministero">Ministeriale</option></select><label for="descriptionType">Voce modello D associata *</label><select id="descriptionType" required></select><label for="descriptionCategory">Categoria associata</label><select id="descriptionCategory"></select><p id="descriptionStatus" role="status"></p><div class="row"><button type="button" class="btn ghost" id="descriptionCancel">Annulla</button><button type="submit" class="btn">Salva</button></div></form></dialog>
+<dialog class="bank-dialog" id="descriptionDeleteDialog"><h2>Elimina descrizione</h2><p id="descriptionDeleteText"></p><p>La cancellazione non modifica le operazioni già registrate.</p><p id="descriptionDeleteStatus" role="status"></p><div class="row"><button type="button" id="descriptionDeleteCancel">Annulla</button><button type="button" id="descriptionDeleteConfirm">Elimina</button></div></dialog>
 <dialog class="bank-dialog" id="bankConfirmDialog" aria-labelledby="bankConfirmTitle"><h2 id="bankConfirmTitle">Conferma caricamento</h2><p id="bankConfirmText"></p><div class="row"><button type="button" class="btn ghost" id="bankConfirmCancel">Annulla</button><button type="button" class="btn" id="bankConfirmAccept">Conferma caricamento</button></div></dialog>
 
 <dialog class="select-dialog" id="selectDialog" aria-labelledby="selectDialogTitle">
@@ -817,7 +808,7 @@ function editableResult(res){
 }
 async function filterEditableYears(){
   const version=++yearsCheckVersion;
-  state.mappingReady=false; $("btnMapping").disabled=true; $("btnManageCategories").disabled=true;
+  state.mappingReady=false; $("btnManageCategories").disabled=true;
   const previous=state.year || JSON.parse(localStorage.getItem(LS.year)||"null");
   const req=buildReq(0);
   const sel=$("selYear");
@@ -848,7 +839,7 @@ async function checkEditable(){
 }
 async function loadContextData(){
   window.ledgerUpdate?.();
-  $("btnMapping").disabled=true; $("btnManageCategories").disabled=true; state.mappingReady=false;
+  $("btnManageCategories").disabled=true; state.mappingReady=false;
   if(!state.year || !state.user) return;
   hideMsg("ctxMsg");
   const contextSnapshot=[state.user?.userInfo?.codiceSocio,state.year,state.incarico,state.unita];
@@ -879,7 +870,7 @@ async function loadContextData(){
     fillSelect($("fCat"), visibleCategories(), "— Nessuna —");
   } else { errs.push("categorie: "+rCats.reason.message); }
   state.mappingReady=rTipiE.status==="fulfilled" && rTipiU.status==="fulfilled" && rCats.status==="fulfilled";
-  $("btnMapping").disabled=!state.mappingReady; $("btnManageCategories").disabled=!state.mappingReady;
+  $("btnManageCategories").disabled=!state.mappingReady;
   refreshTipiSelect();
   // unità nel form (per tesoriere di gruppo)
   const unitaList = state.incarico?.dati?.unita||[];
@@ -896,8 +887,8 @@ async function loadContextData(){
 function categoryUnitCode(){const u=state.unita;return u?.cun!=null&&u?.prog!=null?String(u.cun)+String(u.prog):String(state.incarico?.codiceUnita||'');}
 function isUnitCategory(c){const code=categoryUnitCode();return !!code&&!!c?.codiceUnita&&String(c.codiceUnita)===code;}
 function hiddenCategoriesKey(){const i=state.incarico;return 'ab_hide_inherited_categories:'+JSON.stringify([i?.dati?.creg??null,i?.dati?.czona??null,i?.dati?.ord??null,categoryUnitCode()]);}
-function hideInheritedCategories(){try{return localStorage.getItem(hiddenCategoriesKey())==='1';}catch(e){return false;}}
-function visibleCategories(rows=state.categorie){return hideInheritedCategories()?rows.filter(isUnitCategory):rows;}
+function hideInheritedCategories(){return false;}
+function visibleCategories(rows=state.categorie){return rows.filter(c=>!isUnitCategory(c));}
 function fillSelect(sel, arr, placeholder){
   sel.innerHTML="";
   if(placeholder){ const o=document.createElement("option"); o.value=""; o.textContent=placeholder; sel.appendChild(o); }
@@ -1120,7 +1111,7 @@ function setTipo(t){
   state.tipo=t;
   $("tab-nuova").classList.toggle("transfer-mode",t==="g"); $("fContoLabel").textContent=t==="g"?"Verso il conto *":"Conto *"; $("btnSaveTpl").disabled=t==="g"; if(t==="g")refreshTransferAccounts();clearFieldErrors();
   document.querySelectorAll("#tipoToggle button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
-  if(t!=="g"){refreshTipiSelect(); window.resetManualMapping?.();}
+  if(t!=="g"){refreshTipiSelect(); window.resetManualMapping?.(); window.refreshDescriptionChoices?.();}
   updatePayloadPreview();
 }
 
@@ -1471,9 +1462,10 @@ window.addEventListener("storage", (e)=>{
   updateConnUI();
 })();
 </script>
-<script src="mapping-v15.js?v=102"></script>
+<script src="descriptions-store.js?v=1"></script>
+<script src="descriptions-ui.js?v=1"></script>
 <script src="bank-import-v10.js?v=11"></script>
-<script src="categories.js?v=99"></script>
+
 <script src="ledger.js?v=93"></script>
 <script src="receipt.js?v=2"></script>
 </body>
