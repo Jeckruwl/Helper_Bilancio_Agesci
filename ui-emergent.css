@@ -346,3 +346,14 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
 #descriptionDialog #descriptionDirectionToggle button.on[data-value=o]{background:#e74030;color:#fff}
 #descriptionDialog .description-toggle button:focus-visible{outline:2px solid #fdc500;outline-offset:1px}
 .mapping-screen .map-node-type[data-key]:not(.map-unavailable){background:#462678!important;color:#fff!important}.mapping-screen .map-node-description:not(.map-unavailable){background:#9b66a5!important;color:#fff!important}.mapping-screen .map-node-category:not(.map-unavailable){background:#92b3d7!important;color:#fff!important}.mapping-screen .map-tabs button[aria-pressed=true]{background:#462678!important;color:#fff!important}
+
+/* Campo unico: testo libero e descrizioni salvate. */
+.description-combobox{position:relative;min-width:0;width:100%;z-index:3}
+:is(#tab-nuova) .description-combobox #fDesc{width:100%;height:100%;min-height:0;padding-right:42px}
+.description-combobox #descriptionChoicesToggle{position:absolute;right:2px;top:2px;bottom:2px;width:36px;padding:7px;border:0!important;background:transparent!important;color:var(--txt)!important;box-shadow:none;cursor:pointer}
+.description-combobox #descriptionChoicesToggle svg{width:20px;height:20px;display:block}
+.description-combobox #descriptionChoicesToggle:focus-visible{outline:2px solid #fdc500;outline-offset:-2px}
+.description-choices{position:absolute;left:0;right:0;top:calc(100% + 3px);max-height:220px;overflow:auto;background:var(--elev);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow-lg);z-index:20}
+.description-choices[hidden]{display:none}.description-choice{padding:8px 12px;cursor:pointer;color:var(--txt)}.description-choice+.description-choice{border-top:1px solid var(--border-soft)}.description-choice span{display:block;font-size:12px;color:var(--muted)}.description-choice:hover,.description-choice[aria-selected=true]{background:#462678;color:#fff}.description-choice:hover span,.description-choice[aria-selected=true] span{color:#fff}.description-choice-empty{padding:8px 12px;color:var(--muted);font-size:13px}
+:is(#tab-nuova) .field:has(>.description-combobox){display:grid;grid-template-rows:auto 44px}
+@media(max-width:700px){:is(#tab-nuova) .field:has(>.description-combobox){grid-template-rows:auto minmax(0,1fr)}.description-combobox{height:100%;min-height:0}:is(#tab-nuova) .description-combobox #fDesc{height:100%}}
