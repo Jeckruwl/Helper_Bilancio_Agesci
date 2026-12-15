@@ -38,10 +38,12 @@
     if((e===null&&u===null)||invalid(r.e_importo,e)||invalid(r.u_importo,u))return null;
     return {e:Math.round((e??0)*100),u:Math.round((u??0)*100)};
   }
+  // Il Tool distingue saldi iniziali calcolati e inseriti manualmente.
+  const isOpening=r=>r.is_saldoiniziale===true||r.is_saldoiniziale_manuale===true;
   function render(){
     list.replaceChildren();let income=0,expense=0,complete=true;
-    const openings=rows.filter(r=>r.is_saldoiniziale===true);
-    const movements=rows.filter(r=>r.is_saldoiniziale!==true&&r.is_saldo_totale!==true);
+    const openings=rows.filter(isOpening);
+    const movements=rows.filter(r=>!isOpening(r)&&r.is_saldo_totale!==true);
     const q=$l('ledgerSearch').value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it');
     movements.forEach(r=>{const tr=document.createElement('tr');const values=amounts(r),e=amount(r.e_importo),u=amount(r.u_importo);if(!values)complete=false;else{income+=values.e;expense+=values.u;}
       if(q&&!String([r.descrizione,r.note,r.e_descrizionetipo,r.u_descrizionetipo,category(r),date(r.data_operazione)].join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it').includes(q))return;
@@ -68,7 +70,7 @@
   function allowed(r){
     if(readOnlyRole()||!state.years.some(y=>String(y.value)===year.value))return false;
     if(!Number.isSafeInteger(Number(r.id))||Number(r.id)<=0||!Number.isSafeInteger(Number(r.idconto))||Number(r.idconto)<=0)return false;
-    if(r.is_saldoiniziale||r.is_saldo_totale||r.isdummy||r.is_raccolta_fondi||r.is_movimento_rf||r.idRaccoltaFondi||r.idconto_movimento||r.consolidata||r.conto_no_longer_active)return false;
+    if(isOpening(r)||r.is_saldo_totale||r.isdummy||r.is_raccolta_fondi||r.is_movimento_rf||r.idRaccoltaFondi||r.idconto_movimento||r.consolidata||r.conto_no_longer_active)return false;
     const req=reqForSelection(Number(r.idconto));
     if(state.incarico?.tipoIncarico===3&&(!req.codiceUnita||String(r.unita_codice||'')!==String(req.codiceUnita)))return false;
     return true;
