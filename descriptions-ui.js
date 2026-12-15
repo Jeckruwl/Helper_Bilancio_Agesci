@@ -13,7 +13,24 @@ function error(target,err){e(target).textContent=err.message||String(err);}
 function typeOf(d){return types(d.direction,d.mode).find(t=>eq(t.value,d.typeId));}
 function categoryOf(d){return visibleCategories().find(c=>eq(c.value,d.categoryId));}
 function cell(row,text){let c=document.createElement('td');c.textContent=text;row.append(c);return c;}
-function renderList(){const rows=e('descriptionsRows');rows.replaceChildren();const search=e('categoriesSearch').value.trim().toLocaleLowerCase();for(const d of data.items){if(![d.name,d.typeLabel,d.categoryLabel].some(v=>String(v||'').toLocaleLowerCase().includes(search)))continue;let row=document.createElement('tr');cell(row,d.name).className=d.direction==='i'?'description-income':'description-expense';cell(row,typeOf(d)?.label||d.typeLabel+' (non disponibile)');cell(row,d.categoryId?(categoryOf(d)?.label||d.categoryLabel+' (non disponibile)'):'—');let actions=cell(row,'');actions.className='description-actions';for(const [label,icon,fn] of [['Modifica','✎',()=>openEdit(d)],['Elimina','×',()=>openDelete(d)]]){let b=document.createElement('button');b.type='button';b.textContent=icon;b.setAttribute('aria-label',label+' '+d.name);b.title=label;b.onclick=fn;actions.append(b);}rows.append(row);}}
+function renderList(){
+  const rows=e('descriptionsRows');rows.replaceChildren();const search=e('categoriesSearch').value.trim().toLocaleLowerCase();
+  for(const d of data.items){
+    if(![d.name,d.typeLabel,d.categoryLabel].some(v=>String(v||'').toLocaleLowerCase().includes(search)))continue;
+    const row=document.createElement('tr');row.className='description-row';
+    cell(row,d.name).className=d.direction==='i'?'description-income':'description-expense';
+    const type=cell(row,typeOf(d)?.label||d.typeLabel+' (non disponibile)');type.dataset.label='Voce modello D';
+    const category=cell(row,d.categoryId?(categoryOf(d)?.label||d.categoryLabel+' (non disponibile)'):'—');category.dataset.label='Categoria';
+    const actionCell=cell(row,'');actionCell.className='description-actions-cell';const actions=document.createElement('div');actions.className='category-actions';
+    for(const [label,path,fn,cls] of [['Modifica','M12 20h9 M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z',()=>openEdit(d),''],['Elimina','M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 10v6 M14 10v6',()=>openDelete(d),'category-danger']]){
+      const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.setAttribute('aria-label',label+' '+d.name);b.title=label;b.onclick=fn;
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);
+      const shape=document.createElementNS('http://www.w3.org/2000/svg','path');shape.setAttribute('d',path);svg.append(shape);b.append(svg);actions.append(b);
+    }
+    actionCell.append(actions);rows.append(row);
+  }
+  if(!rows.children.length){const row=document.createElement('tr'),empty=cell(row,'Nessuna descrizione trovata.');empty.colSpan=4;empty.className='categories-empty';rows.append(row);}
+}
 function populate(item){const dir=e('descriptionDirection').value,mode=e('descriptionMode').value;fillSelect(e('descriptionType'),types(dir,mode),'— Seleziona tipologia —');fillSelect(e('descriptionCategory'),visibleCategories(),'— Nessuna —');if(item){e('descriptionType').value=item.typeId;e('descriptionCategory').value=item.categoryId||'';if(!e('descriptionType').value||item.categoryId&&!e('descriptionCategory').value)e('descriptionStatus').textContent='Una voce associata non è disponibile: seleziona un valore valido prima di salvare.';}}
 function syncToggles(){for(const [field,group] of [['descriptionDirection','descriptionDirectionToggle'],['descriptionMode','descriptionModeToggle']])for(const b of e(group).querySelectorAll('button')){const active=b.dataset.value===e(field).value;b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active));}}
 function openEdit(item){try{ensure();editing=item||null;e('descriptionTitle').textContent=item?'Modifica descrizione':'Aggiungi descrizione';e('descriptionDirection').value=item?.direction||'o';e('descriptionMode').value=item?.mode||'scout';e('descriptionName').value=item?.name||'';e('descriptionStatus').textContent='';syncToggles();populate(item);e('descriptionDialog').showModal();}catch(err){error('categoriesStatus',err);}}
