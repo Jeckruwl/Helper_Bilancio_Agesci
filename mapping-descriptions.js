@@ -75,14 +75,24 @@ const el=id=>document.getElementById(id);
       function height(kind,label){const b=document.createElement('div'),l=document.createElement('div');b.className='map-node map-node-'+kind;b.style.visibility='hidden';l.className='map-node-label';l.textContent=label||'';b.append(l);board.append(b);const h=b.offsetHeight||65;b.remove();return h;}
       const largest=Math.max(65,...items.map(d=>height('description',d.name)),...old.map(n=>height(n.kind,resolve(n)?.label)));const step=Math.ceil((largest+30)/gridSize)*gridSize;
       const usedLogical=new Set();
-      for(const [tv,entries] of groups){entries.sort((a,b)=>a.name.localeCompare(b.name,'it'));for(let start=0;start<entries.length;start+=descriptionsPerColumn){
-        const block=entries.slice(start,start+descriptionsPerColumn),x=column*columnStep,instance=column?'col'+column:null,first=block[0];
-        const type=makeNode('type',tv,first.typeLabel,x,snapValue((block.length-1)*step/2),instance);result.push(type);usedLogical.add('type:'+dir+':'+tv);
-        const cats=new Map();for(const [j,d] of block.entries())if(d.categoryId){const ck=id(d.categoryId);if(!cats.has(ck))cats.set(ck,{id:ck,label:d.categoryLabel,indices:[]});cats.get(ck).indices.push(j);}
-        let previous=-step;for(const c of cats.values()){const target=snapValue(c.indices.reduce((sum,i)=>sum+i,0)/c.indices.length*step),y=Math.max(target,previous+step);previous=y;const cn=makeNode('category',c.id,c.label,x+horizontalStep*2,y,instance);c.node=cn;result.push(cn);usedLogical.add('category:'+dir+':'+c.id);}
-        for(const [j,d] of block.entries()){const dn=makeNode('description',d.id,d.name,x+horizontalStep,j*step);dn.typeNodeKey=nodeKey(type);if(d.categoryId)dn.categoryNodeKey=nodeKey(cats.get(id(d.categoryId)).node);result.push(dn);used.add(id(d.id));}
+      // Le tipologie restano raggruppate, ma condividono lo stesso colonnato
+      // finché contiene meno di 30 descrizioni.
+      const ordered=[];for(const entries of groups.values()){entries.sort((a,b)=>a.name.localeCompare(b.name,'it'));ordered.push(...entries);}
+      for(let start=0;start<ordered.length;start+=descriptionsPerColumn){
+        const block=ordered.slice(start,start+descriptionsPerColumn),x=column*columnStep,instance=column?'col'+column:null,types=new Map(),cats=new Map();
+        for(const [j,d] of block.entries()){
+          const tv=typeValue(d.mode,d.typeId);if(!types.has(tv))types.set(tv,{value:tv,label:d.typeLabel,indices:[]});types.get(tv).indices.push(j);
+          if(d.categoryId){const ck=id(d.categoryId);if(!cats.has(ck))cats.set(ck,{id:ck,label:d.categoryLabel,indices:[]});cats.get(ck).indices.push(j);}
+        }
+        for(const t of types.values()){
+          const y=snapValue(t.indices.reduce((sum,i)=>sum+i,0)/t.indices.length*step);
+          t.node=makeNode('type',t.value,t.label,x,y,instance);result.push(t.node);usedLogical.add('type:'+dir+':'+t.value);
+        }
+        let previous=-step;const byPosition=[...cats.values()].sort((a,b)=>a.indices.reduce((s,i)=>s+i,0)/a.indices.length-b.indices.reduce((s,i)=>s+i,0)/b.indices.length);
+        for(const c of byPosition){const target=snapValue(c.indices.reduce((sum,i)=>sum+i,0)/c.indices.length*step),y=Math.max(target,previous+step);previous=y;const cn=makeNode('category',c.id,c.label,x+horizontalStep*2,y,instance);c.node=cn;result.push(cn);usedLogical.add('category:'+dir+':'+c.id);}
+        for(const [j,d] of block.entries()){const dn=makeNode('description',d.id,d.name,x+horizontalStep,j*step);dn.typeNodeKey=nodeKey(types.get(typeValue(d.mode,d.typeId)).node);if(d.categoryId)dn.categoryNodeKey=nodeKey(cats.get(id(d.categoryId)).node);result.push(dn);used.add(id(d.id));}
         column++;
-      }}
+      }
       // Conserva le schede manuali non collegate, senza trasformarle in descrizioni.
       let extra=0;for(const n of old){if(n.kind==='description'&&used.has(id(n.value)))continue;const logical=n.kind+':'+dir+':'+id(n.value);if(usedLogical.has(logical))continue;if(n.instance)continue;result.push({...n,x:column*columnStep+(n.kind==='category'?horizontalStep*2:n.kind==='description'?horizontalStep:0),y:extra++*step});}
     }
