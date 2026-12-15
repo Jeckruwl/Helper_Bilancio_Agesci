@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=112">
+<link rel="stylesheet" href="ui-emergent.css?v=113">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -308,7 +308,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
     <div class="context-bottom"><div class="context-actions"><button class="btn ghost small" id="btnRefresh">Ricarica</button><button class="btn danger small" id="btnLogout">Esci</button></div><label class="theme-switch"><input id="darkToggle" type="checkbox" role="switch" aria-label="Attiva modalità scura"><span class="theme-track" aria-hidden="true"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg></span></label></div>
   </section>
 
-  <div id="operationHeading" class="section-heading hidden"><button class="btn add-btn" id="btnAdd" aria-expanded="false" aria-controls="appCard"><span>+</span> Aggiungi entrata/uscita</button><div class="dashboard-records"><button class="btn" id="btnBankImport" type="button">Carica operazioni da estratto conto</button><button class="btn ledger-open" id="btnLedger" type="button" disabled>Mostra prima nota</button></div><div class="dashboard-tools"><button type="button" id="btnManageCategories" class="btn category-open" disabled>Descrizioni di spesa</button></div></div>
+  <div id="operationHeading" class="section-heading hidden"><button class="btn add-btn" id="btnAdd" aria-expanded="false" aria-controls="appCard"><span>+</span> Aggiungi entrata/uscita</button><div class="dashboard-records"><button class="btn" id="btnBankImport" type="button">Carica operazioni da estratto conto</button><button class="btn ledger-open" id="btnLedger" type="button" disabled>Mostra prima nota</button></div><div class="dashboard-tools"><button type="button" id="btnManageCategories" class="btn category-open" disabled>Descrizioni di spesa</button><button type="button" id="btnCashFlow" class="btn flow-open" disabled>Flussi finanziari</button></div></div>
 </div>
   <!-- APP -->
   <section class="card operation-screen hidden" id="appCard" tabindex="-1" role="dialog" aria-modal="true" aria-label="Operazione">
@@ -395,6 +395,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
  <h2 id="mapConfirmTitle">Conferma eliminazione</h2><p id="mapConfirmText"></p>
  <div class="map-confirm-actions"><button type="button" id="mapConfirmCancel">Annulla</button><button type="button" id="mapConfirmAccept">Elimina</button></div>
 </dialog>
+<section id="cashFlowScreen" class="cash-flow-screen hidden" role="dialog" aria-modal="true" aria-labelledby="cashFlowTitle" tabindex="-1"><div class="cash-flow-inner"><header class="cash-flow-header"><button type="button" id="cashFlowBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div><h2 id="cashFlowTitle">Flussi finanziari</h2><p>Movimenti registrati nell’anno sociale selezionato.</p></div></header><div class="cash-flow-filters"><div class="field"><label for="cashFlowYear">Anno sociale</label><select id="cashFlowYear"></select></div><div class="field"><label for="cashFlowAccount">Conto</label><select id="cashFlowAccount" disabled></select></div><div class="field"><label for="cashFlowUnit">Unità</label><select id="cashFlowUnit"></select></div><div class="field"><label for="cashFlowGroup">Raggruppa per</label><select id="cashFlowGroup"><option value="category">Categorie interne</option><option value="model">Voci modello D</option></select></div><button type="button" id="cashFlowReload" class="btn">Aggiorna</button></div><p id="cashFlowStatus" role="status" aria-live="polite"></p><div id="cashFlowContent" hidden><div class="cash-flow-summary"><div><span>Saldo iniziale</span><strong id="cashFlowOpening">—</strong></div><div><span>Entrate</span><strong id="cashFlowIncome">—</strong></div><div><span>Uscite</span><strong id="cashFlowExpense">—</strong></div><div><span>Saldo finale</span><strong id="cashFlowClosing">—</strong></div></div><p class="cash-flow-note">Le fasce rappresentano importi, non indicano che una specifica entrata finanzia una specifica uscita. Seleziona una voce per vedere le operazioni.</p><p id="cashFlowTransferNote" class="cash-flow-note"></p><p class="cash-flow-scroll-hint">Scorri lateralmente per vedere l’intero grafico.</p><div class="cash-flow-chart-wrap" role="region" aria-label="Grafico dei flussi, scorrevole orizzontalmente" tabindex="0"><svg id="cashFlowChart" role="group" aria-label="Diagramma dei flussi di cassa"></svg></div><section class="cash-flow-detail" id="cashFlowDetails" hidden aria-live="polite"><h3 id="cashFlowDetailsTitle"></h3><div id="cashFlowDetailsList"></div></section><p id="cashFlowEmpty" hidden>Nessun flusso da rappresentare per la selezione corrente.</p></div></div></section>
 <section id="ledgerScreen" class="ledger-screen hidden" role="dialog" aria-modal="true" aria-labelledby="ledgerTitle" tabindex="-1">
  <div class="ledger-inner"><header class="ledger-header"><button type="button" class="ledger-back" id="ledgerBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="ledgerTitle">Prima nota</h2></header>
  <div class="ledger-filters"><div class="field"><label for="ledgerYear">Anno sociale</label><select id="ledgerYear"></select></div><div class="field"><label for="ledgerAccount">Conto</label><select id="ledgerAccount" disabled><option value="">Tutti i conti</option></select></div><div class="field"><label for="ledgerUnit">Unità</label><select id="ledgerUnit"></select></div></div>
@@ -735,7 +736,7 @@ function updateConnUI(){
   $("loginCard").classList.toggle("hidden",!!state.user || onboarding);
   $("ctxCard").classList.toggle("hidden",!state.user);
   $("operationHeading").classList.toggle("hidden",!state.user);
-  if(!state.user){ window.bankSessionLost?.(); window.categoriesSessionLost?.(); window.ledgerSessionLost?.(); invalidateNavigation(); cancelTemplateEdit(); $("appCard").classList.add("hidden"); document.querySelector(".wrap").inert=false; $("btnAdd").setAttribute("aria-expanded","false"); document.body.classList.remove("modal-open","keyboard-open"); }
+  if(!state.user){ window.bankSessionLost?.(); window.categoriesSessionLost?.(); window.ledgerSessionLost?.(); window.cashFlowSessionLost?.(); invalidateNavigation(); cancelTemplateEdit(); $("appCard").classList.add("hidden"); document.querySelector(".wrap").inert=false; $("btnAdd").setAttribute("aria-expanded","false"); document.body.classList.remove("modal-open","keyboard-open"); }
   else { const name=localStorage.getItem(LS.firstName) || (state.user?.userInfo?.codiceSocio ? "Socio "+state.user.userInfo.codiceSocio : "Utente"); $("helloName").textContent="Ciao, "+name; }
 }
 let initPromise = null;
@@ -802,7 +803,7 @@ function updateUnitaSelect(){
 }
 let yearsCheckVersion=0;
 function setOperationEnabled(enabled){
-  window.ledgerUpdate?.();
+  window.ledgerUpdate?.(); window.cashFlowUpdate?.();
   $("btnAdd").disabled=!enabled; $("btnBankImport").disabled=!enabled; $("btnSave").disabled=!enabled; $("btnSaveDup").disabled=!enabled;
 }
 function readOnlyRole(){ return !!(state.incarico && ([11,12,13].includes(state.incarico.accessoTipo) || [4,5].includes(state.incarico.tipoIncarico))); }
@@ -843,7 +844,7 @@ async function checkEditable(){
   }catch(e){ setOperationEnabled(false); showMsg("editableInfo","Impossibile verificare l'anno. Ricarica per riprovare.","warn"); }
 }
 async function loadContextData(){
-  window.ledgerUpdate?.();
+  window.ledgerUpdate?.(); window.cashFlowUpdate?.();
   $("btnManageCategories").disabled=true; state.mappingReady=false;
   if(!state.year || !state.user) return;
   hideMsg("ctxMsg");
@@ -1475,5 +1476,7 @@ window.addEventListener("storage", (e)=>{
 
 <script src="ledger.js?v=95"></script>
 <script src="receipt.js?v=2"></script>
+<script src="cash-flow-model.js?v=1"></script>
+<script src="cash-flow.js?v=1"></script>
 </body>
 </html>
