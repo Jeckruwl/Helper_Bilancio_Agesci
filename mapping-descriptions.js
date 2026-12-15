@@ -126,10 +126,10 @@ const el=id=>document.getElementById(id);
     const pos=`${camera.x}px ${camera.y}px`;
     viewport.style.backgroundPosition=`${pos}, ${pos}`;
     viewport.style.backgroundSize=`${major}px ${major}px, ${minor}px ${minor}px`;
-    viewport.style.setProperty('--map-grid-minor-opacity',`${(phase*45).toFixed(2)}%`);
-    viewport.style.setProperty('--map-grid-major-opacity',`${(45+phase*10).toFixed(2)}%`);
-    viewport.style.setProperty('--map-dot-minor-radius',`${Math.max(.7,Math.min(1.5,minor*.06))}px`);
-    viewport.style.setProperty('--map-dot-major-radius',`${Math.max(1,Math.min(2,minor*.08))}px`);
+    viewport.style.setProperty('--map-grid-minor-opacity',`${(phase*70).toFixed(2)}%`);
+    viewport.style.setProperty('--map-grid-major-opacity',`${(70+phase*10).toFixed(2)}%`);
+    viewport.style.setProperty('--map-dot-minor-radius',`${Math.max(1,Math.min(1.8,minor*.075))}px`);
+    viewport.style.setProperty('--map-dot-major-radius',`${Math.max(1.3,Math.min(2.4,minor*.1))}px`);
     el('mapZoomReset').textContent=(zoom<.01?Number((zoom*100).toFixed(1)):Math.round(zoom*100))+'%';
   }
   function setZoom(value,clientX,clientY){
