@@ -117,9 +117,19 @@ const el=id=>document.getElementById(id);
   function sizing(){
     board.style.transform=`translate(${camera.x}px, ${camera.y}px) scale(${zoom})`;
     // La griglia vive nelle stesse coordinate del grafo, non dello schermo.
-    viewport.style.backgroundPosition=`${camera.x}px ${camera.y}px`;
-    viewport.style.backgroundSize=`${gridSize*zoom}px ${gridSize*zoom}px`;
-    viewport.style.setProperty('--map-dot-radius',`${Math.min(5*zoom,Math.max(.7,1.2*zoom))}px`);
+    // Livelli annidati a fattore 5: la scala è scelta nel dominio logaritmico.
+    // I punti minori sfumano prima di diventare troppo fitti; i maggiori
+    // rimangono ancorati alle coordinate del mondo e diventano il livello successivo.
+    const ratio=5,minPixels=8,level=Math.ceil(Math.log(minPixels/(gridSize*zoom))/Math.log(ratio));
+    const minor=gridSize*zoom*Math.pow(ratio,level),major=minor*ratio;
+    const phase=Math.max(0,Math.min(1,Math.log(minor/minPixels)/Math.log(ratio)));
+    const pos=`${camera.x}px ${camera.y}px`;
+    viewport.style.backgroundPosition=`${pos}, ${pos}`;
+    viewport.style.backgroundSize=`${major}px ${major}px, ${minor}px ${minor}px`;
+    viewport.style.setProperty('--map-grid-minor-opacity',`${(phase*45).toFixed(2)}%`);
+    viewport.style.setProperty('--map-grid-major-opacity',`${(45+phase*10).toFixed(2)}%`);
+    viewport.style.setProperty('--map-dot-minor-radius',`${Math.max(.7,Math.min(1.5,minor*.06))}px`);
+    viewport.style.setProperty('--map-dot-major-radius',`${Math.max(1,Math.min(2,minor*.08))}px`);
     el('mapZoomReset').textContent=(zoom<.01?Number((zoom*100).toFixed(1)):Math.round(zoom*100))+'%';
   }
   function setZoom(value,clientX,clientY){
