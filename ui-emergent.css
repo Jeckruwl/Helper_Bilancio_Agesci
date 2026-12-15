@@ -370,3 +370,5 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
 .mapping-screen .map-palette-item.map-palette-description,.dark-mode .mapping-screen .map-palette-item.map-palette-description{background:#9b66a5;color:#fff;border-color:#9b66a5}
 .mapping-screen .map-palette-item.map-palette-category,.dark-mode .mapping-screen .map-palette-item.map-palette-category{background:#92b3d7;color:#fff;border-color:#92b3d7}
 .map-drag-preview.map-drag-type{background:#462678}.map-drag-preview.map-drag-description{background:#9b66a5}.map-drag-preview.map-drag-category{background:#92b3d7}
+/* Spazio tra l'ultimo campo e le azioni del modulo descrizione. */
+#descriptionDialog #descriptionForm > .row{margin-top:16px;padding-bottom:4px}
