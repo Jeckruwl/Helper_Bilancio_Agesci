@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=111">
+<link rel="stylesheet" href="ui-emergent.css?v=112">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -325,7 +325,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
       <div class="field"><label>Tipo operazione *</label><div class="toggle" id="tipoToggle"><button type="button" class="on" data-t="i">Entrata</button><button type="button" data-t="o">Uscita</button><button type="button" data-t="g">Giroconto</button></div></div>
       <div class="field ordinary-only"><label>Elenco voci tipologia</label><div class="toggle" id="voceToggle"><button type="button" class="on" data-mode="scout">Scout</button><button type="button" data-mode="ministero">Ministero</button></div></div>
       <div class="grid2 paired-fields ordinary-only"><div class="field"><label for="fTipo">Tipologia *</label><select id="fTipo"></select></div><div class="field"><label for="fImporto">Importo (€) *</label><input id="fImporto" type="number" step="0.01" min="0.01" placeholder="0,00"></div></div>
-      <div class="field ordinary-only"><label for="fDesc">Descrizione *</label><div class="description-combobox"><input id="fDesc" placeholder="Scrivi o scegli una descrizione" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="descriptionChoices" autocomplete="off"><button type="button" id="descriptionChoicesToggle" aria-label="Mostra descrizioni salvate" aria-expanded="false" aria-controls="descriptionChoices"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button><div id="descriptionChoices" class="description-choices" role="listbox" aria-label="Descrizioni salvate" hidden></div></div></div>
+      <div class="field ordinary-only"><label for="fDesc">Descrizione *</label><div class="description-combobox"><input id="fDesc" placeholder="Scrivi o scegli una descrizione" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="descriptionChoices" autocomplete="off"><button type="button" id="descriptionSaveInline" aria-label="Salva descrizione e associazioni" title="Salva descrizione e associazioni" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l3 3v15H4z M8 3v6h8V3 M8 21v-8h8v8"/></svg></button><button type="button" id="descriptionChoicesToggle" aria-label="Mostra descrizioni salvate" aria-expanded="false" aria-controls="descriptionChoices"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button><div id="descriptionChoices" class="description-choices" role="listbox" aria-label="Descrizioni salvate" hidden></div></div></div>
       <div class="grid2 ordinary-only"><div class="field"><label for="fCat">Categoria</label><select id="fCat"><option value="">— Nessuna —</option></select></div><div class="field"><label class="note-label" for="fNote"><span>Note</span><span class="muted" id="noteCount">0/150</span></label><input id="fNote" maxlength="150" placeholder="Facoltative"></div></div>
       <div class="grid2 paired-fields transfer-only"><div class="field"><label for="fFrom">Dal conto *</label><select id="fFrom"><option value="">— Seleziona conto —</option></select></div><div class="field"><label for="fTransferAmount">Importo (€) *</label><input id="fTransferAmount" type="number" step="0.01" min="0.01" placeholder="0,00"></div></div><div class="field transfer-only"><label for="fTransferNote">Note</label><input id="fTransferNote" maxlength="255" placeholder="Facoltative"></div><div class="transfer-only transfer-lock hidden" id="transferLock" role="status">Esito non confermato: verifica sul Tool Bilancio prima di riprovare. <button type="button" id="transferVerified">Ho verificato sul Tool</button></div>
       <div class="receipt-field" id="receiptField"><button type="button" class="btn ghost" id="receiptChoose">Aggiungi ricevuta (facoltativa)</button><span id="receiptSelected" aria-live="polite"></span><div id="receiptRecovery" hidden><span id="receiptRecoveryText" role="status"></span> <button type="button" id="receiptRetry">Condividi ricevuta</button> <button type="button" id="receiptDownload">Scarica ricevuta</button> <button type="button" id="receiptDismiss">Rimuovi</button></div></div>
@@ -989,7 +989,7 @@ function markRequiredField(id,invalid){
 function clearCorrectedFieldErrors(){ requiredFieldIds.forEach(id=>{if($(id).classList.contains("field-invalid") && !requiredFieldMissing(id)) markRequiredField(id,false);}); }
 function clearFieldErrors(){ requiredFieldIds.forEach(id=>markRequiredField(id,false)); }
 requiredFieldIds.forEach(id=>{ ["input","change"].forEach(event=>$(id).addEventListener(event,clearCorrectedFieldErrors)); });
-function updatePayloadPreview(){ $("noteCount").textContent=$("fNote").value.length+"/150"; }
+function updatePayloadPreview(){ $("noteCount").textContent=$("fNote").value.length+"/150"; window.updateDescriptionSaveState?.(); }
 let operationSaving=false;
 const transferAccounts=()=>state.conti.filter(c=>Number.isSafeInteger(Number(c.value))&&Number(c.value)>0&&(c.assigned===true||c.assigned===1)&&(c.isdummy===false||c.isdummy===0));
 function transferLockKey(){const i=state.incarico,u=state.unita;return 'ab_transfer_uncertain:'+JSON.stringify([state.user?.userInfo?.codiceSocio,state.year?.value,i?.tipoIncarico,i?.accessoTipo,i?.dati?.creg,i?.dati?.czona,i?.dati?.ord,i?.codiceUnita,u?.cun,u?.prog]);}
@@ -1469,7 +1469,7 @@ window.addEventListener("storage", (e)=>{
 })();
 </script>
 <script src="descriptions-store.js?v=1"></script>
-<script src="descriptions-ui.js?v=5"></script>
+<script src="descriptions-ui.js?v=6"></script>
 <script src="mapping-descriptions.js?v=2"></script>
 <script src="bank-import-v10.js?v=11"></script>
 

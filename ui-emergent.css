@@ -374,3 +374,10 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
 #descriptionDialog #descriptionForm > .row{margin-top:16px;padding-bottom:4px}
 
 #descriptionDeleteDialog #descriptionDeleteConfirm{background:var(--bg)!important;color:#e74030!important;border:1px solid #e74030!important}
+
+/* Salvataggio della descrizione accanto al selettore, senza salvare l'operazione. */
+.description-combobox #descriptionSaveInline{position:absolute;right:38px;top:2px;bottom:2px;width:36px;padding:7px;border:0!important;background:transparent!important;color:var(--viola)!important;box-shadow:none;cursor:pointer}
+.description-combobox #descriptionSaveInline[hidden]{display:none!important}
+.description-combobox #descriptionSaveInline svg{display:block;width:20px;height:20px}
+.description-combobox #descriptionSaveInline:focus-visible{outline:2px solid #fdc500;outline-offset:-2px}
+:is(#tab-nuova) .description-combobox:has(#descriptionSaveInline:not([hidden])) #fDesc{padding-right:78px}
