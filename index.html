@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=108">
+<link rel="stylesheet" href="ui-emergent.css?v=109">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -386,7 +386,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
  <div class="map-workspace">
   <section class="map-side"><h3>Tipologie</h3><input id="mapSearchTypes" type="search" placeholder="Cerca" aria-label="Cerca tipologia"><div id="mapTypes" class="map-palette"></div></section>
   <div class="map-scroll" id="mapViewport" tabindex="0" aria-label="Area del grafo: trascina lo sfondo o usa le frecce per spostarti"><div id="mapExtent"><div id="mapBoard" class="map-board"><svg id="mapLines" aria-label="Collegamenti del grafo"></svg></div></div></div>
-  <section class="map-side"><div class="map-tabs"><button type="button" id="mapTabCategories" aria-pressed="true">Categorie</button><button type="button" id="mapTabDescriptions" aria-pressed="false">Descrizioni</button></div><input id="mapSearchCategories" type="search" placeholder="Cerca" aria-label="Cerca categoria"><div id="mapCategories" class="map-palette"></div></section>
+  <section class="map-side"><div class="map-tabs" role="tablist" aria-label="Elementi del pannello"><button type="button" role="tab" id="mapTabCategories" aria-selected="true" aria-controls="mapCategories">Categorie</button><button type="button" role="tab" id="mapTabDescriptions" aria-selected="false" aria-controls="mapCategories" tabindex="-1">Descrizioni</button></div><input id="mapSearchCategories" type="search" placeholder="Cerca" aria-label="Cerca categoria"><div id="mapCategories" class="map-palette" role="tabpanel" aria-labelledby="mapTabCategories"></div></section>
  </div>
 </section>
 <dialog class="map-confirm-dialog receipt-dialog" id="receiptPicker" aria-labelledby="receiptPickerTitle"><h2 id="receiptPickerTitle">Aggiungi ricevuta</h2><p>Scegli come aggiungere il file. La ricevuta non viene inviata al Tool Bilancio.</p><div class="receipt-actions"><button type="button" id="receiptCamera">Scatta foto</button><button type="button" id="receiptFile">Scegli file</button><button type="button" id="receiptRemove" hidden>Rimuovi ricevuta</button><button type="button" id="receiptPickerClose">Chiudi</button></div></dialog>
@@ -1470,7 +1470,7 @@ window.addEventListener("storage", (e)=>{
 </script>
 <script src="descriptions-store.js?v=1"></script>
 <script src="descriptions-ui.js?v=5"></script>
-<script src="mapping-descriptions.js?v=1"></script>
+<script src="mapping-descriptions.js?v=2"></script>
 <script src="bank-import-v10.js?v=11"></script>
 
 <script src="ledger.js?v=93"></script>
