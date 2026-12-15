@@ -81,6 +81,8 @@
     const level=state.incarico?.tipoIncarico===1?'z':'g';
     editTypes[dir].filter(t=>t.selezionabile!==false&&(!t.gruppoZona||t.gruppoZona===level)).forEach(t=>option(sel,t.value,t.label));sel.value=old;
   }
+  let editHiddenCategory=false,editCategoryTouched=false;
+  $l('leCategory').addEventListener('change',()=>{editCategoryTouched=true;});
   async function openEdit(row){
     if(busy||isLocked()||!allowed(row))return;actionRow={...row};const d=$l('ledgerEditDialog');$l('leStatus').textContent='Caricamento tipologie…';$l('leSave').disabled=true;d.showModal();
     const run=version,c=key(),y=year.value;
@@ -88,12 +90,12 @@
       $l('leDate').value=String(row.data_operazione||'').slice(0,10);$l('leDescription').value=row.descrizione||'';$l('leNote').value=row.note||'';
       const dir=Number(row.e_importo)>0?'i':'o';$l('leDirection').value=dir;$l('leAmount').value=dir==='i'?row.e_importo:row.u_importo;typeOptions();$l('leType').value=String(dir==='i'?row.e_idtipo:row.u_idtipo);
       $l('leAccount').replaceChildren();for(const a of accounts)option($l('leAccount'),a.value,a.label||a.value);$l('leAccount').value=String(row.idconto);
-      $l('leCategory').replaceChildren();option($l('leCategory'),'','— Nessuna —');for(const a of categories)option($l('leCategory'),a.value,a.label||a.value);$l('leCategory').value=String(row.idcategoria||'');
+      $l('leCategory').replaceChildren();option($l('leCategory'),'','— Nessuna —');for(const a of visibleCategories(categories))option($l('leCategory'),a.value,a.label||a.value);$l('leCategory').value=String(row.idcategoria||'');editHiddenCategory=!!row.idcategoria&&!$l('leCategory').value&&categories.some(c=>String(c.value)===String(row.idcategoria)&&!visibleCategories(categories).includes(c));editCategoryTouched=false;
       $l('leUnit').replaceChildren();const choices=state.incarico?.dati?.unita||[];option($l('leUnit'),'','— Nessuna —');for(const u of choices)option($l('leUnit'),String(u.cun)+String(u.prog),u.nome||String(u.cun)+String(u.prog));
       if(row.unita_codice&&![...$l('leUnit').options].some(x=>x.value===String(row.unita_codice)))option($l('leUnit'),row.unita_codice,row.unitaFullName||row.unita_nome||row.unita_codice);
       $l('leUnit').value=row.unita_codice||'';$l('leUnit').disabled=!canChooseUnit();
-      if(!$l('leType').value||!$l('leAccount').value||(row.idcategoria&&!$l('leCategory').value)){ $l('leStatus').textContent='Conto, categoria o tipologia non disponibili nel contesto: modifica non consentita.';return; }
-      $l('leStatus').textContent='';$l('leSave').disabled=false;
+      if(!$l('leType').value||!$l('leAccount').value||(row.idcategoria&&!$l('leCategory').value&&!editHiddenCategory)){ $l('leStatus').textContent='Conto, categoria o tipologia non disponibili nel contesto: modifica non consentita.';return; }
+      $l('leStatus').textContent=editHiddenCategory?'La categoria esistente è nascosta: sarà mantenuta se non scegli una nuova categoria.':'';$l('leSave').disabled=false;
     }catch(e){if(d.open)$l('leStatus').textContent='Impossibile caricare le tipologie. Riprova.';}
   }
   function openDelete(row){if(busy||isLocked()||!allowed(row))return;actionRow={...row};$l('ledgerDeleteText').textContent='Eliminare l’operazione «'+(row.descrizione||'')+'»? L’azione è irreversibile.';$l('ledgerDeleteStatus').textContent='';$l('ledgerDeleteDialog').showModal();}
@@ -104,7 +106,7 @@
     if((yr?.start&&date<String(yr.start).slice(0,10))||(yr?.end&&date>String(yr.end).slice(0,10)))throw Error('La data deve rientrare nell’anno selezionato.');
     if((acc.data_inizio_attivita&&date<String(acc.data_inizio_attivita).slice(0,10))||(acc.data_fine_attivita&&date>String(acc.data_fine_attivita).slice(0,10)))throw Error('Data fuori dal periodo di attività del conto.');
     const uc=$l('leUnit').value,u=(state.incarico?.dati?.unita||[]).find(x=>String(x.cun)+String(x.prog)===uc);
-    const out={...r,idconto:Number(acc.value),conto:acc.label,data_operazione:date+'T00:00:00.000Z',descrizione:desc,idcategoria:cat?Number(cat.value):null,categoria:cat?.label||null,note:$l('leNote').value,unita_codice:uc||null,unita_nome:u?.nome||(uc===String(r.unita_codice||'')?r.unita_nome:null),unita_codice_orig:r.unita_codice||null};
+    const out={...r,idconto:Number(acc.value),conto:acc.label,data_operazione:date+'T00:00:00.000Z',descrizione:desc,idcategoria:cat?Number(cat.value):(editHiddenCategory&&!editCategoryTouched?r.idcategoria:null),categoria:cat?.label||(editHiddenCategory&&!editCategoryTouched?r.categoria||null:null),note:$l('leNote').value,unita_codice:uc||null,unita_nome:u?.nome||(uc===String(r.unita_codice||'')?r.unita_nome:null),unita_codice_orig:r.unita_codice||null};
     out.e_importo=dir==='i'?v:null;out.u_importo=dir==='o'?v:null;
     const previousDir=Number(r.e_importo)>0?'i':'o',previousType=previousDir==='i'?r.e_idtipo:r.u_idtipo;
     if(dir!==previousDir||String(previousType)!==String(ty.value)){

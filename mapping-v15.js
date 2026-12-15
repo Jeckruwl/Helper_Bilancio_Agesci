@@ -30,7 +30,7 @@
     return {version:2,nodes:[],links:[]};
   }
   function write(d){try{const k=key();if(!k)throw Error();localStorage.setItem(k,JSON.stringify(d));return true;}catch(e){message('Impossibile salvare la mappatura sul dispositivo. Nessuna modifica applicata.');return false;}}
-  function activeLinks(dir){if(state.mappingReady===false)return [];const d=read(), ts=types(dir), cs=state.categorie;return d.links.filter(l=>l.dir===dir&&ts.some(t=>id(t.value)===id(l.type))&&cs.some(c=>id(c.value)===id(l.category))&&new Set(d.links.filter(x=>id(x.category)===id(l.category)).map(x=>x.dir+':'+id(x.type))).size===1);}
+  function activeLinks(dir){if(state.mappingReady===false)return [];const d=read(), ts=types(dir), cs=visibleCategories();return d.links.filter(l=>l.dir===dir&&ts.some(t=>id(t.value)===id(l.type))&&cs.some(c=>id(c.value)===id(l.category))&&new Set(d.links.filter(x=>id(x.category)===id(l.category)).map(x=>x.dir+':'+id(x.type))).size===1);}
   function associated(dir,side,value){if(!value)return [];return [...new Set(activeLinks(dir).filter(l=>id(l[side])===id(value)).map(l=>id(l[side==='type'?'category':'type'])) )];}
   // null indica nessun filtro. Il filtro tiene conto delle sole voci effettivamente selezionabili.
   function apply(dir,source,type,category,availableTypes,availableCategories){
@@ -78,11 +78,12 @@
   window.addEventListener('popstate',()=>{if(pendingConfirm&&history.state?.abaMapConfirm!==confirmMarker)finishConfirm(confirmReturning&&confirmChoice);});
 
   function allTypes(){return types(layer).map(t=>({kind:'type',dir:layer,value:id(t.value),label:(layer==='i'?'Entrata · ':'Uscita · ')+t.label}));}
-  function allCats(){return state.categorie.map(c=>({kind:'category',dir:layer,value:id(c.value),label:c.label}));}
+  function allCats(){return visibleCategories().map(c=>({kind:'category',dir:layer,value:id(c.value),label:c.label}));}
   const nodeKey=n=>n.kind+':'+(n.dir||'')+':'+id(n.value);
   function resolve(n){
     if(!n||!['type','category'].includes(n.kind)||!['i','o'].includes(n.dir))return null;
-    const source=n.kind==='type'?types(n.dir):state.categorie;
+    if(n.kind==='category'&&hideInheritedCategories()&&state.categorie.some(c=>id(c.value)===id(n.value)&&!isUnitCategory(c)))return null;
+    const source=n.kind==='type'?types(n.dir):visibleCategories();
     const item=source.find(x=>id(x.value)===id(n.value));
     const all=n.kind==='type'?(n.dir==='i'?state.tipiE:state.tipiU):state.categorie;
     const original=item||all.find(x=>id(x.value)===id(n.value));
@@ -265,13 +266,13 @@
   function typeChoices(){const arr=(state.tipo==='i'?state.tipiE:state.tipiU).filter(x=>x.selezionabile!==false);let list=arr.filter(x=>state.voceMode==='scout'?isScout(x):!isScout(x));if(state.voceMode==='scout'){const level=state.incarico?.tipoIncarico===1?'z':'g',match=list.filter(x=>x.gruppoZona===level);if(match.length)list=match;}return list;}
   function fill(sel,items,placeholder,value){fillSelect(sel,items,placeholder);sel.value=value||'';}
   function sync(source){
-    const ts=typeChoices(),cs=state.categorie;
+    const ts=typeChoices(),cs=visibleCategories();
     const result=state.voceMode==='scout'?window.TypeMapping.apply(state.tipo,source,type.value,category.value,ts,cs):{type:type.value,category:category.value,allowed:null};
     if(source==='type')fill(category,result.allowed?cs.filter(c=>result.allowed.includes(String(c.value))):cs,'— Nessuna —',result.category);
     else fill(type,result.allowed?ts.filter(t=>result.allowed.includes(String(t.value))):ts,'— Seleziona tipologia —',result.type);
     updatePayloadPreview();
   }
-  window.resetManualMapping=()=>{const old=category.value;fill(category,state.categorie,'— Nessuna —',old);};
-  window.refreshManualMapping=()=>{const t=type.value,c=category.value;fill(type,typeChoices(),'— Seleziona tipologia —',t);fill(category,state.categorie,'— Nessuna —',c);if(t)sync('type');else if(c)sync('category');};
+  window.resetManualMapping=()=>{const old=category.value;fill(category,visibleCategories(),'— Nessuna —',old);};
+  window.refreshManualMapping=()=>{const t=type.value,c=category.value;fill(type,typeChoices(),'— Seleziona tipologia —',t);fill(category,visibleCategories(),'— Nessuna —',c);if(t)sync('type');else if(c)sync('category');};
   type.addEventListener('change',()=>sync('type'));category.addEventListener('change',()=>sync('category'));
 })();

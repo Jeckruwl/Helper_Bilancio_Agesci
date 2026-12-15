@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=101">
+<link rel="stylesheet" href="ui-emergent.css?v=102">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -407,8 +407,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 <dialog id="ledgerDeleteDialog" class="map-confirm-dialog" aria-labelledby="ledgerDeleteTitle"><h2 id="ledgerDeleteTitle">Elimina operazione</h2><p id="ledgerDeleteText"></p><p id="ledgerDeleteStatus" role="status"></p><div class="receipt-actions"><button type="button" id="ledgerDeleteConfirm">Elimina</button><button type="button" id="ledgerDeleteCancel">Annulla</button></div></dialog>
 <section id="categoriesScreen" class="categories-screen hidden" role="dialog" aria-modal="true" aria-labelledby="categoriesTitle" tabindex="-1">
  <div class="categories-inner"><header class="categories-header"><button type="button" class="categories-back" id="categoriesBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div><h2 id="categoriesTitle">Gestione categorie</h2><p>Modifica le categorie del Tool Bilancio nel contesto selezionato.</p></div></header>
- <div class="categories-controls"><input type="search" id="categoriesSearch" placeholder="Cerca una categoria" aria-label="Cerca categoria"><button type="button" class="btn" id="categoriesAdd">Aggiungi categoria</button></div>
- <div id="categoriesStatus" class="categories-status" role="status" aria-live="polite"></div><div id="categoriesList" class="categories-list"></div></div>
+ <div class="categories-controls"><input type="search" id="categoriesSearch" placeholder="Cerca una categoria" aria-label="Cerca categoria"></div>
+ <div id="categoriesStatus" class="categories-status" role="status" aria-live="polite"></div><div id="categoriesList"><section class="category-group"><header class="category-group-header"><button type="button" class="category-group-toggle" id="unitCategoriesToggle" aria-expanded="true" aria-controls="unitCategories">Categorie dell’unità <span aria-hidden="true">⌄</span></button><button type="button" class="btn" id="categoriesAdd">Aggiungi categoria</button></header><div id="unitCategories" class="categories-list"></div></section><section class="category-group"><header class="category-group-header"><button type="button" class="category-group-toggle" id="inheritedCategoriesToggle" aria-expanded="true" aria-controls="inheritedCategories">Categorie ereditate <span aria-hidden="true">⌄</span></button><label class="category-hide-label"><input type="checkbox" id="hideInheritedCategories"> Nascondi categorie ereditate</label></header><div id="inheritedCategories" class="categories-list"></div></section></div></div>
 </section>
 <dialog class="bank-dialog categories-dialog" id="categoryEditDialog" aria-labelledby="categoryEditTitle"><form id="categoryEditForm"><h2 id="categoryEditTitle">Aggiungi categoria</h2><label for="categoryEditName">Nome categoria *</label><input id="categoryEditName" autocomplete="off" required maxlength="255"><p id="categoryEditStatus" role="status" aria-live="polite"></p><div class="row"><button type="button" class="btn ghost" id="categoryEditCancel">Annulla</button><button type="submit" class="btn" id="categoryEditSave">Salva</button></div></form></dialog>
 <dialog class="bank-dialog categories-dialog" id="categoryDeleteDialog" aria-labelledby="categoryDeleteTitle"><h2 id="categoryDeleteTitle">Elimina categoria</h2><p id="categoryDeleteText"></p><p>La categoria verrà eliminata dal Tool Bilancio: verifica prima l’effetto sulle operazioni associate. I collegamenti locali non saranno più applicabili finché la categoria non è disponibile.</p><p id="categoryDeleteStatus" role="status" aria-live="polite"></p><div class="row"><button type="button" class="btn ghost" id="categoryDeleteCancel">Annulla</button><button type="button" class="btn category-danger" id="categoryDeleteConfirm">Elimina categoria</button></div></dialog>
@@ -876,7 +876,7 @@ async function loadContextData(){
   else { errs.push("tipi uscita: "+rTipiU.reason.message); }
   if(rCats.status==="fulfilled"){
     state.categorie=Array.isArray(rCats.value)?rCats.value:[];
-    fillSelect($("fCat"), state.categorie, "— Nessuna —");
+    fillSelect($("fCat"), visibleCategories(), "— Nessuna —");
   } else { errs.push("categorie: "+rCats.reason.message); }
   state.mappingReady=rTipiE.status==="fulfilled" && rTipiU.status==="fulfilled" && rCats.status==="fulfilled";
   $("btnMapping").disabled=!state.mappingReady; $("btnManageCategories").disabled=!state.mappingReady;
@@ -892,6 +892,12 @@ async function loadContextData(){
   updatePayloadPreview();
   if(errs.length) showMsg("ctxMsg","Caricamento parziale — "+errs.join(" · "),"err");
 }
+// Visibilità locale per gruppo e unità: non modifica il Tool né le mappature salvate.
+function categoryUnitCode(){const u=state.unita;return u?.cun!=null&&u?.prog!=null?String(u.cun)+String(u.prog):String(state.incarico?.codiceUnita||'');}
+function isUnitCategory(c){const code=categoryUnitCode();return !!code&&!!c?.codiceUnita&&String(c.codiceUnita)===code;}
+function hiddenCategoriesKey(){const i=state.incarico;return 'ab_hide_inherited_categories:'+JSON.stringify([i?.dati?.creg??null,i?.dati?.czona??null,i?.dati?.ord??null,categoryUnitCode()]);}
+function hideInheritedCategories(){try{return localStorage.getItem(hiddenCategoriesKey())==='1';}catch(e){return false;}}
+function visibleCategories(rows=state.categorie){return hideInheritedCategories()?rows.filter(isUnitCategory):rows;}
 function fillSelect(sel, arr, placeholder){
   sel.innerHTML="";
   if(placeholder){ const o=document.createElement("option"); o.value=""; o.textContent=placeholder; sel.appendChild(o); }
@@ -943,6 +949,7 @@ function validateForm(voce, contoObj){
   if(!voce.idconto) errs.push("Seleziona un conto.");
   if(!voce.data_operazione) errs.push("Inserisci la data operazione.");
   if(!voce.descrizione) errs.push("Inserisci la descrizione.");
+  if(voce.idcategoria&&!visibleCategories().some(c=>String(c.value)===String(voce.idcategoria)))errs.push("Categoria non disponibile nel contesto attuale.");
   const imp = state.tipo==="i"? voce.e_importo : voce.u_importo;
   const tid = state.tipo==="i"? voce.e_idtipo : voce.u_idtipo;
   if(imp==null||isNaN(imp)) errs.push("Inserisci l'importo.");
@@ -1089,7 +1096,8 @@ function applyTemplate(t){
   $("fNote").value=t.note||"";
   $("fUnita").value=t.unita_codice||"";
   updatePayloadPreview(); clearCorrectedFieldErrors();
-  showMsg("saveMsg","Modello '"+t.name+"' applicato. Controlla data e importo.","ok");
+  const hiddenCategory=t.idcategoria&&!visibleCategories().some(c=>String(c.value)===String(t.idcategoria));
+  showMsg("saveMsg",hiddenCategory?"Modello applicato senza categoria: la categoria salvata è nascosta o non disponibile. Controlla la selezione.":"Modello '"+t.name+"' applicato. Controlla data e importo.",hiddenCategory?"warn":"ok");
 }
 function saveCurrentAsTemplate(){
   const {voce, contoObj, tipoObj}=readForm();
@@ -1283,6 +1291,7 @@ window.addEventListener("storage", (e)=>{
   }
   e("tipoToggle").querySelectorAll("button").forEach(b=>b.onclick=()=>{editTipo=b.dataset.t;updateToggles();renderTipo();});
   e("voceToggle").querySelectorAll("button").forEach(b=>b.onclick=()=>{editMode=b.dataset.mode;updateToggles();renderTipo();});
+  e("fCat").addEventListener("change",()=>{if(editingTemplate)editingTemplate.categoryTouched=true;});
   e("fNote").addEventListener("input",()=>{e("noteCount").textContent=e("fNote").value.length+"/150";});
   ["name","fConto","fTipo"].forEach(id=>e(id).addEventListener("input",()=>{e(id).classList.remove("field-invalid");e(id).removeAttribute("aria-invalid");}));
   window.openTemplateEdit=(t,index)=>{
@@ -1317,7 +1326,8 @@ window.addEventListener("storage", (e)=>{
     if(JSON.stringify(old)!==editingTemplate.snapshot){showMsg("saveMsg","Il modello è cambiato o è stato eliminato. Torna indietro e riaprilo.","err");return;}
     const conto=state.conti.find(x=>String(x.value)===e("fConto").value);
     const tipo=(editTipo==="i"?state.tipiE:state.tipiU).find(x=>String(x.value)===e("fTipo").value);
-    tpls[editingTemplate.index]={...old,name:e("name").value.trim(),idconto:Number(e("fConto").value),contoLabel:conto?.label,tipo:editTipo,idtipo:Number(e("fTipo").value),tipoLabel:tipo?.label,descrizione:e("fDesc").value,idcategoria:e("fCat").value?Number(e("fCat").value):null,note:e("fNote").value,unita_codice:e("fUnita").value||null};
+    const preservedCategory=old.idcategoria&&!visibleCategories().some(c=>String(c.value)===String(old.idcategoria))&&!editingTemplate.categoryTouched?old.idcategoria:null;
+    tpls[editingTemplate.index]={...old,name:e("name").value.trim(),idconto:Number(e("fConto").value),contoLabel:conto?.label,tipo:editTipo,idtipo:Number(e("fTipo").value),tipoLabel:tipo?.label,descrizione:e("fDesc").value,idcategoria:e("fCat").value?Number(e("fCat").value):preservedCategory,note:e("fNote").value,unita_codice:e("fUnita").value||null};
     saveTemplates(tpls);renderTemplates();showMsg("saveMsg","Modifiche al modello salvate.","ok");
     closing=true; if(history.state?.abaEdit===editMarker) history.back(); else cancelTemplateEdit();
   };
@@ -1461,10 +1471,10 @@ window.addEventListener("storage", (e)=>{
   updateConnUI();
 })();
 </script>
-<script src="mapping-v15.js?v=101"></script>
-<script src="bank-import-v10.js"></script>
-<script src="categories.js?v=98"></script>
-<script src="ledger.js?v=92"></script>
+<script src="mapping-v15.js?v=102"></script>
+<script src="bank-import-v10.js?v=11"></script>
+<script src="categories.js?v=99"></script>
+<script src="ledger.js?v=93"></script>
 <script src="receipt.js?v=2"></script>
 </body>
 </html>
