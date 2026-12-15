@@ -41,7 +41,7 @@ const el=id=>document.getElementById(id);
   function allTypes(){return ['scout','ministero'].flatMap(mode=>DescriptionsGraph.types(layer,mode).map(t=>({kind:'type',dir:layer,value:typeValue(mode,t.value),label:t.label})));}
   function allCats(){return visibleCategories().map(c=>({kind:'category',dir:layer,value:id(c.value),label:c.label}));}
   function allDescriptions(){return DescriptionsGraph.get().items.filter(d=>d.direction===layer).map(d=>({kind:'description',dir:layer,value:id(d.id),label:d.name}));}
-  const nodeKey=n=>n.kind+':'+(n.dir||'')+':'+id(n.value);
+  const nodeKey=n=>n.kind+':'+(n.dir||'')+':'+id(n.value)+(n.instance?'#'+n.instance:'');
   function resolve(n){
     if(!n||!['type','category','description'].includes(n.kind)||!['i','o'].includes(n.dir))return null;
     let item;if(n.kind==='type'){const [mode,...rest]=id(n.value).split('|');item=DescriptionsGraph.types(n.dir,mode).find(t=>id(t.value)===rest.join('|'));}
@@ -56,12 +56,39 @@ const el=id=>document.getElementById(id);
     const ensure=(node,x,y)=>{if(!nodes.some(n=>nodeKey(n)===nodeKey(node)))nodes.push({...node,x,y});};
     for(const [i,d] of descs.entries()){
       const dir=d.direction,t={kind:'type',dir,value:typeValue(d.mode,d.typeId),label:d.typeLabel},desc={kind:'description',dir,value:id(d.id),label:d.name};
-      ensure(t,0,i*100);ensure(desc,320,i*100);links.push({dir,from:nodeKey(t),to:nodeKey(desc),description:d.id,kind:'type'});
-      if(d.categoryId){const c={kind:'category',dir,value:id(d.categoryId),label:d.categoryLabel};ensure(c,640,i*100);links.push({dir,from:nodeKey(desc),to:nodeKey(c),description:d.id,kind:'category'});}
+      ensure(desc,320,i*100);const dn=nodes.find(n=>nodeKey(n)===nodeKey(desc));
+      const typeNode=nodes.find(n=>n.kind==='type'&&n.dir===dir&&id(n.value)===t.value&&nodeKey(n)===dn.typeNodeKey);
+      if(!typeNode)ensure(t,0,i*100);links.push({dir,from:nodeKey(typeNode||t),to:nodeKey(desc),description:d.id,kind:'type'});
+      if(d.categoryId){const c={kind:'category',dir,value:id(d.categoryId),label:d.categoryLabel},categoryNode=nodes.find(n=>n.kind==='category'&&n.dir===dir&&id(n.value)===c.value&&nodeKey(n)===dn.categoryNodeKey);if(!categoryNode)ensure(c,640,i*100);links.push({dir,from:nodeKey(desc),to:nodeKey(categoryNode||c),description:d.id,kind:'category'});}
     }
     return {nodes,links};
   }
   function write(next){try{localStorage.setItem(key(),JSON.stringify({nodes:next.nodes}));return true;}catch(e){message('Impossibile salvare la disposizione del grafo.');return false;}}
+  // I duplicati sono copie visive: le descrizioni restano uniche nell'archivio.
+  function orderGraph(directions){
+    const source=DescriptionsGraph.get().items,orderedDirs=new Set(directions),other=data.nodes.filter(n=>!orderedDirs.has(n.dir)),result=[...other];
+    for(const dir of directions){
+      const items=source.filter(d=>d.direction===dir),old=data.nodes.filter(n=>n.dir===dir),groups=new Map(),used=new Set();
+      for(const d of items){const key=typeValue(d.mode,d.typeId);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(d);}
+      let column=0;const makeNode=(kind,value,label,x,y,instance)=>({kind,dir,value:id(value),label,x,y,...(instance?{instance}: {})});
+      // Misura card reali prima di distribuire le righe, evitando sovrapposizioni di testi lunghi.
+      function height(kind,label){const b=document.createElement('div'),l=document.createElement('div');b.className='map-node map-node-'+kind;b.style.visibility='hidden';l.className='map-node-label';l.textContent=label||'';b.append(l);board.append(b);const h=b.offsetHeight||65;b.remove();return h;}
+      const largest=Math.max(65,...items.map(d=>height('description',d.name)),...old.map(n=>height(n.kind,resolve(n)?.label)));const step=Math.ceil((largest+30)/gridSize)*gridSize;
+      const usedLogical=new Set();
+      for(const [tv,entries] of groups){entries.sort((a,b)=>a.name.localeCompare(b.name,'it'));for(let start=0;start<entries.length;start+=10){
+        const block=entries.slice(start,start+10),x=column*1000,instance=column?'col'+column:null,first=block[0];
+        const type=makeNode('type',tv,first.typeLabel,x,snapValue((block.length-1)*step/2),instance);result.push(type);usedLogical.add('type:'+dir+':'+tv);
+        const cats=new Map();for(const [j,d] of block.entries())if(d.categoryId){const ck=id(d.categoryId);if(!cats.has(ck))cats.set(ck,{id:ck,label:d.categoryLabel,indices:[]});cats.get(ck).indices.push(j);}
+        let previous=-step;for(const c of cats.values()){const target=snapValue(c.indices.reduce((sum,i)=>sum+i,0)/c.indices.length*step),y=Math.max(target,previous+step);previous=y;const cn=makeNode('category',c.id,c.label,x+640,y,instance);c.node=cn;result.push(cn);usedLogical.add('category:'+dir+':'+c.id);}
+        for(const [j,d] of block.entries()){const dn=makeNode('description',d.id,d.name,x+320,j*step);dn.typeNodeKey=nodeKey(type);if(d.categoryId)dn.categoryNodeKey=nodeKey(cats.get(id(d.categoryId)).node);result.push(dn);used.add(id(d.id));}
+        column++;
+      }}
+      // Conserva le schede manuali non collegate, senza trasformarle in descrizioni.
+      let extra=0;for(const n of old){if(n.kind==='description'&&used.has(id(n.value)))continue;const logical=n.kind+':'+dir+':'+id(n.value);if(usedLogical.has(logical))continue;if(n.instance)continue;result.push({...n,x:column*1000+(n.kind==='category'?640:n.kind==='description'?320:0),y:extra++*step});}
+    }
+    return {...data,nodes:result};
+  }
+  function applyOrdering(directions){const next=orderGraph(directions);if(!write(next))return false;data=read();selected=null;selectedNodes.clear();render();fit();return true;}
   function point(clientX,clientY){const r=viewport.getBoundingClientRect();return {x:(clientX-r.left-camera.x)/zoom,y:(clientY-r.top-camera.y)/zoom};}
   function sizing(){
     board.style.transform=`translate(${camera.x}px, ${camera.y}px) scale(${zoom})`;
@@ -99,6 +126,7 @@ const el=id=>document.getElementById(id);
   el('mapZoomOut').onclick=()=>setZoom(zoom/1.25);
   el('mapZoomReset').onclick=()=>setZoom(1);
   el('mapFit').onclick=fit;
+  el('mapSort').onclick=()=>{try{DescriptionsGraph.refresh();data=read();if(applyOrdering([layer]))message('Colonnati ordinati.');}catch(err){message(err.message);}};
   viewport.addEventListener('wheel',e=>{e.preventDefault();if(e.deltaY!==0)setZoom(zoom*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY);},{passive:false});
   viewport.addEventListener('keydown',e=>{
     if(e.target.closest('.map-new-draft'))return;
@@ -153,7 +181,7 @@ const el=id=>document.getElementById(id);
     if(l.kind==='type'){message('La tipologia è obbligatoria: collega una nuova tipologia per sostituirla.');return;}
     try{const current=DescriptionsGraph.get(),d=current.items.find(x=>id(x.id)===id(l.description));if(!d)throw Error('Descrizione non disponibile.');DescriptionsGraph.update({...d,categoryId:null},current.revision);data=read();write(data);render();}catch(e){message(e.message);}
   }
-  function linkCount(n){return data.links.filter(l=>l.from===nodeKey(n)||l.to===nodeKey(n)).length;}
+  function linkCount(n){const keys=new Set(data.nodes.filter(x=>x.kind===n.kind&&x.dir===n.dir&&id(x.value)===id(n.value)).map(nodeKey));return data.links.filter(l=>keys.has(l.from)||keys.has(l.to)).length;}
   function palette(container,items,query){
     container.replaceChildren();items.filter(n=>n.label.toLocaleLowerCase().includes(query.toLocaleLowerCase().trim())).forEach(n=>{
       const b=document.createElement('button');b.type='button';b.className='map-palette-item map-palette-'+n.kind;const label=document.createElement('span');label.className='map-palette-label';label.textContent=n.label;const badge=document.createElement('span');badge.className='map-link-count';badge.textContent=String(linkCount(n));badge.setAttribute('aria-hidden','true');b.append(label,badge);b.setAttribute('aria-label',n.label+', '+badge.textContent+' collegamenti');b.title='Tocca per aggiungere al centro del grafo o trascina con il mouse';b.onclick=e=>{
@@ -208,7 +236,7 @@ const el=id=>document.getElementById(id);
   el('mapSearchTypes').addEventListener('input',()=>{if(data)palette(el('mapTypes'),allTypes(),el('mapSearchTypes').value);});
   el('mapSearchCategories').addEventListener('input',()=>{if(data)palette(el('mapCategories'),rightTab==='category'?allCats():allDescriptions(),el('mapSearchCategories').value);});
   for(const [name,tab] of [['mapTabCategories','category'],['mapTabDescriptions','description']]){const button=el(name);button.onclick=()=>{rightTab=tab;for(const [other,value] of [['mapTabCategories','category'],['mapTabDescriptions','description']]){const active=value===tab;el(other).setAttribute('aria-selected',String(active));el(other).tabIndex=active?0:-1;}el('mapCategories').setAttribute('aria-labelledby',name);el('mapSearchCategories').setAttribute('aria-label',tab==='category'?'Cerca categoria':'Cerca descrizione');el('mapSearchCategories').value='';render();};button.addEventListener('keydown',ev=>{if(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')return;ev.preventDefault();const next=el(name==='mapTabCategories'?'mapTabDescriptions':'mapTabCategories');next.click();next.focus();});}
-  el('btnMapping').onclick=()=>{try{DescriptionsGraph.refresh();data=read();selected=null;layer=DescriptionsGraph.preferredDirection();views={};selectedNodes.clear();cancelSelection();zoom=1;camera={x:0,y:0};el('mapSearchTypes').value='';el('mapSearchCategories').value='';message('');marker=Date.now().toString(36)+Math.random().toString(36).slice(2);history.pushState({...history.state,abaMapping:marker},'');el('categoriesScreen').inert=true;screen.classList.remove('hidden');render();fit();screen.focus();}catch(e){el('categoriesStatus').textContent=e.message;}};
+  el('btnMapping').onclick=()=>{try{DescriptionsGraph.refresh();data=read();selected=null;layer=DescriptionsGraph.preferredDirection();views={};selectedNodes.clear();cancelSelection();zoom=1;camera={x:0,y:0};el('mapSearchTypes').value='';el('mapSearchCategories').value='';message('');marker=Date.now().toString(36)+Math.random().toString(36).slice(2);history.pushState({...history.state,abaMapping:marker},'');el('categoriesScreen').inert=true;screen.classList.remove('hidden');render();if(localStorage.getItem(DescriptionsGraph.contextKey()+':graph-autosort')){if(applyOrdering(['i','o']))localStorage.removeItem(DescriptionsGraph.contextKey()+':graph-autosort');else fit();}else fit();screen.focus();}catch(e){el('categoriesStatus').textContent=e.message;}};
   el('mapExport').onclick=()=>{try{const payload={format:'helper-bilancio-descrizioni',version:1,exportedAt:new Date().toISOString(),items:DescriptionsGraph.get().items,nodes:data.nodes,links:data.links};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='mappatura-descrizioni.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);message('Esportazione avviata.');}catch(e){message(e.message);}};
   el('mapClose').onclick=()=>{if(history.state?.abaMapping===marker)history.back();else close();};
   function close(){finishConfirm(false);cancelSelection();selectedNodes.clear();screen.classList.add('hidden');el('categoriesScreen').inert=false;el('btnMapping').focus();}
