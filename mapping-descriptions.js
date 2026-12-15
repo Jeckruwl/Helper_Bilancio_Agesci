@@ -88,9 +88,23 @@ const el=id=>document.getElementById(id);
           const y=snapValue(t.indices.reduce((sum,i)=>sum+i,0)/t.indices.length*step);
           t.node=makeNode('type',t.value,t.label,x,y,instance);result.push(t.node);usedLogical.add('type:'+dir+':'+t.value);
         }
-        let previous=-step;const byPosition=[...cats.values()].sort((a,b)=>a.indices.reduce((s,i)=>s+i,0)/a.indices.length-b.indices.reduce((s,i)=>s+i,0)/b.indices.length);
-        for(const c of byPosition){const target=snapValue(c.indices.reduce((sum,i)=>sum+i,0)/c.indices.length*step),y=Math.max(target,previous+step);previous=y;const cn=makeNode('category',c.id,c.label,x+horizontalStep*2,y,instance);c.node=cn;result.push(cn);usedLogical.add('category:'+dir+':'+c.id);}
-        for(const [j,d] of block.entries()){const dn=makeNode('description',d.id,d.name,x+horizontalStep,j*step);dn.typeNodeKey=nodeKey(types.get(typeValue(d.mode,d.typeId)).node);if(d.categoryId)dn.categoryNodeKey=nodeKey(cats.get(id(d.categoryId)).node);result.push(dn);used.add(id(d.id));}
+        // Ogni copia è posta sulla riga di una descrizione: così non si sovrappone
+        // ad altre categorie e copre al massimo quattro righe in entrambe le direzioni.
+        for(const c of cats.values()){
+          c.nodes=[];
+          for(const index of c.indices){
+            if(c.nodes.some(n=>Math.abs(n.y-index*step)<=4*step))continue;
+            const copy=c.nodes.length,catInstance=copy?'col'+column+'-cat'+copy:instance;
+            const node=makeNode('category',c.id,c.label,x+horizontalStep*2,index*step,catInstance);
+            c.nodes.push(node);result.push(node);
+          }
+          usedLogical.add('category:'+dir+':'+c.id);
+        }
+        for(const [j,d] of block.entries()){
+          const dn=makeNode('description',d.id,d.name,x+horizontalStep,j*step);dn.typeNodeKey=nodeKey(types.get(typeValue(d.mode,d.typeId)).node);
+          if(d.categoryId){const candidates=cats.get(id(d.categoryId)).nodes;const nearest=candidates.reduce((best,n)=>Math.abs(n.y-dn.y)<Math.abs(best.y-dn.y)?n:best);dn.categoryNodeKey=nodeKey(nearest);}
+          result.push(dn);used.add(id(d.id));
+        }
         column++;
       }
       // Conserva le schede manuali non collegate, senza trasformarle in descrizioni.
