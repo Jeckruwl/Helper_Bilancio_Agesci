@@ -326,7 +326,7 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
 /* Elenco descrizioni: stesso trattamento delle categorie precedenti. */
 .dashboard-tools{grid-template-columns:1fr}
 #categoriesList .category-group-header h3{flex:1;margin:0;font-size:16px}
-.descriptions-table-wrap{overflow-x:auto}
+.descriptions-table-wrap{overflow-x:auto;padding:6px}
 .descriptions-table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}
 .descriptions-table th,.descriptions-table td{padding:7px 10px;border:0;vertical-align:middle;overflow-wrap:anywhere}
 .descriptions-table th{font-size:12px;color:var(--muted)}

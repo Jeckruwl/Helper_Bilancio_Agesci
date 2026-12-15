@@ -190,7 +190,7 @@
     if(attempted||importing||confirmDialog.open||!rows.includes(r))return;
     confirmAction('Vuoi rimuovere questa operazione non contabilizzata dall’elenco da caricare? Non verrà eliminata dalla banca.','Rimuovi',()=>{const index=rows.indexOf(r);if(index>=0)rows.splice(index,1);render();});
   }
-  function confirmAction(text,label,fn){$bank('bankConfirmText').textContent=text;$bank('bankConfirmAccept').textContent=label;pendingAction=fn;confirmDialog.showModal();$bank('bankConfirmCancel').focus();}
+  function confirmAction(text,label,fn){$bank('bankConfirmText').textContent=text;$bank('bankConfirmAccept').textContent=label;pendingAction=fn;confirmDialog.showModal();$bank(label==='Elimina bozza'||label==='Rimuovi'?'bankConfirmAccept':'bankConfirmCancel').focus();}
   $bank('bankConfirmCancel').onclick=()=>{pendingAction=null;confirmDialog.close();};
   $bank('bankConfirmAccept').onclick=()=>{const fn=pendingAction;pendingAction=null;confirmDialog.close();if(fn)fn();};
   confirmDialog.addEventListener('cancel',()=>{pendingAction=null;});

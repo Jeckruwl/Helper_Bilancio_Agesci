@@ -106,7 +106,7 @@
       $l('leStatus').textContent=editHiddenCategory?'La categoria esistente è nascosta: sarà mantenuta se non scegli una nuova categoria.':'';$l('leSave').disabled=false;
     }catch(e){if(d.open)$l('leStatus').textContent='Impossibile caricare le tipologie. Riprova.';}
   }
-  function openDelete(row){if(busy||isLocked()||!allowed(row))return;actionRow={...row};$l('ledgerDeleteText').textContent='Eliminare l’operazione «'+(row.descrizione||'')+'»? L’azione è irreversibile.';$l('ledgerDeleteStatus').textContent='';$l('ledgerDeleteDialog').showModal();}
+  function openDelete(row){if(busy||isLocked()||!allowed(row))return;actionRow={...row};$l('ledgerDeleteText').textContent='Eliminare l’operazione «'+(row.descrizione||'')+'»? L’azione è irreversibile.';$l('ledgerDeleteStatus').textContent='';$l('ledgerDeleteDialog').showModal();$l('ledgerDeleteConfirm').focus();}
   function formRow(){
     const r=actionRow,dir=$l('leDirection').value,ty=editTypes[dir].find(x=>String(x.value)===$l('leType').value),acc=accounts.find(x=>String(x.value)===$l('leAccount').value),cat=categories.find(x=>String(x.value)===$l('leCategory').value);
     const date=$l('leDate').value,desc=$l('leDescription').value.trim(),v=Number($l('leAmount').value),yr=(state.allYears||[]).find(y=>String(y.value)===year.value);

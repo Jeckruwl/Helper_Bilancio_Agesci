@@ -19,7 +19,7 @@ const el=id=>document.getElementById(id);
     el('mapConfirmText').textContent=text;
     confirmMarker=Date.now().toString(36)+Math.random().toString(36).slice(2);
     history.pushState({...history.state,abaMapConfirm:confirmMarker},'');
-    confirmDialog.showModal();el('mapConfirmCancel').focus();
+    confirmDialog.showModal();el('mapConfirmAccept').focus();
   }
   function finishConfirm(accepted){
     if(!pendingConfirm)return;const pending=pendingConfirm;pendingConfirm=null;confirmReturning=false;confirmMarker=null;
