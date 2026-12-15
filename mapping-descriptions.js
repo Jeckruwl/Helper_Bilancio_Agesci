@@ -4,7 +4,7 @@
 const el=id=>document.getElementById(id);
   const screen=el('mappingScreen'),board=el('mapBoard'),svg=el('mapLines'),viewport=el('mapViewport'),extent=el('mapExtent');
   let data=null,selected=null,marker=null,zoom=1,pinching=null,camera={x:0,y:0},pan=null,layer='i',views={},selectedNodes=new Set(),selectionDrag=null;
-  const gridSize=20, descriptionsPerColumn=30;
+  const gridSize=20, descriptionsPerColumn=30, horizontalStep=385, columnStep=1215;
   const snapValue=n=>Math.round(n/gridSize)*gridSize;
   const snapEnabled=()=>true;
   let messageTimer=null;
@@ -56,10 +56,10 @@ const el=id=>document.getElementById(id);
     const ensure=(node,x,y)=>{if(!nodes.some(n=>nodeKey(n)===nodeKey(node)))nodes.push({...node,x,y});};
     for(const [i,d] of descs.entries()){
       const dir=d.direction,t={kind:'type',dir,value:typeValue(d.mode,d.typeId),label:d.typeLabel},desc={kind:'description',dir,value:id(d.id),label:d.name};
-      ensure(desc,320,i*100);const dn=nodes.find(n=>nodeKey(n)===nodeKey(desc));
+      ensure(desc,horizontalStep,i*100);const dn=nodes.find(n=>nodeKey(n)===nodeKey(desc));
       const typeNode=nodes.find(n=>n.kind==='type'&&n.dir===dir&&id(n.value)===t.value&&nodeKey(n)===dn.typeNodeKey);
       if(!typeNode)ensure(t,0,i*100);links.push({dir,from:nodeKey(typeNode||t),to:nodeKey(desc),description:d.id,kind:'type'});
-      if(d.categoryId){const c={kind:'category',dir,value:id(d.categoryId),label:d.categoryLabel},categoryNode=nodes.find(n=>n.kind==='category'&&n.dir===dir&&id(n.value)===c.value&&nodeKey(n)===dn.categoryNodeKey);if(!categoryNode)ensure(c,640,i*100);links.push({dir,from:nodeKey(desc),to:nodeKey(categoryNode||c),description:d.id,kind:'category'});}
+      if(d.categoryId){const c={kind:'category',dir,value:id(d.categoryId),label:d.categoryLabel},categoryNode=nodes.find(n=>n.kind==='category'&&n.dir===dir&&id(n.value)===c.value&&nodeKey(n)===dn.categoryNodeKey);if(!categoryNode)ensure(c,horizontalStep*2,i*100);links.push({dir,from:nodeKey(desc),to:nodeKey(categoryNode||c),description:d.id,kind:'category'});}
     }
     return {nodes,links};
   }
@@ -76,15 +76,15 @@ const el=id=>document.getElementById(id);
       const largest=Math.max(65,...items.map(d=>height('description',d.name)),...old.map(n=>height(n.kind,resolve(n)?.label)));const step=Math.ceil((largest+30)/gridSize)*gridSize;
       const usedLogical=new Set();
       for(const [tv,entries] of groups){entries.sort((a,b)=>a.name.localeCompare(b.name,'it'));for(let start=0;start<entries.length;start+=descriptionsPerColumn){
-        const block=entries.slice(start,start+descriptionsPerColumn),x=column*1000,instance=column?'col'+column:null,first=block[0];
+        const block=entries.slice(start,start+descriptionsPerColumn),x=column*columnStep,instance=column?'col'+column:null,first=block[0];
         const type=makeNode('type',tv,first.typeLabel,x,snapValue((block.length-1)*step/2),instance);result.push(type);usedLogical.add('type:'+dir+':'+tv);
         const cats=new Map();for(const [j,d] of block.entries())if(d.categoryId){const ck=id(d.categoryId);if(!cats.has(ck))cats.set(ck,{id:ck,label:d.categoryLabel,indices:[]});cats.get(ck).indices.push(j);}
-        let previous=-step;for(const c of cats.values()){const target=snapValue(c.indices.reduce((sum,i)=>sum+i,0)/c.indices.length*step),y=Math.max(target,previous+step);previous=y;const cn=makeNode('category',c.id,c.label,x+640,y,instance);c.node=cn;result.push(cn);usedLogical.add('category:'+dir+':'+c.id);}
-        for(const [j,d] of block.entries()){const dn=makeNode('description',d.id,d.name,x+320,j*step);dn.typeNodeKey=nodeKey(type);if(d.categoryId)dn.categoryNodeKey=nodeKey(cats.get(id(d.categoryId)).node);result.push(dn);used.add(id(d.id));}
+        let previous=-step;for(const c of cats.values()){const target=snapValue(c.indices.reduce((sum,i)=>sum+i,0)/c.indices.length*step),y=Math.max(target,previous+step);previous=y;const cn=makeNode('category',c.id,c.label,x+horizontalStep*2,y,instance);c.node=cn;result.push(cn);usedLogical.add('category:'+dir+':'+c.id);}
+        for(const [j,d] of block.entries()){const dn=makeNode('description',d.id,d.name,x+horizontalStep,j*step);dn.typeNodeKey=nodeKey(type);if(d.categoryId)dn.categoryNodeKey=nodeKey(cats.get(id(d.categoryId)).node);result.push(dn);used.add(id(d.id));}
         column++;
       }}
       // Conserva le schede manuali non collegate, senza trasformarle in descrizioni.
-      let extra=0;for(const n of old){if(n.kind==='description'&&used.has(id(n.value)))continue;const logical=n.kind+':'+dir+':'+id(n.value);if(usedLogical.has(logical))continue;if(n.instance)continue;result.push({...n,x:column*1000+(n.kind==='category'?640:n.kind==='description'?320:0),y:extra++*step});}
+      let extra=0;for(const n of old){if(n.kind==='description'&&used.has(id(n.value)))continue;const logical=n.kind+':'+dir+':'+id(n.value);if(usedLogical.has(logical))continue;if(n.instance)continue;result.push({...n,x:column*columnStep+(n.kind==='category'?horizontalStep*2:n.kind==='description'?horizontalStep:0),y:extra++*step});}
     }
     return {...data,nodes:result};
   }
@@ -165,7 +165,7 @@ const el=id=>document.getElementById(id);
   viewport.addEventListener('touchstart',e=>{if(e.touches.length===2){const [a,b]=e.touches;pan=null;if(selectionDrag){selectedNodes=selectionDrag.base;cancelSelection();syncSelection();}pinching={distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),zoom};e.preventDefault();}},{passive:false});
   viewport.addEventListener('touchmove',e=>{if(pinching && e.touches.length===2){const [a,b]=e.touches,dist=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinching.distance>0)setZoom(pinching.zoom*dist/pinching.distance,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);e.preventDefault();}},{passive:false});
   viewport.addEventListener('touchend',e=>{if(e.touches.length<2)pinching=null;});viewport.addEventListener('touchcancel',()=>{pinching=null;});
-  function add(n,x,y){if(data.nodes.some(a=>nodeKey(a)===nodeKey(n)))return;const count=data.nodes.filter(a=>a.kind===n.kind&&a.dir===layer).length;const p={...n,x:x??(n.kind==='type'?20:n.kind==='description'?320:640),y:y??(25+count*85)};if(snapEnabled()){p.x=snapValue(p.x);p.y=snapValue(p.y);}const next={...data,nodes:[...data.nodes,p]};if(write(next)){data=next;render();}}
+  function add(n,x,y){if(data.nodes.some(a=>nodeKey(a)===nodeKey(n)))return;const count=data.nodes.filter(a=>a.kind===n.kind&&a.dir===layer).length;const p={...n,x:x??(n.kind==='type'?0:n.kind==='description'?horizontalStep:horizontalStep*2),y:y??(25+count*85)};if(snapEnabled()){p.x=snapValue(p.x);p.y=snapValue(p.y);}const next={...data,nodes:[...data.nodes,p]};if(write(next)){data=next;render();}}
   function remove(n){
     if(data.links.some(l=>l.from===nodeKey(n)||l.to===nodeKey(n))){message('La scheda è collegata a una descrizione. Modifica prima il collegamento.');return;}
     const next={...data,nodes:data.nodes.filter(x=>nodeKey(x)!==nodeKey(n))};if(write(next)){data=next;selected=null;render();}
