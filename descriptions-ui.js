@@ -37,39 +37,11 @@ function syncToggles(){for(const [field,group] of [['descriptionDirection','desc
 function openEdit(item){try{ensure();editing=item||null;e('descriptionTitle').textContent=item?'Modifica descrizione':'Aggiungi descrizione';e('descriptionDirection').value=item?.direction||'o';e('descriptionMode').value=item?.mode||'scout';e('descriptionName').value=item?.name||'';e('descriptionStatus').textContent='';syncToggles();populate(item);e('descriptionDialog').showModal();}catch(err){error('categoriesStatus',err);}}
 function openDelete(d){removing=d;e('descriptionDeleteText').textContent='Eliminare «'+d.name+'»?';e('descriptionDeleteStatus').textContent='';e('descriptionDeleteDialog').showModal();}
 e('btnManageCategories').onclick=()=>{try{start();e('categoriesSearch').value='';e('categoriesStatus').textContent='';renderList();descMarker=String(Date.now())+Math.random();history.pushState({...history.state,abaDescriptions:descMarker},'');document.querySelector('.wrap').inert=true;e('categoriesScreen').classList.remove('hidden');e('categoriesScreen').focus();}catch(err){showMsg('loginMsg',err.message,'warn');}};
-function closeDescriptions(){if(e('descriptionPresetDialog').open)e('descriptionPresetDialog').close();closeImport();e('descriptionDialog').close();e('descriptionDeleteDialog').close();e('categoriesScreen').classList.add('hidden');document.querySelector('.wrap').inert=false;e('btnManageCategories').focus();}
+function closeDescriptions(){closeImport();e('descriptionDialog').close();e('descriptionDeleteDialog').close();e('categoriesScreen').classList.add('hidden');document.querySelector('.wrap').inert=false;e('btnManageCategories').focus();}
 e('categoriesBack').onclick=()=>{if(history.state?.abaDescriptions===descMarker)history.back();else closeDescriptions();};
 e('categoriesScreen').addEventListener('keydown',ev=>{if(ev.key==='Escape')e('categoriesBack').click();});e('categoriesAdd').onclick=()=>openEdit(null);e('categoriesSearch').oninput=()=>renderList();e('descriptionCancel').onclick=()=>e('descriptionDialog').close();for(const [field,group] of [['descriptionDirection','descriptionDirectionToggle'],['descriptionMode','descriptionModeToggle']])for(const b of e(group).querySelectorAll('button'))b.addEventListener('click',()=>{if(e(field).value===b.dataset.value)return;const category=e('descriptionCategory').value;e(field).value=b.dataset.value;syncToggles();e('descriptionStatus').textContent='';populate();e('descriptionCategory').value=category;});
 e('descriptionForm').onsubmit=ev=>{ev.preventDefault();try{ensure();const input={direction:e('descriptionDirection').value,name:e('descriptionName').value,mode:e('descriptionMode').value,typeId:e('descriptionType').value,categoryId:e('descriptionCategory').value};data=editing?store.update(editing.id,input,data.revision):store.create(input,data.revision);preferGraphDirection(input.direction,store.key);e('descriptionDialog').close();renderList();}catch(err){error('descriptionStatus',err);}};
 e('descriptionDeleteCancel').onclick=()=>e('descriptionDeleteDialog').close();e('descriptionDeleteConfirm').onclick=()=>{try{ensure();data=store.remove(removing.id,data.revision);e('descriptionDeleteDialog').close();renderList();}catch(err){error('descriptionDeleteStatus',err);}};
- // Le descrizioni non contengono attività o categorie: sono riutilizzabili nel corso dell'anno.
- const presets=[
-  {id:'quota',name:'Quota di partecipazione tramite bonifico',direction:'i',kind:'quota'},
-  {id:'pubblico',name:'Biglietti per trasporto pubblico',direction:'o',kind:'servizi'},
-  {id:'privato',name:'Servizio di trasporto privato',direction:'o',kind:'servizi'},
-  {id:'alimentari',name:'Acquisto di generi alimentari',direction:'o',kind:'beni'},
-  {id:'materiale',name:'Acquisto di materiale di ferramenta',direction:'o',kind:'beni'},
-  {id:'cancelleria',name:'Acquisto di materiale di cancelleria',direction:'o',kind:'beni'},
-  {id:'altromateriale',name:'Acquisto di materiale vario',direction:'o',kind:'beni'},
-  {id:'affitto',name:'Affitto di struttura o terreno',direction:'o',kind:'affitto'},
-  {id:'offerta',name:'Offerta per ospitalità',direction:'o',kind:'offerta'},
-  {id:'capi',name:'Rimborso spese auto ai capi',direction:'o',kind:'servizi'},
-  {id:'terzi',name:'Rimborso spese a terzi per trasporto materiale',direction:'o',kind:'servizi'},
-  {id:'cambusa',name:'Rimborso spese auto ai cambusieri',direction:'o',kind:'servizi'}
- ];
- let presetRevision=null,presetPending=[];
- const normPreset=x=>String(x??'').trim().normalize('NFC').toLocaleLowerCase('it');
- function presetSuggestion(item,choices){
-   const patterns={quota:/entrate.*associati.*attivit[aà] mutual/i,servizi:/servizi/i,beni:/materie prime.*consumo/i,affitto:/godimento.*beni.*terzi/i,offerta:/uscite diverse di gestione/i};
-   const matches=choices.filter(t=>patterns[item.kind].test(t.label||''));
-   // Stesse etichette possono comparire in più sezioni: non indovinare.
-   if(matches.length===1)return matches[0];
-   const a=matches.filter(t=>/^a\s*[.\-]?\s*[1-9]\b/i.test(String(t.codice??t.label??'')));
-   return a.length===1?a[0]:null;
- }
- e('descriptionPresetOpen').onclick=()=>{try{ensure();data=store.read();presetRevision=data.revision;const existing=new Set(data.items.map(x=>x.direction+'|'+normPreset(x.name)));presetPending=presets.filter(x=>!existing.has(x.direction+'|'+normPreset(x.name)));const rows=e('descriptionPresetRows');rows.replaceChildren();for(const item of presetPending){const row=document.createElement('div');row.className='description-preset-row';const label=document.createElement('label');label.htmlFor='preset-'+item.id;label.textContent=(item.direction==='i'?'Entrata · ':'')+item.name;const select=document.createElement('select');select.id=label.htmlFor;select.required=true;select.dataset.preset=item.id;const options=types(item.direction,'ministero');fillSelect(select,options,'— Seleziona voce del modello D —');const suggested=presetSuggestion(item,options);if(suggested)select.value=String(suggested.value);row.append(label,select);rows.append(row);}e('descriptionPresetStatus').textContent=(presets.length-presetPending.length)+' già presenti: saranno mantenute senza modifiche.'+(presetPending.length?'':' Tutte le descrizioni sono già presenti.');e('descriptionPresetApply').disabled=!presetPending.length;e('descriptionPresetDialog').showModal();}catch(err){error('categoriesStatus',err);}};
- e('descriptionPresetCancel').onclick=()=>e('descriptionPresetDialog').close();
- e('descriptionPresetForm').onsubmit=ev=>{ev.preventDefault();try{ensure();const items=presetPending.map(item=>{const select=e('preset-'+item.id),type=types(item.direction,'ministero').find(t=>eq(t.value,select.value));if(!type)throw Error('Seleziona una voce disponibile per «'+item.name+'».');return {id:'preset-v1-'+item.id,name:item.name,direction:item.direction,mode:'ministero',typeId:String(type.value),typeLabel:String(type.label),categoryId:null,categoryLabel:null};});const payload={format:'helper-bilancio-descrizioni',version:1,items};const result=store.importItems(payload,'merge',presetRevision);data=result.data;preferGraphDirection('o',store.key);e('descriptionPresetDialog').close();renderList();e('categoriesStatus').textContent='Aggiunte '+result.added+' descrizioni senza categoria.';}catch(err){error('descriptionPresetStatus',err);}};
  let importPayload=null,importRevision=null,importToken=0;
  function closeImport(){importToken++;importPayload=null;importRevision=null;if(e('descriptionImportConfirm').open)e('descriptionImportConfirm').close();if(e('descriptionImportDialog').open)e('descriptionImportDialog').close();}
  function importMode(){return e('descriptionImportForm').querySelector('input[name=descriptionImportMode]:checked')?.value;}
