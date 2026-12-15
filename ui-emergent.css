@@ -372,3 +372,5 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
 .map-drag-preview.map-drag-type{background:#462678}.map-drag-preview.map-drag-description{background:#9b66a5}.map-drag-preview.map-drag-category{background:#92b3d7}
 /* Spazio tra l'ultimo campo e le azioni del modulo descrizione. */
 #descriptionDialog #descriptionForm > .row{margin-top:16px;padding-bottom:4px}
+
+#descriptionDeleteDialog #descriptionDeleteConfirm{background:var(--bg)!important;color:#e74030!important;border:1px solid #e74030!important}
