@@ -21,7 +21,7 @@ vm.runInNewContext(fs.readFileSync('sw.js', 'utf8'), {self, caches, URL, Promise
   assert(shell.includes('./descriptions-store.js?v=1'));
   assert(shell.includes('./descriptions-ui.js?v=5'));
   assert(shell.includes('./mapping-descriptions.js?v=2'));
-  assert(shell.includes('./ledger.js?v=93'));
+  assert(shell.includes('./ledger.js?v=94'));
   assert(shell.includes('./receipt.js?v=2'));
   assert(shell.includes('./mapping-v15.js?v=102'));
   assert(shell.includes('./vendor/roboto/Roboto-variable.ttf'));

@@ -48,13 +48,19 @@
       cell(tr,date(r.data_operazione),'ledger-date');cell(tr,r.descrizione);cell(tr,r.e_descrizionetipo||r.u_descrizionetipo);cell(tr,category(r));cell(tr,e!==null&&e!==0?fmtEUR(e):'—','ledger-in');cell(tr,u!==null&&u!==0?fmtEUR(u):'—','ledger-out');const note=document.createElement('td');note.className='ledger-notes-cell';const noteWrap=document.createElement('div');noteWrap.className='ledger-notes-content';const text=document.createElement('span');text.className='ledger-note-text';text.textContent=r.note||'—';noteWrap.append(text);addActions(noteWrap,r);note.append(noteWrap);tr.append(note);list.append(tr);
     });
     $l('ledgerIncome').textContent=complete?fmtEUR(income/100):'—';$l('ledgerExpense').textContent=complete?fmtEUR(expense/100):'—';
-    // Un saldo ha significato certo solo per un conto selezionato con una sola riga iniziale.
-    const opening=account.value&&openings.length===1&&String(openings[0].idconto)===account.value?amounts(openings[0]):null;
-    $l('ledgerOpening').textContent=opening?fmtEUR((opening.e-opening.u)/100):'—';
-    $l('ledgerClosing').textContent=opening&&complete?fmtEUR((opening.e-opening.u+income-expense)/100):'—';
+    // Somma i saldi dei conti solo quando il Tool restituisce esattamente
+    // un saldo iniziale numerico per ciascun conto della selezione.
+    const expected=account.value?[account.value]:accounts.map(a=>String(a.value));
+    let openingCents=null;
+    if(expected.length&&new Set(expected).size===expected.length&&openings.length===expected.length){
+      const values=expected.map(id=>{const matching=openings.filter(r=>String(r.idconto)===id);return matching.length===1?amounts(matching[0]):null;});
+      if(values.every(Boolean))openingCents=values.reduce((sum,v)=>sum+v.e-v.u,0);
+    }
+    $l('ledgerOpening').textContent=openingCents!==null?fmtEUR(openingCents/100):'—';
+    $l('ledgerClosing').textContent=openingCents!==null&&complete?fmtEUR((openingCents+income-expense)/100):'—';
     status.textContent=movements.length?(q&&!list.children.length?'Nessuna operazione corrisponde alla ricerca.':''):'Nessuna operazione per la selezione corrente.';
     if(!complete)status.textContent+=' Totali non disponibili: alcuni importi mancano o non sono validi.';
-    if(account.value&&!opening)status.textContent+=' Saldo iniziale non disponibile o non univoco per il conto selezionato.';
+    if(openingCents===null)status.textContent+=account.value?' Saldo iniziale non disponibile o non univoco per il conto selezionato.':' Saldi non disponibili: manca un saldo iniziale valido e univoco per ogni conto.';
     if(isLocked()){const p=document.createElement('span');p.textContent=' Esito modifica non confermato. Verifica sul Tool Bilancio prima di continuare. ';const b=document.createElement('button');b.type='button';b.textContent='Ho verificato sul Tool';b.onclick=()=>{try{localStorage.removeItem(lockKey());render();}catch(_){}};status.append(p,b);}
   }
   const lockKey=()=> 'ab_ledger_uncertain:'+key()+':'+year.value+':'+unit.value;
