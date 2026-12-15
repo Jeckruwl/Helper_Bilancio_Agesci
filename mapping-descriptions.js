@@ -4,7 +4,7 @@
 const el=id=>document.getElementById(id);
   const screen=el('mappingScreen'),board=el('mapBoard'),svg=el('mapLines'),viewport=el('mapViewport'),extent=el('mapExtent');
   let data=null,selected=null,marker=null,zoom=1,pinching=null,camera={x:0,y:0},pan=null,layer='i',views={},selectedNodes=new Set(),selectionDrag=null;
-  const gridSize=20;
+  const gridSize=20, descriptionsPerColumn=30;
   const snapValue=n=>Math.round(n/gridSize)*gridSize;
   const snapEnabled=()=>true;
   let messageTimer=null;
@@ -75,8 +75,8 @@ const el=id=>document.getElementById(id);
       function height(kind,label){const b=document.createElement('div'),l=document.createElement('div');b.className='map-node map-node-'+kind;b.style.visibility='hidden';l.className='map-node-label';l.textContent=label||'';b.append(l);board.append(b);const h=b.offsetHeight||65;b.remove();return h;}
       const largest=Math.max(65,...items.map(d=>height('description',d.name)),...old.map(n=>height(n.kind,resolve(n)?.label)));const step=Math.ceil((largest+30)/gridSize)*gridSize;
       const usedLogical=new Set();
-      for(const [tv,entries] of groups){entries.sort((a,b)=>a.name.localeCompare(b.name,'it'));for(let start=0;start<entries.length;start+=10){
-        const block=entries.slice(start,start+10),x=column*1000,instance=column?'col'+column:null,first=block[0];
+      for(const [tv,entries] of groups){entries.sort((a,b)=>a.name.localeCompare(b.name,'it'));for(let start=0;start<entries.length;start+=descriptionsPerColumn){
+        const block=entries.slice(start,start+descriptionsPerColumn),x=column*1000,instance=column?'col'+column:null,first=block[0];
         const type=makeNode('type',tv,first.typeLabel,x,snapValue((block.length-1)*step/2),instance);result.push(type);usedLogical.add('type:'+dir+':'+tv);
         const cats=new Map();for(const [j,d] of block.entries())if(d.categoryId){const ck=id(d.categoryId);if(!cats.has(ck))cats.set(ck,{id:ck,label:d.categoryLabel,indices:[]});cats.get(ck).indices.push(j);}
         let previous=-step;for(const c of cats.values()){const target=snapValue(c.indices.reduce((sum,i)=>sum+i,0)/c.indices.length*step),y=Math.max(target,previous+step);previous=y;const cn=makeNode('category',c.id,c.label,x+640,y,instance);c.node=cn;result.push(cn);usedLogical.add('category:'+dir+':'+c.id);}
