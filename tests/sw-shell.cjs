@@ -15,11 +15,12 @@ vm.runInNewContext(fs.readFileSync('sw.js', 'utf8'), {self, caches, URL, Promise
   let task;
   handlers.install({waitUntil: p => task = p}); await task;
   assert(shell.includes('./index.html'));
-  assert(shell.includes('./ui-emergent.css?v=105'));
+  assert(shell.includes('./ui-emergent.css?v=106'));
   assert(shell.includes('./assets/body-bg.png'));
   assert(shell.includes('./assets/body-bg-inverted.png'));
   assert(shell.includes('./descriptions-store.js?v=1'));
-  assert(shell.includes('./descriptions-ui.js?v=2'));
+  assert(shell.includes('./descriptions-ui.js?v=3'));
+  assert(shell.includes('./mapping-descriptions.js?v=1'));
   assert(shell.includes('./ledger.js?v=93'));
   assert(shell.includes('./receipt.js?v=2'));
   assert(shell.includes('./mapping-v15.js?v=102'));

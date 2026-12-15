@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=105">
+<link rel="stylesheet" href="ui-emergent.css?v=106">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -379,10 +379,15 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
  <p class="bank-back-help">Per tornare alla dashboard usa il tasto o il gesto indietro.</p></div>
 </section>
 <section id="mappingScreen" class="mapping-screen hidden" role="dialog" aria-modal="true" aria-labelledby="mappingTitle" tabindex="-1">
-<header class="map-header"><button type="button" id="mapClose" class="map-back" aria-label="Torna alle descrizioni"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="mappingTitle">Mappatura descrizioni</h2></header>
-<p class="map-help">Seleziona una descrizione e poi una tipologia o categoria per aggiornare il collegamento. I dati sono salvati solo su questo dispositivo.</p><p id="mapMessage" role="status"></p>
-<div class="map-toolbar"><button id="mapExport" type="button">Esporta JSON</button><button id="mapZoomOut" type="button" aria-label="Riduci zoom">−</button><button id="mapZoomReset" type="button" aria-label="Ripristina zoom">100%</button><button id="mapZoomIn" type="button" aria-label="Aumenta zoom">+</button><button id="mapLayerIn" type="button">Entrate</button><button id="mapLayerOut" type="button">Uscite</button></div>
-<div class="new-map-layout"><aside><h3>Tipologie</h3><input id="mapSearchTypes" type="search" placeholder="Cerca tipologia"><div id="mapTypes"></div></aside><div id="mapViewport" class="new-map-viewport"><div id="newMapCanvas" class="new-map-canvas"><svg id="mapLines" aria-label="Collegamenti"></svg><div id="mapBoard"></div></div></div><aside><div class="map-tabs"><button type="button" id="mapTabCategories">Categorie</button><button type="button" id="mapTabDescriptions">Descrizioni</button></div><input id="mapSearchRight" type="search" placeholder="Cerca"><div id="mapRight"></div></aside></div>
+ <header class="map-header"><button type="button" id="mapClose" class="map-back" aria-label="Torna alle descrizioni"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="mappingTitle">Mappatura descrizioni</h2></header>
+ <p class="map-help">Collega i punti o tocca una linea per eliminarla. Shift e trascina per selezionare più schede.</p>
+ <p class="map-local-note">Mappatura salvata solo su questo dispositivo.</p><p class="map-rotate-hint">Per più spazio, ruota il dispositivo in orizzontale.</p><p id="mapMessage" role="status" aria-live="polite"></p>
+ <div class="map-toolbar" aria-label="Controlli grafo"><button type="button" id="mapFit" class="map-tool-icon" aria-label="Centra" title="Centra"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l6 6M4 9h5V4M21 3l-6 6m0-5v5h5M3 21l6-6m-5 0h5v5m12 1-6-6m0 5v-5h5"/></svg></button><button type="button" id="mapExport" class="map-tool-icon" aria-label="Esporta" title="Esporta"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-4 4 4-4 4 4M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg></button><button type="button" id="mapZoomOut" aria-label="Riduci zoom">−</button><button type="button" id="mapZoomReset" aria-label="Ripristina zoom">100%</button><button type="button" id="mapZoomIn" aria-label="Aumenta zoom">+</button><button type="button" id="mapLayerIn" class="map-layer on" aria-pressed="true">Grafo entrate</button><button type="button" id="mapLayerOut" class="map-layer" aria-pressed="false">Grafo uscite</button></div>
+ <div class="map-workspace">
+  <section class="map-side"><h3>Tipologie</h3><input id="mapSearchTypes" type="search" placeholder="Cerca" aria-label="Cerca tipologia"><div id="mapTypes" class="map-palette"></div></section>
+  <div class="map-scroll" id="mapViewport" tabindex="0" aria-label="Area del grafo: trascina lo sfondo o usa le frecce per spostarti"><div id="mapExtent"><div id="mapBoard" class="map-board"><svg id="mapLines" aria-label="Collegamenti del grafo"></svg></div></div></div>
+  <section class="map-side"><div class="map-tabs"><button type="button" id="mapTabCategories" aria-pressed="true">Categorie</button><button type="button" id="mapTabDescriptions" aria-pressed="false">Descrizioni</button></div><input id="mapSearchCategories" type="search" placeholder="Cerca" aria-label="Cerca categoria"><div id="mapCategories" class="map-palette"></div></section>
+ </div>
 </section>
 <dialog class="map-confirm-dialog receipt-dialog" id="receiptPicker" aria-labelledby="receiptPickerTitle"><h2 id="receiptPickerTitle">Aggiungi ricevuta</h2><p>Scegli come aggiungere il file. La ricevuta non viene inviata al Tool Bilancio.</p><div class="receipt-actions"><button type="button" id="receiptCamera">Scatta foto</button><button type="button" id="receiptFile">Scegli file</button><button type="button" id="receiptRemove" hidden>Rimuovi ricevuta</button><button type="button" id="receiptPickerClose">Chiudi</button></div></dialog>
 <input type="file" id="receiptCameraInput" accept="image/*" capture="environment" hidden><input type="file" id="receiptFileInput" accept="image/*,application/pdf,.pdf" hidden>
@@ -1463,7 +1468,8 @@ window.addEventListener("storage", (e)=>{
 })();
 </script>
 <script src="descriptions-store.js?v=1"></script>
-<script src="descriptions-ui.js?v=2"></script>
+<script src="descriptions-ui.js?v=3"></script>
+<script src="mapping-descriptions.js?v=1"></script>
 <script src="bank-import-v10.js?v=11"></script>
 
 <script src="ledger.js?v=93"></script>
