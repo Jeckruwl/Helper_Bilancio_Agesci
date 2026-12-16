@@ -485,11 +485,15 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
 .file-action-import{mask-image:url("./assets/import.svg");-webkit-mask-image:url("./assets/import.svg")}
 .file-action-export{mask-image:url("./assets/export.svg");-webkit-mask-image:url("./assets/export.svg")}
 
-/* Un solo campo: testo rilevato modificabile e scelta delle descrizioni salvate. */
-.bank-description-combo{position:relative;min-width:0}
-.bank-row textarea.bank-description{display:block;width:100%;min-height:64px;padding-right:42px;field-sizing:content}
-.bank-description-toggle{position:absolute;right:3px;top:3px;width:36px;height:36px;padding:7px;border:0!important;background:transparent!important;color:var(--txt)!important;box-shadow:none!important;cursor:pointer}
-.bank-description-toggle svg{display:block;width:20px;height:20px}
-.bank-description-toggle:focus-visible{outline:2px solid #fdc500}
-.bank-description-choices .description-choice{display:block;width:100%;text-align:left;border:0;background:transparent;font:inherit}
-.bank-description-choices .description-choice:disabled{opacity:.5;cursor:not-allowed}
+/* Nell'estratto conto la stessa combobox dell'operazione usa gli stessi controlli. */
+.bank-row .description-combobox{height:44px}
+.bank-row .description-combobox .bank-description{width:100%;height:100%;padding-right:42px}
+.bank-row .description-combobox:has(.bank-description-save:not([hidden])) .bank-description{padding-right:78px}
+.bank-row .description-combobox :is(.bank-description-toggle,.bank-description-save){position:absolute;top:2px;bottom:2px;width:36px;padding:7px;border:0!important;background:transparent!important;color:var(--txt)!important;box-shadow:none;cursor:pointer}
+.bank-row .description-combobox .bank-description-toggle{right:2px}
+.bank-row .description-combobox .bank-description-save{right:38px;color:var(--viola)!important}
+.bank-row .description-combobox .bank-description-save[hidden]{display:none!important}
+.bank-row .description-combobox :is(.bank-description-toggle,.bank-description-save) svg{display:block;width:20px;height:20px}
+.bank-row .description-combobox :is(.bank-description-toggle,.bank-description-save):focus-visible{outline:2px solid #fdc500;outline-offset:-2px}
+.bank-row .description-combobox .bank-warning{position:absolute;top:100%;z-index:21;background:var(--card)}
+.bank-row .description-combobox:focus-within{z-index:30}
