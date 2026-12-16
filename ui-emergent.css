@@ -479,3 +479,8 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
 :is(.ledger-table,.descriptions-table) thead button.table-column-trigger{background:transparent!important;color:inherit!important;border:0!important;box-shadow:none!important}
 .table-column-trigger svg{display:block;width:14px;height:14px;flex:none;opacity:.7}
 .table-column-trigger[data-direction]:not([data-direction=none]) svg{opacity:1;color:var(--viola)}
+
+/* Sagome originali: la maschera cambia solo il colore in base al tema. */
+.file-action-icon{display:block;flex:none;width:24px;height:24px;background:currentColor;mask-position:center;mask-repeat:no-repeat;mask-size:contain;-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;-webkit-mask-size:contain}
+.file-action-import{mask-image:url("./assets/icons/import.png");-webkit-mask-image:url("./assets/icons/import.png")}
+.file-action-export{mask-image:url("./assets/icons/export.png");-webkit-mask-image:url("./assets/icons/export.png")}
