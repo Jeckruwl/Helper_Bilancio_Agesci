@@ -204,6 +204,19 @@ const el=id=>document.getElementById(id);
     if(data.links.some(l=>l.from===nodeKey(n)||l.to===nodeKey(n))){message('La scheda è collegata a una descrizione. Modifica prima il collegamento.');return;}
     const next={...data,nodes:data.nodes.filter(x=>nodeKey(x)!==nodeKey(n))};if(write(next)){data=next;selected=null;render();}
   }
+  function removeSelected(keys){
+    const chosen=data.nodes.filter(n=>keys.has(nodeKey(n))&&n.dir===layer);
+    const removable=chosen.filter(n=>!data.links.some(l=>l.from===nodeKey(n)||l.to===nodeKey(n)));
+    const blocked=chosen.length-removable.length;
+    if(removable.length){const removing=new Set(removable.map(nodeKey)),next={...data,nodes:data.nodes.filter(n=>!removing.has(nodeKey(n)))};if(!write(next))return;data=next;selected=null;for(const k of removing)selectedNodes.delete(k);render();}
+    if(blocked)message(blocked===1?'Una scheda è collegata a una descrizione e non può essere rimossa.':`${blocked} schede sono collegate a descrizioni e non possono essere rimosse.`);
+  }
+  screen.addEventListener('keydown',e=>{
+    if(e.key!=='Backspace'||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||!selectedNodes.size||confirmDialog.open)return;
+    if(e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),.map-new-draft'))return;
+    e.preventDefault();const keys=new Set(selectedNodes);
+    confirmMapping(keys.size===1?'Rimuovere la scheda selezionata dal grafo?':'Rimuovere le schede selezionate dal grafo? Le schede collegate resteranno nel grafo.',()=>removeSelected(keys));
+  });
   function connect(a,b){
     if(!a||!b||!resolve(a)?.available||!resolve(b)?.available||a.dir!==b.dir){message('Le schede devono essere disponibili nello stesso grafo.');return;}
     const desc=a.kind==='description'?a:b.kind==='description'?b:null,other=desc===a?b:a;
