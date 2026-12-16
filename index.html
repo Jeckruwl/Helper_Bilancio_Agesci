@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AGESCI Tool Bilancio — Helper personale</title>
+<title>Helper Bilancio Agesci</title>
 <meta name="description" content="Helper personale per inserire operazioni di Prima Nota su bilancio.agesci.it senza accedere ogni volta.">
 <meta name="theme-color" content="#462678">
 <!-- PWA -->
@@ -14,126 +14,289 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Bilancio Helper">
+<meta name="apple-mobile-web-app-title" content="Helper Bilancio Agesci">
 <style>
-  :root{
-    --viola:#462678; --viola2:#5c3186; --giallo:#FDC500; --bg:#f4f2f7;
-    --card:#fff; --border:#e2ddef; --txt:#2b2140; --muted:#7a7390;
-    --ok:#1b7f4d; --err:#c0392b; --warn:#b7791f; --radius:14px;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt)}
-  header{background:var(--viola);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  header .logo{width:42px;height:42px;border-radius:10px;background:var(--giallo);color:var(--viola);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
-  header h1{font-size:19px;margin:0}
-  header p{margin:2px 0 0;font-size:12.5px;opacity:.85}
-  header .spacer{flex:1}
-  .badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:5px 10px;border-radius:999px;font-size:12px}
-  .wrap{max-width:1080px;margin:0 auto;padding:18px}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(70,38,120,.06)}
-  .card h2{margin:0 0 4px;font-size:17px}
-  .card .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-  @media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
-  label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 5px}
-  input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--border);border-radius:9px;font-size:14px;background:#fff;color:var(--txt)}
-  input:focus,select:focus,textarea:focus{outline:2px solid var(--viola2);outline-offset:1px;border-color:var(--viola2)}
-  textarea{resize:vertical;min-height:90px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
-  .field{margin-bottom:12px}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .btn{border:0;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;background:var(--viola);color:#fff}
-  .btn:hover{background:var(--viola2)}
-  .btn:disabled{opacity:.5;cursor:not-allowed}
-  .btn.ghost{background:#fff;color:var(--viola);border:1px solid var(--viola)}
-  .btn.ghost:hover{background:#f0eaf7}
-  .btn.yellow{background:var(--giallo);color:var(--viola)}
-  .btn.danger{background:#fff;color:var(--err);border:1px solid var(--err)}
-  .btn.small{padding:7px 12px;font-size:12.5px;border-radius:8px}
-  .toggle{display:flex;background:#eee9f5;border-radius:10px;padding:4px;gap:4px}
-  .toggle button{flex:1;border:0;background:transparent;padding:9px;border-radius:8px;font-weight:700;cursor:pointer;color:var(--muted)}
-  .toggle button.on{background:var(--viola);color:#fff}
-  .msg{padding:11px 13px;border-radius:10px;font-size:13.5px;margin:10px 0;display:none}
-  .msg.ok{display:block;background:#e6f4ec;color:var(--ok);border:1px solid #bfe3cf}
-  .msg.err{display:block;background:#fdecea;color:var(--err);border:1px solid #f3c2bb}
-  .msg.warn{display:block;background:#fdf6e3;color:var(--warn);border:1px solid #f0dfa8}
-  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-  .tabs button{border:1px solid var(--border);background:#fff;padding:9px 14px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
-  .tabs button.on{background:var(--viola);color:#fff;border-color:var(--viola)}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--border);vertical-align:top}
-  th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
-  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
-  .pill.e{background:#e6f4ec;color:var(--ok)} .pill.u{background:#fdecea;color:var(--err)}
-  .pill.ok{background:#e6f4ec;color:var(--ok)} .pill.ko{background:#fdecea;color:var(--err)} .pill.wait{background:#fdf6e3;color:var(--warn)}
-  .muted{color:var(--muted);font-size:12.5px}
-  .hidden{display:none!important}
-  .log{background:#1e1433;color:#d9d2f0;border-radius:10px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:12px;max-height:220px;overflow:auto;white-space:pre-wrap}
-  .log .ok{color:#7be3a8}.log .ko{color:#ff9d94}.log .info{color:#b9a8e8}
-  .tpl{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin-bottom:8px;align-items:center}
-  .tpl b{font-size:14px}.tpl span{font-size:12.5px;color:var(--muted)}
-  .progress{height:8px;background:#eee9f5;border-radius:999px;overflow:hidden;margin:10px 0}
-  .progress>div{height:100%;background:var(--viola);width:0%}
-  details{margin-top:8px}
-  summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--viola)}
-  code{background:#f0eaf7;padding:1px 6px;border-radius:6px;font-size:12px}
-  .kbd{font-size:11px;background:#eee9f5;border-radius:6px;padding:2px 7px}
-  footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
-  .check{display:flex;gap:8px;align-items:center;font-size:13px}
-  .check input{width:auto}
+@font-face{font-family:Roboto;src:url("./vendor/roboto/Roboto-variable.ttf") format("truetype");font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:Roboto;src:url("./vendor/roboto/Roboto-variable-italic.ttf") format("truetype");font-style:italic;font-weight:100 900;font-display:swap}
+
+:root{--viola:#462678;--viola2:#6b478d;--giallo:#fdc500;--bg:#fafafa;--card:#fff;--border:#d5d7da;--txt:#181d27;--muted:#535862;--ok:#168054;--err:#b42318;--warn:#936000;--surface:#f5f5f5;--radius:16px;color-scheme:light}
+:root.dark-mode{--bg:#13161b;--card:#0c0e12;--border:#373a41;--txt:#fafafa;--muted:#a4a7ae;--surface:#22262f;--viola:#aeb0d9;--viola2:#c6c2e5;--ok:#75d6a5;--err:#ffaaa1;--warn:#f6cf72;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Roboto,Tahoma,Arial,sans-serif;line-height:1.5}.wrap{max-width:1000px;margin:auto;padding:32px 20px 70px}.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:20px;box-shadow:0 1px 3px #1018280d}.card h2{font-size:22px;line-height:1.3;margin:0 0 6px}.sub,.muted{color:var(--muted);font-size:14px}.sub{margin:0 0 22px}.grid2,.grid3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.field{margin-bottom:18px;min-width:0}label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:var(--txt)}input,select,textarea{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font:inherit;font-size:15px;box-shadow:0 1px 2px #1018280d}input:focus,select:focus,textarea:focus{outline:3px solid #aeb0d966;border-color:var(--viola2)}textarea{min-height:100px;resize:vertical}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.btn{border:1px solid transparent;border-radius:8px;padding:10px 16px;font:600 14px Roboto,Tahoma,Arial,sans-serif;cursor:pointer;background:#462678;color:white;box-shadow:0 1px 2px #1018280d,0 -2px 0 #0000000d inset}.btn:hover{filter:brightness(1.13)}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.ghost,.btn.danger{background:var(--card);color:var(--txt);border-color:var(--border)}.btn.danger{color:var(--err)}.btn.small{padding:8px 12px}.toggle,.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px}.tabs{margin-bottom:24px;overflow-x:auto}.toggle button,.tabs button{flex:1;white-space:nowrap;border:0;background:transparent;padding:9px 12px;border-radius:7px;font:600 14px Roboto,Tahoma,Arial,sans-serif;cursor:pointer;color:var(--muted)}.toggle button.on,.tabs button.on{background:var(--card);color:var(--txt);box-shadow:0 1px 3px #10182826}.msg{display:none;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:14px;margin:12px 0}.msg.ok{display:block;color:var(--ok)}.msg.err{display:block;color:var(--err)}.msg.warn{display:block;color:var(--warn)}.hidden{display:none!important}.hero{max-width:480px;margin:8vh auto}.brand-icon{width:64px;height:64px;border-radius:15px;display:block}.hero .brand-icon{width:80px;height:80px;margin-bottom:24px}.hero h1{font-size:30px;line-height:1.2;margin:0 0 10px}.hero .btn.primary-wide{width:100%;padding:15px;margin-top:6px}.greeting{display:flex;align-items:center;gap:16px}.greeting h2{margin:0}.context-head{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}.context-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.theme-control{display:flex;align-items:center;gap:10px;margin:0 8px 0 0}.switch{appearance:none;width:44px;height:24px;border:0;border-radius:20px;background:#a4a7ae;position:relative;padding:0;cursor:pointer;box-shadow:none}.switch:checked{background:#6b478d}.switch:before{content:"";position:absolute;width:20px;height:20px;top:2px;left:2px;background:white;border-radius:50%;transition:transform .15s}.switch:checked:before{transform:translateX(20px)}.password-wrap{position:relative}.password-wrap input{padding-right:70px}.password-wrap button{position:absolute;right:4px;top:4px;background:transparent;border:0;color:var(--muted);cursor:pointer;padding:8px}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:28px 0 16px}.section-heading h2{margin:0;font-size:20px}.add-btn{font-size:15px;padding:13px 20px}.add-btn span{font-size:22px;vertical-align:middle;margin-right:8px}.count{text-align:right;margin-top:4px}.log{background:var(--surface);color:var(--txt);border-radius:8px;padding:12px;max-height:220px;overflow:auto;white-space:pre-wrap}.tpl{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;align-items:center}.tpl span{color:var(--muted)}.progress{height:8px;background:var(--surface);border-radius:99px;overflow:hidden;margin:10px 0}.progress>div{height:100%;background:#6b478d;width:0}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--border)}#recentWrap,#csvPreview{overflow-x:auto}.pill{display:inline-block;border-radius:99px;padding:2px 9px;background:var(--surface)}code{font-size:12px}details{margin-top:12px}summary{cursor:pointer;color:var(--viola)}
+.add-btn{width:100%}.operation-screen{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:calc(20px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));margin:0;border:0;border-radius:0;box-shadow:none}.operation-inner{max-width:760px;margin:0 auto}.operation-top{display:flex;justify-content:flex-end;margin-bottom:16px}.save-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.save-grid .btn{min-width:0}.modal-open{overflow:hidden}
+@media(max-width:700px){.wrap{padding:20px 16px 50px}.card{padding:20px}.grid2,.grid3{grid-template-columns:1fr;gap:0}.hero{margin:5vh auto}.section-heading .btn{width:100%}.tabs button{flex:none}.context-actions{width:100%}.context-head{align-items:flex-start}}
+/* Spaziatura compatta e comandi sempre raggiungibili nella schermata operazione. */
+.card.operation-screen{padding:calc(20px + env(safe-area-inset-top)) 20px calc(180px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(180px + env(safe-area-inset-bottom))}
+.operation-screen input:not(.switch),.operation-screen select,.operation-screen textarea{padding:8px 10px}.note-label{display:flex;justify-content:space-between;align-items:center;gap:8px}.note-label .muted{font-weight:400}.operation-screen .field{margin-bottom:12px}.operation-screen .grid2{column-gap:12px}.operation-screen .tabs{margin-bottom:16px}
+.operation-footer{position:fixed;z-index:1;bottom:0;left:50%;transform:translateX(-50%);width:min(100%, 800px);padding:8px 20px calc(8px + env(safe-area-inset-bottom));background:transparent;pointer-events:none}
+.operation-footer .msg{pointer-events:auto;margin:0 0 8px;background:var(--card);max-height:25vh;overflow-y:auto}
+.operation-actions{display:flex;gap:10px;align-items:stretch}.operation-actions .btn{pointer-events:auto}.save-grid{flex:1;gap:6px}.save-grid .btn{min-height:36px;padding:2px 4px;box-shadow:0 2px 8px #1018281a}
+@media(max-width:700px){.operation-screen .paired-fields{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}.operation-screen .paired-fields input,.operation-screen .paired-fields select{min-width:0;padding-left:7px;padding-right:7px}.card.operation-screen{padding-left:16px;padding-right:16px}.operation-footer{padding-left:16px;padding-right:16px}.save-grid .btn{font-size:13px}}
+/* Azioni del contesto e selettore tema */
+.context-actions{flex-wrap:nowrap}.context-actions .btn{white-space:nowrap}.context-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}.context-bottom p{margin:0;flex:1}.theme-switch{position:relative;display:block;width:64px;height:32px;flex:none;margin:0;cursor:pointer}.theme-switch input{position:absolute;width:1px;height:1px;opacity:0}.theme-track{position:absolute;inset:0;border:1px solid var(--border);border-radius:999px;background:var(--surface);display:flex;align-items:center;justify-content:space-around}.theme-track:before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--card);box-shadow:0 1px 4px #10182833;transition:transform .15s}.theme-switch input:checked+.theme-track:before{transform:translateX(32px)}.theme-switch input:focus-visible+.theme-track{outline:3px solid #aeb0d9}.theme-track svg{width:16px;height:16px;position:relative;color:var(--muted)}
+@media(max-width:700px){.context-actions{width:100%;gap:6px}.context-actions .btn{flex:1;min-width:0;white-space:normal;padding:8px 4px;font-size:12px}.context-head{gap:14px}}
+/* Comandi allineati e pulsante che occupa lo spazio residuo. */
+.context-bottom{gap:8px}.context-actions{flex:1;min-width:0;align-items:stretch}.context-actions .btn{height:40px;min-width:0}.context-bottom .theme-switch{flex:none}.context-head{margin-bottom:20px}#editableInfo:empty{display:none}
+.dashboard-active .wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:20px}.dashboard-active #operationHeading:not(.hidden){flex:1 1 auto;align-items:stretch;margin:0;min-height:90px}.dashboard-active .add-btn{height:auto;min-height:90px}
+:is(#tab-nuova,#edit-fields) input,:is(#tab-nuova,#edit-fields) select,:is(#tab-nuova,#edit-fields) .toggle{height:38px}:is(#tab-nuova,#edit-fields) .toggle button{padding:0 8px}
+@media(max-width:700px){.context-bottom{gap:6px}.context-actions{gap:4px}.context-actions .btn{height:40px;padding:4px 2px;font-size:12px;line-height:1.15}.context-bottom .theme-switch{width:64px}.dashboard-active .wrap{padding-bottom:16px}}
+/* Dashboard mobile fissa nello spazio effettivamente visibile, comprese le aree di sistema. */
+@media(max-width:700px){
+  body.dashboard-active{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden}
+  .dashboard-active .wrap{height:100%;min-height:0;overflow:hidden;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+  .dashboard-active #ctxCard{flex:0 0 auto;margin-bottom:16px}
+  .dashboard-active #operationHeading:not(.hidden){flex:1 1 0;min-height:0;align-items:stretch}
+  .dashboard-active .add-btn{flex:1 1 auto;width:100%;height:100%;min-height:0}
+}
+@media(max-width:700px) and (max-height:650px){
+  .dashboard-active .wrap{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .dashboard-active #ctxCard{padding:14px;margin-bottom:8px}
+  .dashboard-active .context-head{margin-bottom:8px}
+  .dashboard-active #ctxCard .field{margin-bottom:7px}
+  .dashboard-active #ctxCard label{margin-bottom:3px}
+  .dashboard-active #ctxCard select{padding:6px 10px}
+}
+#installScreen .brand-icon{margin-left:auto;margin-right:auto}.install-divider{text-align:center;color:var(--muted);font-size:13px;margin:12px 0 6px}
+/* Primo accesso e login compatti e centrati. */
+#installScreen h1,#installScreen .sub,#loginCard h1,#loginCard .sub{text-align:center}
+#loginCard .brand-icon{margin-left:auto;margin-right:auto}
+.login-active .wrap{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))}
+.login-active #loginCard{width:100%;max-width:480px;margin:0 auto;padding:clamp(12px,2vh,20px)}
+#loginCard .brand-icon{width:clamp(44px,8vh,64px);height:clamp(44px,8vh,64px);margin-bottom:clamp(6px,1vh,12px)}
+#loginCard h1{font-size:clamp(20px,3vh,26px);line-height:1.15;margin-bottom:6px}
+#loginCard .sub{font-size:13px;line-height:1.3;margin-bottom:clamp(7px,1.4vh,12px)}
+#loginCard .grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#loginCard .field{margin-bottom:clamp(6px,1vh,10px)}#loginCard label{margin-bottom:3px}
+#loginCard input{height:38px;padding:6px 10px}#loginCard .password-wrap input{padding-right:80px}#loginCard .password-wrap button{top:2px}
+#loginCard>p.muted{font-size:12px;line-height:1.3;margin:6px 0 8px}
+#loginCard .btn.primary-wide{padding:10px;margin-top:0}#loginCard .msg{margin:6px 0 0;padding:7px;font-size:12px;line-height:1.25}
+@media(max-height:500px){.login-active .wrap{justify-content:flex-start;overflow-y:auto}}
+/* Selettore a due sezioni e notifiche indipendenti dal layout. */
+.tabs button{flex:1 1 0;min-width:0;text-align:center}
+.notifications{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 32px));z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.notifications .toast{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;margin:0;padding:12px 12px 12px 14px;background:var(--card);border:1px solid var(--border);box-shadow:0 8px 24px #10182830;touch-action:pan-y;overflow-wrap:anywhere}
+.toast-text{flex:1;min-width:0}.toast-close{flex:none;border:0;background:transparent;color:inherit;cursor:pointer;font-size:22px;line-height:20px;padding:0 2px}
+@media(max-width:700px){
+  .tabs button{flex:1 1 0}
+  .card.operation-screen{height:100vh;height:100dvh;overflow:hidden;padding:calc(12px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+  .operation-inner{height:100%;display:flex;flex-direction:column;min-height:0}
+  .operation-screen .tabs{flex:none;margin-bottom:10px}
+  .operation-screen .field{margin-bottom:8px}
+  .operation-screen label{margin-bottom:3px}
+  :is(#tab-nuova,#edit-fields)>.grid2:not(.paired-fields){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+  #tab-modelli{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+}
+@media(max-width:700px) and (max-height:700px){
+  .card.operation-screen{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .operation-screen .field{margin-bottom:5px}.operation-screen label{font-size:12px;line-height:16px;margin-bottom:2px}
+  :is(#tab-nuova,#edit-fields) input,:is(#tab-nuova,#edit-fields) select,:is(#tab-nuova,#edit-fields) .toggle{height:33px}
+  :is(#tab-nuova,#edit-fields) input,:is(#tab-nuova,#edit-fields) select{padding-top:4px;padding-bottom:4px}
+  .operation-screen .tabs{margin-bottom:7px}.operation-screen .tabs button{padding:6px 8px}
+}
+@media(max-width:700px) and (max-height:500px){
+  :is(#tab-nuova,#edit-fields){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+  :is(#tab-nuova,#edit-fields)>.grid2,:is(#tab-nuova,#edit-fields)>:is(#unitaField,#edit-unitaField),:is(#tab-nuova,#edit-fields)>.field:has(#fDesc){grid-column:1 / -1}
+}
+@media(min-width:500px) and (max-width:700px) and (max-height:500px){
+  :is(#tab-nuova,#edit-fields){grid-template-columns:repeat(4,minmax(0,1fr))}
+  :is(#tab-nuova,#edit-fields)>*{grid-column:span 2!important}
+}
+@media(max-width:700px){.keyboard-open .card.operation-screen{overflow-y:auto}}
+/* Identità AGESCI e stati di pressione. */
+#installScreen,#loginCard,#ctxCard{background:#462678;border-color:#462678;color:#fff}
+#installScreen h1,#loginCard h1,#ctxCard h2,#loginCard label,#ctxCard label{color:#fff}
+#installScreen .sub,#installScreen .install-divider,#loginCard .sub,#loginCard>p.muted{color:#f1ebf7}
+#loginCard input,#ctxCard select,#appCard input:not([type="file"]),#appCard select,#appCard textarea{background:#fff;color:#181d27;border-color:#d5d7da;color-scheme:light}
+#loginCard input::placeholder,#appCard input::placeholder,#appCard textarea::placeholder{color:#667085;opacity:1}
+#ctxCard select:disabled{color:#62666f;opacity:1;background:#f3f3f3}
+#loginCard .password-wrap button{color:#535862}
+#btnInstall,#btnLogin{background:#fdc500;color:#462678;border-color:#fdc500}
+#installScreen #btnContinue{background:#fff;color:#000;border-color:#fff}
+#ctxCard .context-actions .btn{background:#fff;color:#211638;border-color:#fff}
+#ctxCard .context-actions .btn.danger{color:#a02622}
+#btnAdd{background:#fdc500;color:#462678;border-color:#fdc500}
+.card.operation-screen{background:#462678;color:#fff}
+#appCard label,#tab-modelli h2,#tab-modelli .tpl b{color:#fff}
+#tab-modelli .sub,#tab-modelli .muted,#tab-modelli .tpl span,#appCard .note-label .muted{color:#f1ebf7}
+#tab-modelli .tpl{border-color:#af99c2;flex-direction:column;align-items:stretch}
+#tab-modelli .tpl-info{min-width:0;overflow-wrap:anywhere}
+#tab-modelli .tpl-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+#tab-modelli .tpl-actions .btn{min-width:0;padding:8px 3px}
+#appCard #tab-modelli .tpl-delete{background:#fff;color:#e74030;border-color:#e74030}
+#appCard .tabs,#appCard .toggle{background:#fdc500;border-color:#fdc500}
+#appCard .tabs button,#appCard .toggle button{color:#462678;background:transparent}
+#appCard .tabs button.on,#appCard .toggle button.on{background:#fff;color:#462678}
+#appCard :is(#tipoToggle,#edit-tipoToggle){background:#fff;border-color:#fdc500}
+#appCard :is(#tipoToggle,#edit-tipoToggle) button.on[data-t="i"]{background:#21a067;color:#fff}
+#appCard :is(#tipoToggle,#edit-tipoToggle) button.on[data-t="o"]{background:#e74030;color:#fff}
+#appCard .btn{background:#fff;color:#211638;border-color:#d5d7da}
+#appCard #btnSave{background:#fdc500;color:#462678;border-color:#fdc500}
+#loginCard input:focus,#ctxCard select:focus,#appCard input:focus,#appCard select:focus,#appCard textarea:focus{outline:2px solid #fdc500;outline-offset:1px}
+#appCard input.field-invalid,#appCard select.field-invalid{border-color:#e74030!important;box-shadow:0 0 0 2px #e74030!important}
+button,summary,.theme-switch{-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-offset:2px}
+.theme-switch input:active+.theme-track{background:#fdc500;border-color:#fdc500}.theme-switch input:active+.theme-track svg{color:#462678}
+
+/* Il selettore delle schede è più alto degli altri. */
+#appCard .tabs{height:86.25px;margin-bottom:24px}
+:is(#tab-nuova,#edit-fields) .toggle{height:46px}
+:is(#tab-nuova,#edit-fields)>.field:has(:is(#voceToggle,#edit-voceToggle)){margin-bottom:24px}
+@media(min-width:701px){:is(#tab-nuova,#edit-fields) .field{margin-bottom:5px}}
+@media(max-width:700px) and (max-height:500px){#appCard .tabs{height:56.25px;margin-bottom:12px}:is(#tab-nuova,#edit-fields) .toggle{height:30px}:is(#tab-nuova,#edit-fields)>.field:has(:is(#voceToggle,#edit-voceToggle)){margin-bottom:10px}}
+/* Campi bianchi ridotti rispetto allo spazio disponibile, senza modificare i selettori gialli. */
+:is(#tab-nuova,#edit-fields) input,:is(#tab-nuova,#edit-fields) select{height:20.349px;padding-top:0;padding-bottom:0;line-height:1.1}
+@media(max-width:700px) and (max-height:500px){:is(#tab-nuova,#edit-fields) input,:is(#tab-nuova,#edit-fields) select{height:16.065px;padding-top:0;padding-bottom:0;font-size:12px;line-height:1.2}}
+@media(max-width:700px) and (min-height:501px) and (max-height:700px){:is(#tab-nuova,#edit-fields) input,:is(#tab-nuova,#edit-fields) select{font-size:12px;line-height:1.1}}
+/* Su schermi verticali, il modulo e la matrice occupano l'altezza disponibile. */
+@media(max-width:700px) and (min-height:501px){
+  .card.operation-screen{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  #appCard .tabs{height:calc(clamp(36px,5.5vh,48px) * 1.875);margin-bottom:clamp(16px,2.5vh,24px);flex:none}
+  :is(#tab-nuova,#edit-fields) .toggle{height:clamp(36px,5.5vh,48px);flex:none}
+  :is(#tab-nuova,#edit-fields)>.field:has(:is(#voceToggle,#edit-voceToggle)){margin-bottom:clamp(10px,2vh,16px)}
+  /* L’altezza dei campi resta invariata: lo spazio recuperato è diviso tra le righe visibili. */
+  :is(#tab-nuova,#edit-fields){--white-comp:calc(clamp(36px,5.5vh,48px) * .083671875)}
+  :is(#tab-nuova,#edit-fields):has(:is(#unitaField,#edit-unitaField):not(.hidden)){--white-comp:calc(clamp(36px,5.5vh,48px) * .0669375)}
+  :is(#tab-nuova,#edit-fields):not(.hidden){display:flex;flex-direction:column;flex:1;min-height:0;gap:clamp(2px,.7vh,8px)}
+  :is(#tab-nuova,#edit-fields)> .grid2,:is(#tab-nuova,#edit-fields)> .field:not(.hidden){flex:1;min-height:0}
+  :is(#tab-nuova,#edit-fields)>.field:has(.toggle){flex:none}
+  :is(#tab-nuova,#edit-fields) .field{display:flex;flex-direction:column;margin-bottom:0;min-height:0}
+  :is(#tab-nuova,#edit-fields) .grid2 .field{height:100%}
+  :is(#tab-nuova,#edit-fields) .field:has(> input),:is(#tab-nuova,#edit-fields) .field:has(> .select-wrapper){display:grid;grid-template-rows:auto minmax(0,1fr)}
+  :is(#tab-nuova,#edit-fields) input,:is(#tab-nuova,#edit-fields) select{height:calc(53.55% + var(--white-comp));min-height:0;align-self:start}
+  .operation-footer{position:static;transform:none;width:100%;padding:clamp(16px,3vh,28px) 0 0;flex:none}
+  .save-grid .btn{height:clamp(36px,7vh,64px)}
+}
+
+
+/* Un pulsante reale intercetta il tocco: Android non apre il menu nativo. */
+.select-wrapper{position:relative;width:100%;min-width:0}
+.select-wrapper select{display:block;width:100%;pointer-events:none}
+.select-trigger{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:8px;background:transparent;cursor:pointer}
+.select-trigger:disabled{cursor:not-allowed}
+.select-trigger:focus-visible{outline:2px solid #fdc500;outline-offset:1px}
+:is(#tab-nuova,#edit-fields) .select-wrapper{height:20.349px}
+:is(#tab-nuova,#edit-fields) .select-wrapper select{height:100%}
+@media(max-width:700px) and (max-height:500px){:is(#tab-nuova,#edit-fields) .select-wrapper{height:16.065px}}
+@media(max-width:700px) and (min-height:501px){:is(#tab-nuova,#edit-fields) .select-wrapper{height:calc(53.55% + var(--white-comp));align-self:start}:is(#tab-nuova,#edit-fields) .select-wrapper select{height:100%}}
+
+/* Menu di selezione dell'app: testi completi e ricerca anche su Android. */
+.select-dialog{width:min(560px,calc(100% - 32px));max-width:none;max-height:min(80dvh,700px);padding:0;border:0;border-radius:14px;background:var(--card);color:var(--txt);box-shadow:0 12px 40px #0005}
+.select-dialog::backdrop{background:#0009}
+.select-dialog .select-panel{display:flex;flex-direction:column;max-height:min(80dvh,700px);padding:16px;gap:10px}
+.select-dialog header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.select-dialog h2{font-size:16px;margin:0;line-height:1.3}
+.select-dialog .select-close{border:0;background:transparent;color:var(--viola);font-size:25px;line-height:1;cursor:pointer;padding:2px 8px}
+.select-dialog input{background:#fff;color:#181d27;font-size:16px;padding:8px 10px}
+.select-list{overflow-y:auto;overscroll-behavior:contain;min-height:0;border:1px solid var(--border);border-radius:8px}
+.select-option{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--border);background:var(--card);color:var(--txt);padding:10px 12px;font:400 14px/1.35 Roboto,Tahoma,Arial,sans-serif;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.select-option:last-child{border-bottom:0}.select-option[aria-selected="true"]{background:#f4edf9;color:#462678;font-weight:700}.select-option:disabled{color:var(--muted);opacity:.7;cursor:not-allowed}
+.dark-mode .select-option[aria-selected="true"]{background:#382b4b;color:#fff}
+.select-empty{font-size:14px;margin:0;padding:12px;color:var(--muted)}
+
+/* L'editor è un overlay indipendente dal modulo della nuova operazione. */
+#editScreen{z-index:120}
+#edit-fields .edit-single-row{grid-template-columns:minmax(0,1fr)}
+#editScreen .operation-footer{pointer-events:auto}
+#editSave{width:100%;min-height:50px;background:#fdc500!important;color:#462678!important;border-color:#fdc500!important}
+#edit-fields .edit-title{margin:0;color:#fff;font-size:18px;line-height:1.2}
+@media(max-width:700px){#editScreen .operation-inner{height:100%;display:flex;flex-direction:column}#editScreen .operation-footer{position:static;transform:none;width:100%;padding:16px 0 0;flex:none}#editScreen{padding-bottom:calc(8px + env(safe-area-inset-bottom))}#edit-fields{display:flex;flex-direction:column;flex:1;min-height:0;gap:4px}#edit-fields>.grid2,#edit-fields>.field:not(.hidden){flex:1;min-height:0}#edit-fields>.field:has(.toggle){flex:none}#edit-fields .field{margin-bottom:0}#edit-fields input,#edit-fields .select-wrapper{min-height:25px}#edit-fields .edit-title{font-size:16px}}
+@media(max-width:700px) and (max-height:500px){#editScreen{overflow-y:auto}#edit-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto}#edit-fields>*{grid-column:span 2}#edit-fields .edit-title{grid-column:1/-1}#editScreen .operation-inner{height:auto}#editScreen .operation-footer{position:static} }
+@media(max-width:700px){.keyboard-open #editScreen{overflow-y:auto}}
+
+/* Importazione estratto conto */
+.dashboard-active #operationHeading:not(.hidden){flex-direction:column;flex-wrap:nowrap;gap:10px}
+.dashboard-active #operationHeading #btnAdd{height:auto;min-height:0;flex:1 1 0}
+.dashboard-active #btnBankImport{width:100%;min-height:48px;flex:0 0 auto;background:#fff;color:#462678;border-color:#462678}
+.bank-screen{position:fixed;inset:0;z-index:110;background:#462678;color:#fff;overflow-y:auto;overscroll-behavior:contain;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.bank-inner{max-width:760px;margin:auto}.bank-screen h2{margin:0 0 8px;font-size:21px}.bank-screen p{margin:8px 0;font-size:14px}.bank-screen label{color:#fff}.bank-screen select,.bank-screen input[type=file]{background:#fff;color:#181d27;color-scheme:light}.bank-screen .field{margin-bottom:14px}
+.bank-row{background:#fff;color:#181d27;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere;font-size:14px}.bank-row.bank-unbooked{border:2px solid #e74030;touch-action:pan-y;-webkit-user-select:none;user-select:none}.bank-remove{background:#fff;color:#b42318;border:1px solid #e74030;border-radius:6px;padding:6px 10px;cursor:pointer;font:600 13px Roboto,Tahoma,Arial,sans-serif}.bank-row p{margin:4px 0}.bank-row .bank-description{width:100%;text-align:left;padding:8px;border:1px solid #d5d7da;border-radius:6px;background:#fff;color:#462678;font:600 14px/1.4 Roboto,Tahoma,Arial,sans-serif;overflow-wrap:anywhere}.bank-row .bank-warning{color:#a02622}.bank-row .bank-status{font-weight:700}.bank-row .bank-amount{font-weight:700}.bank-row .bank-income{color:#168054}.bank-row .bank-expense{color:#b42318}.bank-row .bank-date{font-weight:700}.bank-row label{color:#181d27}.bank-row .bank-transfer-check{display:flex;align-items:center;gap:6px;margin:10px 0;cursor:pointer}.bank-transfer-check input{width:auto;accent-color:#462678}.bank-row textarea.bank-description{display:block;resize:vertical;min-height:0;line-height:1.4;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.bank-stats p{margin:4px 0}.bank-pending-link{display:block;padding:0;border:0;background:transparent;color:#fff;text-decoration:underline;text-align:left;font:inherit;font-size:14px;cursor:pointer}.bank-pending-link:disabled{cursor:default;opacity:.75;text-decoration:none}
+.bank-screen.has-counters{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.bank-ready-box{position:fixed;z-index:1;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:calc(100% - 32px);padding:10px 14px;background:var(--card);color:var(--txt);border:1px solid var(--border);border-radius:10px;box-shadow:0 4px 18px #0006;font-size:14px;font-weight:700}
+.bank-actions{display:flex;gap:8px;margin-top:16px}.bank-actions .btn{flex:1}.bank-screen #bankUpload{background:#fdc500;color:#462678}.bank-screen #bankReset{background:#fff;color:#462678}
+.bank-dialog{width:min(540px,calc(100% - 32px));max-height:85dvh;overflow:auto;border:0;border-radius:14px;padding:18px;background:var(--card);color:var(--txt)}.bank-dialog::backdrop{background:#0009}.bank-dialog h2{font-size:18px;margin:0 0 12px}.bank-dialog p{font-size:14px;overflow-wrap:anywhere}.bank-dialog label{color:var(--txt)}.bank-dialog textarea,.bank-dialog select{background:#fff;color:#181d27;color-scheme:light}.bank-dialog textarea{min-height:90px}.bank-dialog .row{justify-content:flex-end}.bank-dialog .btn{background:#fdc500;color:#462678}.bank-dialog .btn.ghost{background:#fff;color:#462678;border-color:#d5d7da}
+
+.map-open{margin-top:8px;width:100%;background:#fff;color:#462678;border-color:#fff;min-height:38px}
+.mapping-screen{position:fixed;inset:0;z-index:115;background:#462678;color:#fff;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}.mapping-screen p{font-size:14px}.map-header{display:flex;justify-content:space-between;align-items:center;gap:10px}.map-header h2{margin:0}.map-header button,.mapping-screen button{cursor:pointer}.map-header button{background:#fdc500;color:#462678;border:0;border-radius:8px;padding:10px}.map-palettes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.map-palettes h3,.mapping-screen h3{font-size:15px}.map-palette{height:160px;overflow:auto;background:#fff;border-radius:8px;padding:6px}.map-palette-item{display:block;width:100%;text-align:left;background:#f5f1fa;color:#211638;border:1px solid #ded4e8;border-radius:6px;padding:8px;margin:3px 0;touch-action:none;font-size:12px}.map-scroll{max-width:100%;overflow:auto;border-radius:10px;border:1px solid #b6a2ce;background:#f8f6fb}.map-board{position:relative;width:640px;min-height:400px;background-image:radial-gradient(#d2c8de 1px,transparent 1px);background-size:20px 20px}.map-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.map-link{fill:none;stroke:#6b478d;stroke-width:3}.map-node{position:absolute;width:190px;min-height:65px;box-sizing:border-box;border:2px solid #6b478d;border-radius:8px;background:#fff;color:#211638;padding:7px;box-shadow:0 2px 8px #0002}.map-node-category{border-color:#b58500}.map-node-label{font-size:12px;font-weight:700;min-height:30px;overflow-wrap:anywhere;touch-action:none;cursor:move}.map-node button,.map-connection button{border:0;border-radius:5px;padding:5px;margin:3px 4px 0 0;background:#462678;color:white;font-size:11px;touch-action:none}.map-node .map-node-remove,.map-connection button{background:#fff;color:#a02622;border:1px solid #e74030}.map-connection{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px;background:#fff;color:#211638;border-radius:6px;margin:5px 0;font-size:13px}.map-connection span{overflow-wrap:anywhere}#mapMessage:empty{display:none}
+
+.mapping-screen:not(.hidden){display:flex;flex-direction:column;gap:7px;overflow:hidden}.mapping-screen .map-header{flex:none}.mapping-screen .map-help,.mapping-screen .map-local-note{margin:0;font-size:12px;line-height:1.3}.map-toolbar{display:flex;align-items:center;gap:5px;flex:none}.map-toolbar button{background:#fff;color:#462678;border:0;border-radius:6px;min-width:38px;height:34px;font-weight:700}.map-toolbar span{font-size:12px}.map-workspace{display:grid;grid-template-columns:minmax(125px,18%) minmax(0,1fr) minmax(125px,18%);gap:8px;flex:1;min-height:220px;overflow:hidden}.map-side{min-width:0;display:flex;flex-direction:column;overflow:hidden}.map-side h3{margin:2px 0 6px;font-size:14px;overflow-wrap:anywhere}.map-side input{width:100%;min-width:0;height:34px;padding:4px 7px;background:#fff;color:#181d27;border:1px solid #ddd;border-radius:6px;margin-bottom:5px}.map-side .map-palette{height:auto;min-height:0;flex:1}.map-scroll{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}#mapExtent{position:relative}.map-board{transform-origin:0 0;touch-action:pan-x pan-y}.map-node .map-port{position:absolute;top:24px;width:24px;height:24px;padding:0;margin:0;border:3px solid #fff;border-radius:50%;background:#6b478d;box-shadow:0 0 0 2px #462678;touch-action:none;z-index:2}.map-node-type .map-port{right:-13px}.map-node-category .map-port{left:-13px;background:#c59400}.map-node .map-port[aria-pressed="true"]{background:#21a067;box-shadow:0 0 0 3px #21a067}.map-node .map-port:focus-visible{outline:3px solid #fdc500;outline-offset:3px}.map-link-preview{stroke-dasharray:6 5}.map-links-panel{flex:none;max-height:20%;overflow:auto}.map-links-panel summary{cursor:pointer;font-weight:700}.map-connection button{touch-action:manipulation}
+@media(max-width:700px){.mapping-screen{padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}.map-header h2{font-size:18px}.mapping-screen .map-help{font-size:11px}.mapping-screen .map-local-note{font-size:11px}.map-toolbar span{font-size:10px}.map-workspace{grid-template-columns:minmax(76px,23%) minmax(0,1fr) minmax(76px,23%);gap:5px}.map-side h3{font-size:12px}.map-side input{font-size:11px;padding:3px}.map-palette{padding:3px}.map-palette-item{font-size:11px;padding:6px 3px;overflow-wrap:anywhere}.map-links-panel{max-height:18%}}
+.map-header-actions{display:flex;gap:6px;flex:none}.map-header-actions button{white-space:nowrap}@media(max-width:360px){.map-header h2{font-size:15px}.map-header-actions button{padding:8px}}
+
+/* Il piano usa coordinate libere; lo spostamento è gestito dalla telecamera, non da bordi di scorrimento. */
+.map-scroll{position:relative;overflow:clip;touch-action:none;background-color:#f8f6fb;background-image:radial-gradient(#d2c8de 1px,transparent 1px);background-size:20px 20px;cursor:grab}.map-scroll:active{cursor:grabbing}#mapExtent{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}.map-board{position:absolute;left:0;top:0;width:1px;min-height:0;height:1px;background:none;overflow:visible;touch-action:none}.map-board svg{width:1px;height:1px;overflow:visible}.map-node{cursor:default}
+
+.map-palette-item{display:flex;align-items:center;gap:5px}.map-palette-label{flex:1;min-width:0;overflow-wrap:anywhere}.map-link-count{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:22px;height:22px;border-radius:999px;background:#462678;color:#fff;font-size:11px;font-weight:700;padding:0 4px}.map-add-category{width:100%;margin:0 0 5px;padding:6px 4px;border:0;border-radius:6px;background:#fdc500;color:#462678;font-weight:700;line-height:1.2}.map-category-dialog input{width:100%;background:#fff;color:#181d27}.map-category-dialog #mapCategoryStatus{color:var(--txt);overflow-wrap:anywhere}.map-category-dialog #mapCategoryStatus:empty{display:none}@media(max-width:700px){.map-add-category{font-size:10px;overflow-wrap:anywhere}.map-link-count{min-width:19px;height:19px;font-size:10px}}
+
+/* Il grafo occupa l'intera schermata; pannelli e comandi restano sovrapposti. */
+.mapping-screen:not(.hidden){display:block;padding:0;background:#292a2d;overflow:hidden}.mapping-screen .map-workspace{display:contents}.mapping-screen .map-scroll{position:absolute;inset:0;z-index:0;max-width:none;border:0;border-radius:0;background-color:#292a2d;background-image:radial-gradient(circle,#63666b var(--map-dot-radius,1.2px),transparent var(--map-dot-radius,1.2px));background-size:20px 20px}.mapping-screen .map-header{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;justify-content:flex-start;gap:10px}.mapping-screen .map-header h2{flex:1;min-width:0}.mapping-screen .map-back{width:38px;height:38px;padding:0;font-size:24px;line-height:1}.mapping-screen .map-help,.mapping-screen .map-local-note,.mapping-screen #mapMessage{position:absolute;left:16px;right:16px;z-index:2;margin:0;color:#f3f3f3;text-shadow:0 1px 3px #000;background:#292a2ddd;border-radius:4px;padding:2px 4px;pointer-events:none}.mapping-screen .map-help{top:calc(57px + env(safe-area-inset-top))}.mapping-screen .map-local-note{top:calc(80px + env(safe-area-inset-top))}.mapping-screen #mapMessage{top:calc(102px + env(safe-area-inset-top));color:#fff}.mapping-screen .map-side{position:absolute;z-index:2;top:calc(145px + env(safe-area-inset-top));bottom:calc(70px + env(safe-area-inset-bottom));width:clamp(140px,18vw,230px);padding:8px;border-radius:10px;background:#3d3e43ed;box-shadow:0 4px 16px #0006}.mapping-screen .map-side:first-child{left:10px}.mapping-screen .map-side:last-child{right:10px}.mapping-screen .map-side h3{color:#fff}.mapping-screen .map-toolbar{position:absolute;z-index:3;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);gap:6px}.mapping-screen .map-toolbar button{min-width:42px;height:38px}.mapping-screen .map-node{z-index:1}.mapping-screen .map-node-label{padding-right:20px}.mapping-screen .map-node .map-port{width:12px;height:12px;top:30px;border-width:1.5px}.mapping-screen .map-node-type .map-port{right:-7px}.mapping-screen .map-node-category .map-port{left:-7px}.mapping-screen .map-node .map-port::after{content:"";position:absolute;inset:-8px}.mapping-screen .map-node .map-node-remove{position:absolute;top:3px;right:4px;padding:0;margin:0;width:20px;height:20px;border:0;background:transparent;color:#a02622;font-size:18px;line-height:20px}.mapping-screen .map-link{stroke:#b7b9c0;pointer-events:none}.mapping-screen .map-link-hit{fill:none;stroke:transparent;stroke-width:18;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer}.mapping-screen .map-link-hit:focus{stroke:#fdc500;stroke-opacity:.45;outline:none}
+@media(max-width:700px){.mapping-screen .map-header{top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;gap:5px}.mapping-screen .map-header h2{font-size:16px}.mapping-screen .map-header-actions button{padding:7px 5px;font-size:11px}.mapping-screen .map-back{width:32px;height:32px;font-size:21px}.mapping-screen .map-help{top:calc(46px + env(safe-area-inset-top));left:8px;right:8px;line-height:1.2}.mapping-screen .map-local-note{top:calc(75px + env(safe-area-inset-top));left:8px;right:8px}.mapping-screen #mapMessage{top:calc(96px + env(safe-area-inset-top));left:8px;right:8px}.mapping-screen .map-side{top:calc(128px + env(safe-area-inset-top));bottom:calc(60px + env(safe-area-inset-bottom));width:clamp(80px,23vw,125px);padding:4px}.mapping-screen .map-side:first-child{left:4px}.mapping-screen .map-side:last-child{right:4px}.mapping-screen .map-toolbar{bottom:calc(8px + env(safe-area-inset-bottom))}}
+
+.mapping-screen .map-toolbar .map-layer{min-width:86px;padding:4px 7px;font-size:12px;line-height:1.1}.mapping-screen .map-toolbar .map-layer.on{background:#fdc500;color:#462678}@media(max-width:700px){.mapping-screen .map-toolbar{gap:4px}.mapping-screen .map-toolbar button:not(.map-layer){min-width:34px;padding:4px}.mapping-screen .map-toolbar .map-layer{min-width:72px;padding:4px;font-size:10px}}
+
+.mapping-screen .map-node-type[data-key^="type:i:"]{background:#c8fd94}.mapping-screen .map-node-type[data-key^="type:o:"]{background:#e69087}.mapping-screen .map-node-category{background:#aeb0d9}
+.mapping-screen .map-node.map-selected{outline:3px solid #fdc500;outline-offset:2px}.mapping-screen .map-node-label{-webkit-user-select:none;user-select:none}.mapping-screen .map-selection-box{position:absolute;z-index:10;border:1px dashed #fdc500;background:#fdc50033;pointer-events:none;box-sizing:border-box}
+
+.mapping-screen .map-toolbar .map-grid-control{display:flex;align-items:center;gap:4px;flex:none;background:#fff;border-radius:6px;padding-right:8px}.mapping-screen .map-toolbar .map-grid-control button{padding:4px 8px;font-size:12px}.mapping-screen .map-grid-control label{display:flex;align-items:center;justify-content:center;cursor:pointer}.mapping-screen .map-grid-control input{width:19px;height:19px;margin:0;accent-color:#462678}
+@media(max-width:700px){.mapping-screen .map-toolbar{width:max-content;max-width:calc(100% - 8px);justify-content:center;flex-wrap:wrap}.mapping-screen .map-toolbar .map-grid-control button{font-size:10px;min-width:0;padding:4px}.mapping-screen .map-grid-control input{width:17px;height:17px}.mapping-screen .map-side{bottom:calc(100px + env(safe-area-inset-bottom))}}
+
+.desktop-back{display:none}@media(min-width:701px){.desktop-back{display:inline-flex;align-items:center;min-height:40px;margin:0 0 16px;padding:8px 14px;border:0;border-radius:8px;background:#fdc500;color:#462678;font:inherit;font-weight:700;cursor:pointer}.desktop-back:focus-visible{outline:3px solid #fff;outline-offset:3px}.bank-back-help{display:none}}
+
+.map-confirm-dialog{box-sizing:border-box;width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;border:1px solid var(--border);border-radius:14px;padding:22px;background:var(--card);color:var(--txt);box-shadow:0 12px 40px #0008}.map-confirm-dialog::backdrop{background:#0009}.map-confirm-dialog h2{font-size:18px;margin:0 0 12px}.map-confirm-dialog p{margin:0 0 22px;line-height:1.45;overflow-wrap:anywhere}.map-confirm-actions{display:flex;justify-content:flex-end;gap:10px}.map-confirm-actions button{min-height:42px;padding:8px 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--txt);font:inherit;font-weight:700;cursor:pointer}.map-confirm-actions #mapConfirmAccept{background:#e74030;color:#fff;border-color:#e74030}.map-confirm-actions button:focus-visible{outline:3px solid #fdc500;outline-offset:2px}
+
+/* Avvisi della mappatura integrati nell'interfaccia, senza interrompere il grafo. */
+.mapping-screen #mapMessage:not(:empty){position:absolute;z-index:4;top:50%;left:50%;right:auto;transform:translate(-50%,-50%);box-sizing:border-box;width:max-content;max-width:min(440px,calc(100% - 32px));padding:16px 20px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--txt);box-shadow:0 10px 32px #0008;text-shadow:none;text-align:center;line-height:1.4;overflow-wrap:anywhere}
+
+/* Pannelli del grafo coordinati al tema dell'app; le card sul grafo conservano i colori del verso. */
+.mapping-screen .map-side{background:var(--card);color:var(--txt);border:1px solid var(--border)}
+.mapping-screen .map-side h3{color:var(--txt)}
+.mapping-screen .map-side input{background:var(--surface);color:var(--txt);border-color:var(--border);color-scheme:light}
+.mapping-screen .map-side input::placeholder{color:var(--muted);opacity:1}
+.mapping-screen .map-side .map-palette{background:var(--surface);scrollbar-color:var(--muted) var(--surface)}
+.mapping-screen .map-palette-item{background:#f5f1fa;color:#211638;border-color:#ded4e8}
+.mapping-screen .map-link-count{background:#462678;color:#fff}
+.dark-mode .mapping-screen .map-side input{color-scheme:dark}
+.dark-mode .mapping-screen .map-palette-item{background:#30283e;color:#fafafa;border-color:#655578}
+.dark-mode .mapping-screen .map-link-count{background:#aeb0d9;color:#211638}
+.mapping-screen .map-palette-item:focus-visible,.mapping-screen .map-add-category:focus-visible{outline:3px solid #fdc500;outline-offset:1px}
+
+/* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
+*,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
+<link rel="stylesheet" href="ui-emergent.css?v=138">
 </head>
 <body>
-<header>
-  <div class="logo">⚜</div>
-  <div>
-    <h1>Tool Bilancio AGESCI — Helper personale</h1>
-    <p>Accedi una volta, poi inserisci le operazioni senza aprire il sito ufficiale ogni volta.</p>
-  </div>
-  <div class="spacer"></div>
-  <button class="btn yellow small hidden" id="btnInstall" type="button">📲 Installa app</button>
-  <span class="badge" id="connBadge">Non collegato</span>
-</header>
+<div id="notifications" class="notifications" aria-label="Notifiche"></div>
 
 <div class="wrap">
-
-  <div class="msg warn hidden" id="fileWarn" style="display:block">
-    ⚠️ Stai aprendo il file direttamente (<code>file://</code>): in questo modo <b>token, rinnovo automatico e installazione PWA potrebbero non funzionare</b> (il browser tratta i file locali in modo diverso). Per usare l'app correttamente avvia un server locale:
-    <br><code>cd agesci-bilancio-helper &amp;&amp; python3 -m http.server 8000</code> poi apri <code>http://localhost:8000</code> — oppure pubblica la cartella su Netlify/GitHub Pages (HTTPS) e installala come PWA.
-  </div>
-
-  <!-- LOGIN -->
-  <section class="card" id="loginCard">
-    <h2>🔑 Accesso (una sola volta, poi rinnovo automatico)</h2>
-    <p class="sub">Usa le stesse credenziali di <b>BuonaStrada</b>. Il token di AGESCI scade in poco tempo: con il <b>rinnovo automatico</b> l'app riaccede da sola prima della scadenza, così non devi più inserire la password.</p>
+  <div class="msg warn hidden" id="fileWarn">Apri l'app tramite HTTPS per utilizzare installazione e rinnovo automatico.</div>
+  <section class="card hero hidden" id="installScreen">
+    <img class="brand-icon" src="icons/icon-192.png" alt="Icona Bilancio AGESCI">
+    <h1>Il tool bilancio è ancora una palla</h1>
+    <p class="sub">Installa l'app sul telefono per semplificare l'inserimento delle operazioni</p>
+    <button class="btn primary-wide" id="btnInstall" type="button">Installa l'app sul telefono</button>
+    <div class="msg" id="installHelp" role="status"></div>
+    <p class="install-divider">oppure</p>
+    <button class="btn ghost primary-wide" id="btnContinue" type="button">Continua nel browser</button>
+  </section>
+  <section class="card hero hidden" id="loginCard">
+    <img class="brand-icon" src="icons/icon-192.png" alt="Icona Bilancio AGESCI">
+    <h1>Esegui l'accesso al tool bilancio una volta sola</h1>
+    <p class="sub">Accedi con BuonaStrada: l'accesso è uno solo, il rinnovo sarà automatico. Se le credenziali cambiano, potrebbe essere necessario accedere di nuovo.</p>
     <div class="grid2">
-      <div class="field"><label>Username</label><input id="username" autocomplete="username" placeholder="es. m.rossi"></div>
-      <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+      <div class="field"><label for="firstName">Nome</label><input id="firstName" autocomplete="given-name"></div>
+      <div class="field"><label for="lastName">Cognome</label><input id="lastName" autocomplete="family-name"></div>
     </div>
-    <label class="check" style="margin-bottom:12px"><input type="checkbox" id="chkRemember" checked> <span>🔄 <b>Rinnovo automatico:</b> salva la password <b>solo su questo dispositivo</b> per riaccedere da solo quando il token scade. <span class="muted">(Usalo solo sul tuo telefono/PC personale, mai su PC condivisi. Puoi dimenticarla in qualsiasi momento dal pulsante "Dimentica password".)</span></span></label>
-    <div class="row">
-      <button class="btn" id="btnLogin">Accedi e resta collegato</button>
-      <span class="muted">Token + (se attivo) password restano in questo browser (localStorage).</span>
-    </div>
-    <div class="msg" id="loginMsg"></div>
-    <details>
-      <summary>Perché non devo accedere ogni volta?</summary>
-      <p class="muted">Il sito ufficiale usa un token JWT (<code>Bearer</code>) salvato in <code>sessionStorage</code>, che si perde chiudendo il browser. Questo helper lo salva in <code>localStorage</code> e lo riusa per tutte le chiamate API (<code>/api/vocecassa/save</code>, ecc.), finché il token non scade. Quando scade, l'helper te lo segnala e basta un nuovo login.</p>
-    </details>
+    <div class="field"><label for="username">Utente BuonaStrada</label><input id="username" autocomplete="username"></div>
+    <div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" type="password" autocomplete="current-password"><button id="showPassword" type="button" aria-label="Mostra password" aria-pressed="false">Mostra</button></div></div>
+    <p class="muted">Le credenziali vengono salvate su questo dispositivo per il rinnovo automatico. Usa solo un dispositivo personale.</p>
+    <button class="btn primary-wide" id="btnLogin">Accedi e resta collegato</button>
+    <div class="msg" id="loginMsg" role="status"></div>
   </section>
 
   <!-- CONTESTO -->
   <section class="card hidden" id="ctxCard">
-    <div class="row" style="justify-content:space-between">
-      <div>
-        <h2>👋 <span id="helloName">Ciao</span></h2>
-        <p class="sub" id="tokenInfo">Token valido</p>
-      </div>
-      <div class="row">
-        <button class="btn ghost small" id="btnRefresh">↻ Ricarica dati</button>
-        <button class="btn ghost small" id="btnForget">🗑 Dimentica password</button>
-        <button class="btn danger small" id="btnLogout">Esci</button>
-      </div>
+    <div class="context-head">
+      <div class="greeting"><svg class="profile-avatar" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="currentColor" opacity=".14"/><circle cx="24" cy="18" r="7" fill="currentColor"/><path d="M10 38c1-8 6-12 14-12s13 4 14 12" fill="currentColor"/></svg><h2 id="helloName">Ciao</h2></div>
     </div>
     <div class="grid3">
       <div class="field"><label>Anno sociale</label><select id="selYear"></select></div>
@@ -141,118 +304,133 @@
       <div class="field"><label>Unità (se richiesto)</label><select id="selUnita"><option value="">— Nessuna —</option></select></div>
     </div>
     <div class="msg" id="ctxMsg"></div>
-    <p class="muted" id="editableInfo"></p>
+    <p class="muted" id="editableInfo" role="status"></p>
+    <div class="context-bottom"><div class="context-actions"><button class="btn ghost small" id="btnRefresh">Ricarica</button><button class="btn danger small" id="btnLogout">Esci</button></div><label class="theme-switch"><input id="darkToggle" type="checkbox" role="switch" aria-label="Attiva modalità scura"><span class="theme-track" aria-hidden="true"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg></span></label></div>
   </section>
 
+  <div id="operationHeading" class="section-heading hidden"><button class="btn add-btn" id="btnAdd" aria-expanded="false" aria-controls="appCard"><span>+</span> Aggiungi entrata/uscita</button><div class="dashboard-records"><button class="btn" id="btnBankImport" type="button">Carica operazioni da estratto conto</button><button class="btn ledger-open" id="btnLedger" type="button" disabled>Mostra prima nota</button></div><div class="dashboard-tools"><button type="button" id="btnManageCategories" class="btn category-open" disabled>Descrizioni di spesa</button><button type="button" id="btnCashFlow" class="btn flow-open" disabled>Flussi finanziari</button></div></div>
+</div>
   <!-- APP -->
-  <section class="card hidden" id="appCard">
+  <section class="card operation-screen hidden" id="appCard" tabindex="-1" role="dialog" aria-modal="true" aria-label="Operazione">
+    <div class="operation-inner">
+    <header class="operation-header"><button type="button" class="desktop-back" id="operationBack" aria-label="Torna alla schermata precedente"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
     <div class="tabs">
-      <button class="on" data-tab="nuova">➕ Nuova operazione</button>
-      <button data-tab="modelli">⭐ Modelli</button>
-      <button data-tab="massivo">📥 Import massivo CSV</button>
-      <button data-tab="recenti">🕘 Operazioni recenti</button>
-    </div>
+      <button class="on" data-tab="nuova">Nuova operazione</button>
+      <button data-tab="modelli">Modelli</button>
+    </div></header>
 
     <!-- NUOVA OPERAZIONE -->
     <div id="tab-nuova">
-      <h2>Nuova operazione (Prima Nota)</h2>
-      <p class="sub">Compila il form e invia: l'operazione viene inserita direttamente su <code>bilancio.agesci.it</code> tramite la stessa API del sito ufficiale.</p>
-      <div class="grid2">
-        <div class="field"><label>Conto *</label><select id="fConto"></select></div>
-        <div class="field"><label>Data operazione *</label><input id="fData" type="date"></div>
-      </div>
-      <div class="field">
-        <label>Tipo *</label>
-        <div class="toggle" id="tipoToggle">
-          <button type="button" class="on" data-t="i">💰 Entrata</button>
-          <button type="button" data-t="o">💸 Uscita</button>
-        </div>
-      </div>
-      <div class="grid2">
-        <div class="field"><label>Importo (€) *</label><input id="fImporto" type="number" step="0.01" min="0.01" placeholder="25.00"></div>
-        <div class="field"><label>Tipologia *</label><select id="fTipo"></select></div>
-      </div>
-      <div class="field"><label>Descrizione *</label><input id="fDesc" placeholder="es. Quota associativa Lupetti — gennaio"></div>
-      <div class="grid2">
-        <div class="field"><label>Categoria</label><select id="fCat"><option value="">— Nessuna —</option></select></div>
-        <div class="field"><label>Note (max 150)</label><input id="fNote" maxlength="150" placeholder="facoltative"></div>
-      </div>
-      <div class="field hidden" id="unitaField"><label>Unità</label><select id="fUnita"></select></div>
-      <div class="row">
-        <button class="btn" id="btnSave">💾 Salva operazione</button>
-        <button class="btn ghost" id="btnSaveDup">Salva e duplica (per la prossima)</button>
-        <button class="btn ghost" id="btnSaveTpl">⭐ Salva come modello</button>
-        <button class="btn ghost" id="btnClear">Pulisci</button>
-      </div>
-      <div class="msg" id="saveMsg"></div>
-      <details>
-        <summary>Anteprima payload API (per debug)</summary>
-        <div class="log" id="payloadPreview" style="margin-top:8px"></div>
-      </details>
+      <div class="grid2 paired-fields"><div class="field"><label for="fData">Data operazione *</label><input id="fData" type="date"></div><div class="field"><label for="fConto" id="fContoLabel">Conto *</label><select id="fConto"></select></div></div>
+      <div class="field"><label>Tipo operazione *</label><div class="toggle" id="tipoToggle"><button type="button" class="on" data-t="i">Entrata</button><button type="button" data-t="o">Uscita</button><button type="button" data-t="g">Giroconto</button></div></div>
+      <div class="field ordinary-only"><label>Elenco voci tipologia</label><div class="toggle" id="voceToggle"><button type="button" class="on" data-mode="scout">Scout</button><button type="button" data-mode="ministero">Ministero</button></div></div>
+      <div class="grid2 paired-fields ordinary-only"><div class="field"><label for="fTipo">Tipologia *</label><select id="fTipo"></select></div><div class="field"><label for="fImporto">Importo (€) *</label><input id="fImporto" type="number" step="0.01" min="0.01" placeholder="0,00"></div></div>
+      <div class="field ordinary-only"><label for="fDesc">Descrizione *</label><div class="description-combobox"><input id="fDesc" placeholder="Scrivi o scegli una descrizione" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="descriptionChoices" autocomplete="off"><button type="button" id="descriptionSaveInline" aria-label="Salva descrizione e associazioni" title="Salva descrizione e associazioni" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l3 3v15H4z M8 3v6h8V3 M8 21v-8h8v8"/></svg></button><button type="button" id="descriptionChoicesToggle" aria-label="Mostra descrizioni salvate" aria-expanded="false" aria-controls="descriptionChoices"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button><div id="descriptionChoices" class="description-choices" role="listbox" aria-label="Descrizioni salvate" hidden></div></div></div>
+      <div class="grid2 ordinary-only"><div class="field"><label for="fCat">Categoria</label><select id="fCat"><option value="">— Nessuna —</option></select></div><div class="field"><label class="note-label" for="fNote"><span>Note</span><span class="muted" id="noteCount">0/150</span></label><input id="fNote" maxlength="150" placeholder="Facoltative"></div></div>
+      <div class="grid2 paired-fields transfer-only"><div class="field"><label for="fFrom">Dal conto *</label><select id="fFrom"><option value="">— Seleziona conto —</option></select></div><div class="field"><label for="fTransferAmount">Importo (€) *</label><input id="fTransferAmount" type="number" step="0.01" min="0.01" placeholder="0,00"></div></div><div class="field transfer-only"><label for="fTransferNote">Note</label><input id="fTransferNote" maxlength="255" placeholder="Facoltative"></div><div class="transfer-only transfer-lock hidden" id="transferLock" role="status">Esito non confermato: verifica sul Tool Bilancio prima di riprovare. <button type="button" id="transferVerified">Ho verificato sul Tool</button></div>
+      <div class="receipt-field" id="receiptField"><button type="button" class="btn ghost" id="receiptChoose">Aggiungi ricevuta (facoltativa)</button><span id="receiptSelected" aria-live="polite"></span><div id="receiptRecovery" hidden><span id="receiptRecoveryText" role="status"></span> <button type="button" id="receiptRetry">Condividi ricevuta</button> <button type="button" id="receiptDownload">Scarica ricevuta</button> <button type="button" id="receiptDismiss">Rimuovi</button></div></div>
+      <div class="field hidden" id="unitaField"><label for="fUnita">Unità</label><select id="fUnita"></select></div>
+
+
     </div>
 
     <!-- MODELLI -->
     <div id="tab-modelli" class="hidden">
-      <h2>⭐ Modelli rapidi</h2>
+      <h2>Modelli rapidi</h2>
       <p class="sub">Salva le combinazioni che usi spesso (es. "Quota Lupetti", "Spesa cancelleria") e applicale in un click. Restano solo su questo browser.</p>
       <div id="tplList"></div>
-      <p class="muted" id="tplEmpty">Nessun modello ancora. Compila una operazione e premi "Salva come modello".</p>
+      <p class="muted" id="tplEmpty">Nessun modello ancora. Compila una operazione e premi "Salva modello".</p>
     </div>
 
-    <!-- MASSIVO -->
-    <div id="tab-massivo" class="hidden">
-      <h2>📥 Import massivo da CSV</h2>
-      <p class="sub">Incolla o carica un CSV con una operazione per riga. Controlla l'anteprima e invia in sequenza.</p>
-      <div class="row" style="margin-bottom:10px">
-        <button class="btn ghost small" id="btnTplCsv">⬇ Scarica modello CSV</button>
-        <button class="btn ghost small" id="btnExample">Carica esempio</button>
-        <input type="file" id="fileCsv" accept=".csv,text/csv" style="width:auto">
+    <div class="operation-footer">
+      <div class="msg" id="saveMsg" role="status" aria-live="polite"></div>
+      <div class="operation-actions">
+        <div class="save-grid" id="saveActions">
+          <button type="button" class="btn" id="btnSave">Salva</button>
+          <button type="button" class="btn ghost" id="btnSaveDup">Salva e duplica</button>
+          <button type="button" class="btn ghost" id="btnSaveTpl">Salva modello</button>
+          <button type="button" class="btn ghost" id="btnClear">Pulisci</button>
+        </div>
       </div>
-      <div class="field"><label>CSV (intestazione obbligatoria)</label>
-        <textarea id="csvText" placeholder="data;descrizione;tipo;importo;tipologia;conto;categoria;note&#10;15/03/2026;Quota Lupetti;E;25;Quote associative;Cassa;;"></textarea>
-      </div>
-      <p class="muted">Colonne: <code>data</code> (GG/MM/AAAA), <code>descrizione</code>, <code>tipo</code> (E/U, Entrata/Uscita), <code>importo</code>, <code>tipologia</code> (label, codice o ID), <code>conto</code> (label o ID), <code>categoria</code>, <code>note</code>. Separatore <code>;</code> o <code>,</code>.</p>
-      <div class="row">
-        <button class="btn ghost" id="btnPreviewCsv">👁 Anteprima</button>
-        <button class="btn" id="btnSendCsv" disabled>🚀 Invia tutto</button>
-      </div>
-      <div class="progress hidden" id="csvProgressWrap"><div id="csvProgress"></div></div>
-      <div id="csvPreview"></div>
-      <div class="log hidden" id="csvLog"></div>
     </div>
-
-    <!-- RECENTI -->
-    <div id="tab-recenti" class="hidden">
-      <div class="row" style="justify-content:space-between">
-        <div><h2>🕘 Operazioni recenti</h2><p class="sub">Ultime operazioni lette dal sito ufficiale per il contesto selezionato.</p></div>
-        <button class="btn ghost small" id="btnLoadRecent">↻ Aggiorna</button>
-      </div>
-      <div id="recentWrap"><p class="muted">Premi "Aggiorna" per caricare le operazioni.</p></div>
     </div>
+    <section class="card operation-screen hidden" id="editScreen" tabindex="-1" role="dialog" aria-modal="true" aria-label="Modifica modello">
+      <div class="operation-inner" id="editInner">
+        <header class="operation-edit-header"><button type="button" class="desktop-back" id="editBack" aria-label="Torna ai modelli"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Modifica modello</h2></header>
+        <div id="editFormSlot"></div>
+        <div class="operation-footer"><button type="button" class="btn" id="editSave">Salva modifiche</button></div>
+      </div>
+    </section>
   </section>
 
-  <section class="card">
-    <h2>ℹ️ Avvertenze</h2>
-    <p class="muted" style="line-height:1.6">
-      Strumento <b>personale e non ufficiale</b>: usa le stesse API di <code>bilancio.agesci.it</code> ma non è sviluppato da AGESCI e può smettere di funzionare se le API cambiano.
-      Usa l'helper solo sul tuo dispositivo personale, verifica sempre le operazioni sul sito ufficiale prima della chiusura dell'anno sociale, e non condividere mai il token.
-      I modelli e lo storico restano solo in questo browser (<code>localStorage</code>); nessuna chiamata va a server terzi.
-    </p>
-  </section>
-</div>
+<section class="bank-screen hidden" id="bankScreen" role="dialog" aria-modal="true" aria-labelledby="bankTitle" tabindex="-1">
+ <div class="bank-inner"><header class="bank-header"><button type="button" class="desktop-back" id="bankBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="bankTitle">Carica operazioni da estratto conto</h2></header>
+ <p>Il PDF viene letto sul dispositivo. Controlla ogni movimento e assegna una tipologia prima del caricamento.</p>
+ <div class="field"><label for="bankFile">Estratto conto PDF</label><input id="bankFile" type="file" accept="application/pdf,.pdf"></div>
+ <div class="field"><label for="bankAccount">Conto di destinazione</label><select id="bankAccount"><option value="">— Seleziona conto —</option></select></div>
+ <p id="bankSummary" role="status"></p>
+ <div id="bankStats" class="bank-stats hidden" aria-label="Riepilogo operazioni">
+  <p id="bankDetected"></p>
+  <button type="button" id="bankPending" class="bank-pending-link"></button>
+ </div>
+ <div id="bankRows"></div>
+ <aside id="bankReadyBox" class="bank-ready-box hidden" aria-live="polite"><span id="bankReady"></span></aside>
+ <div class="bank-actions"><button type="button" id="bankReset" class="btn hidden">Elimina bozza</button><button type="button" id="bankUpload" class="btn" disabled>Carica estratto conto</button></div>
+ <p class="bank-back-help">Per tornare alla dashboard usa il tasto o il gesto indietro.</p></div>
+</section>
+<section id="mappingScreen" class="mapping-screen hidden" role="dialog" aria-modal="true" aria-labelledby="mappingTitle" tabindex="-1">
+ <header class="map-header"><button type="button" id="mapClose" class="map-back" aria-label="Torna alle descrizioni"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="mappingTitle">Mappatura descrizioni</h2></header>
+ <p class="map-help">Collega i punti o tocca una linea per eliminarla. Shift e trascina per selezionare più schede.</p>
+ <p class="map-local-note">Mappatura salvata solo su questo dispositivo.</p><p class="map-rotate-hint">Per più spazio, ruota il dispositivo in orizzontale.</p><p id="mapMessage" role="status" aria-live="polite"></p>
+ <div class="map-toolbar" aria-label="Controlli grafo"><button type="button" id="mapFit" class="map-tool-icon" aria-label="Centra" title="Centra"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l6 6M4 9h5V4M21 3l-6 6m0-5v5h5M3 21l6-6m-5 0h5v5m12 1-6-6m0 5v-5h5"/></svg></button><button type="button" id="mapExport" class="map-tool-icon" aria-label="Esporta" title="Esporta"><span class="file-action-icon file-action-export" aria-hidden="true"></span></button><button type="button" id="mapSort" title="Ordina i colonnati">Ordina</button><button type="button" id="mapZoomOut" aria-label="Riduci zoom">−</button><button type="button" id="mapZoomReset" aria-label="Ripristina zoom">100%</button><button type="button" id="mapZoomIn" aria-label="Aumenta zoom">+</button><button type="button" id="mapLayerIn" class="map-layer on" aria-pressed="true">Grafo entrate</button><button type="button" id="mapLayerOut" class="map-layer" aria-pressed="false">Grafo uscite</button></div>
+ <div class="map-workspace">
+  <section class="map-side"><h3>Tipologie</h3><div class="app-search-wrap"><input id="mapSearchTypes" type="search" placeholder="Cerca" aria-label="Cerca tipologia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></div><div id="mapTypes" class="map-palette"></div></section>
+  <div class="map-scroll" id="mapViewport" tabindex="0" aria-label="Area del grafo: trascina lo sfondo o usa le frecce per spostarti"><div id="mapExtent"><div id="mapBoard" class="map-board"><svg id="mapLines" aria-label="Collegamenti del grafo"></svg></div></div></div>
+  <section class="map-side"><div class="map-tabs" role="tablist" aria-label="Elementi del pannello"><button type="button" role="tab" id="mapTabCategories" aria-selected="true" aria-controls="mapCategories">Categorie</button><button type="button" role="tab" id="mapTabDescriptions" aria-selected="false" aria-controls="mapCategories" tabindex="-1">Descrizioni</button></div><div class="app-search-wrap"><input id="mapSearchCategories" type="search" placeholder="Cerca" aria-label="Cerca categoria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></div><div id="mapCategories" class="map-palette" role="tabpanel" aria-labelledby="mapTabCategories"></div></section>
+ </div>
+</section>
+<dialog class="map-confirm-dialog receipt-dialog" id="receiptPicker" aria-labelledby="receiptPickerTitle"><h2 id="receiptPickerTitle">Aggiungi ricevuta</h2><p>Scegli come aggiungere il file. La ricevuta non viene inviata al Tool Bilancio.</p><div class="receipt-actions"><button type="button" id="receiptCamera">Scatta foto</button><button type="button" id="receiptFile">Scegli file</button><button type="button" id="receiptRemove" hidden>Rimuovi ricevuta</button><button type="button" id="receiptPickerClose">Chiudi</button></div></dialog>
+<input type="file" id="receiptCameraInput" accept="image/*" capture="environment" hidden><input type="file" id="receiptFileInput" accept="image/*,application/pdf,.pdf" hidden>
+<dialog class="bank-dialog" id="mapConfirmDialog" aria-labelledby="mapConfirmTitle" aria-describedby="mapConfirmText">
+ <h2 id="mapConfirmTitle">Conferma eliminazione</h2><p id="mapConfirmText"></p>
+ <div class="row"><button type="button" class="btn ghost" id="mapConfirmCancel">Annulla</button><button type="button" class="btn danger" id="mapConfirmAccept">Elimina</button></div>
+</dialog>
+<section id="cashFlowScreen" class="cash-flow-screen hidden" role="dialog" aria-modal="true" aria-labelledby="cashFlowTitle" tabindex="-1"><div class="cash-flow-inner"><header class="cash-flow-header"><button type="button" id="cashFlowBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div><h2 id="cashFlowTitle">Flussi finanziari</h2><p>Movimenti registrati nell’anno sociale selezionato.</p></div></header><div class="cash-flow-filters"><div class="field"><label for="cashFlowYear">Anno sociale</label><select id="cashFlowYear"></select></div><div class="field"><label for="cashFlowAccount">Conto</label><select id="cashFlowAccount" disabled></select></div><div class="field"><label for="cashFlowUnit">Unità</label><select id="cashFlowUnit"></select></div><div class="field"><label for="cashFlowGroup">Raggruppa per</label><select id="cashFlowGroup"><option value="category">Categorie interne</option><option value="model">Voci modello D</option></select></div><button type="button" id="cashFlowReload" class="btn">Aggiorna</button></div><p id="cashFlowStatus" role="status" aria-live="polite"></p><div id="cashFlowContent" hidden><div class="cash-flow-summary"><div><span>Saldo iniziale</span><strong id="cashFlowOpening">—</strong></div><div><span>Entrate</span><strong id="cashFlowIncome">—</strong></div><div><span>Uscite</span><strong id="cashFlowExpense">—</strong></div><div><span>Saldo finale</span><strong id="cashFlowClosing">—</strong></div></div><p id="cashFlowTransferNote" hidden></p><div class="cash-flow-chart-wrap" role="region" aria-label="Grafico dei flussi, scorrevole orizzontalmente" tabindex="0"><svg id="cashFlowChart" role="group" aria-label="Diagramma dei flussi di cassa"></svg></div><section class="cash-flow-detail" id="cashFlowDetails" hidden aria-live="polite"><h3 id="cashFlowDetailsTitle"></h3><div id="cashFlowDetailsList"></div></section><p id="cashFlowEmpty" hidden>Nessun flusso da rappresentare per la selezione corrente.</p></div></div></section>
+<section id="ledgerScreen" class="ledger-screen hidden" role="dialog" aria-modal="true" aria-labelledby="ledgerTitle" tabindex="-1">
+ <div class="ledger-inner"><header class="ledger-header"><button type="button" class="ledger-back" id="ledgerBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="ledgerTitle">Prima nota</h2></header>
+ <select data-internal-select id="ledgerAccount" hidden aria-hidden="true" tabindex="-1"><option value="">Tutti i conti</option></select><select data-internal-select id="ledgerUnit" hidden aria-hidden="true" tabindex="-1"></select>
+ <section id="ledgerAccountsSummary" class="ledger-accounts-summary" aria-labelledby="ledgerAccountsTitle"><h3 id="ledgerAccountsTitle" class="ledger-visually-hidden">Riepilogo conti</h3><div class="ledger-accounts-header"><div id="ledgerUnitTabs" class="ledger-unit-tabs" role="tablist" aria-label="Unità"></div><div class="ledger-year-actions"><div class="field ledger-year-field"><label for="ledgerYear">Anno sociale</label><select id="ledgerYear"></select></div><button type="button" class="btn" id="ledgerReload">Aggiorna</button></div></div><div id="ledgerAccountsPanel" role="tabpanel" tabindex="0" aria-label="Riepilogo conti"><div class="ledger-accounts-scroll" tabindex="0" role="region" aria-label="Riepilogo conti, tabella scorrevole"><table class="ledger-accounts-table"><thead><tr><th scope="col">Conto</th><th scope="col">Pertinente</th><th scope="col">Descrizione</th><th scope="col">Inizio attività</th><th scope="col">Fine attività</th><th scope="col">Saldo iniziale</th><th scope="col">Entrate</th><th scope="col">Uscite</th><th scope="col">Saldo</th></tr></thead><tbody id="ledgerAccountsRows"></tbody></table></div><p id="ledgerAccountsStatus" role="status"></p></div></section><section class="ledger-entries-card" aria-label="Elenco operazioni"><div id="ledgerStatus" class="ledger-status-overlay" role="status" aria-live="polite" hidden><div id="ledgerStatusMessage"></div></div><div class="ledger-table-wrap" tabindex="0" role="region" aria-label="Operazioni di prima nota, tabella scorrevole"><table class="ledger-table"><caption>Operazioni di prima nota</caption>
+ <colgroup><col class="ledger-col-date"><col class="ledger-col-description"><col class="ledger-col-type"><col class="ledger-col-category"><col class="ledger-col-amount"><col class="ledger-col-amount"><col class="ledger-col-notes"></colgroup>
+ <thead><tr class="ledger-summary"><td colspan="3" class="ledger-summary-search"><div class="ledger-controls"><label class="ledger-search-label" for="ledgerSearch">Cerca nelle operazioni</label><div class="ledger-search-wrap app-search-wrap"><input type="search" id="ledgerSearch" placeholder="Cerca nelle operazioni" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></div></div></td><th scope="col">Saldo iniziale <strong id="ledgerOpening">—</strong></th><th scope="col" class="ledger-amount-heading">Totale entrate <strong id="ledgerIncome">—</strong></th><th scope="col" class="ledger-amount-heading">Totale uscite <strong id="ledgerExpense">—</strong></th><th scope="col">Saldo finale <strong id="ledgerClosing">—</strong></th></tr><tr><th scope="col">Data</th><th scope="col">Descrizione</th><th scope="col">Tipologia</th><th scope="col">Categoria</th><th scope="col" class="ledger-amount-heading">Entrata</th><th scope="col" class="ledger-amount-heading">Uscita</th><th scope="col">Note</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></section></div>
+</section>
+<dialog id="ledgerEditDialog" class="map-confirm-dialog ledger-edit-dialog" aria-labelledby="ledgerEditTitle"><h2 id="ledgerEditTitle">Modifica operazione</h2><form id="ledgerEditForm"><div class="ledger-edit-grid"><label>Data <input id="leDate" type="date" required></label><label>Conto <select id="leAccount" required></select></label><label>Operazione <select id="leDirection"><option value="i">Entrata</option><option value="o">Uscita</option></select></label><label>Importo <input id="leAmount" type="number" min="0.01" step="0.01" required></label><label>Tipologia <select id="leType" required></select></label><label>Categoria <select id="leCategory"></select></label><label>Unità <select id="leUnit"></select></label><label>Descrizione <input id="leDescription" required></label><label>Note <textarea id="leNote" maxlength="150"></textarea></label></div><p id="leStatus" role="status"></p><div class="receipt-actions"><button type="submit" id="leSave">Salva modifiche</button><button type="button" id="leCancel">Annulla</button></div></form></dialog>
+<dialog id="ledgerDeleteDialog" class="bank-dialog" aria-labelledby="ledgerDeleteTitle"><h2 id="ledgerDeleteTitle">Elimina operazione</h2><p id="ledgerDeleteText"></p><p id="ledgerDeleteStatus" role="status"></p><div class="row"><button type="button" class="btn ghost" id="ledgerDeleteCancel">Annulla</button><button type="button" class="btn danger" id="ledgerDeleteConfirm">Elimina</button></div></dialog>
+<section id="categoriesScreen" class="categories-screen hidden" role="dialog" aria-modal="true" aria-labelledby="categoriesTitle" tabindex="-1"><div class="categories-inner"><header class="categories-header"><button type="button" class="categories-back" id="categoriesBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div><h2 id="categoriesTitle">Descrizioni di spesa</h2><p>Descrizioni e collegamenti salvati solo su questo dispositivo.</p></div></header><div class="categories-controls"><div class="app-search-wrap"><input type="search" id="categoriesSearch" placeholder="Cerca una descrizione" aria-label="Cerca descrizione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></div><button type="button" class="btn" id="btnMapping">Mappatura</button><button type="button" class="btn categories-tool-icon" id="descriptionImportOpen" aria-label="Importa descrizioni" title="Importa descrizioni"><span class="file-action-icon file-action-import" aria-hidden="true"></span></button><button type="button" class="btn categories-tool-icon" id="categoriesAdd" aria-label="Aggiungi descrizione" title="Aggiungi descrizione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button></div><div id="categoriesStatus" class="categories-status" role="status"></div><div id="categoriesList"><section class="category-group"><div class="categories-list descriptions-table-wrap"><table class="descriptions-table"><thead><tr><th scope="col">Descrizione</th><th scope="col">Voce modello D</th><th scope="col">Categoria</th><th scope="col" class="descriptions-actions-heading">Azioni</th></tr></thead><tbody id="descriptionsRows"></tbody></table></div></section></div></div></section>
+<dialog class="bank-dialog categories-dialog" id="descriptionDialog" aria-labelledby="descriptionTitle"><form id="descriptionForm"><h2 id="descriptionTitle">Aggiungi descrizione</h2><label id="descriptionDirectionLabel">Tipo operazione *</label><input type="hidden" id="descriptionDirection" value="o"><div class="toggle description-toggle" id="descriptionDirectionToggle" role="group" aria-labelledby="descriptionDirectionLabel"><button type="button" data-value="i" aria-pressed="false">Entrata</button><button type="button" data-value="o" class="on" aria-pressed="true">Uscita</button></div><label for="descriptionName">Descrizione *</label><input id="descriptionName" required maxlength="255"><label id="descriptionModeLabel">Elenco voci tipologia</label><input type="hidden" id="descriptionMode" value="scout"><div class="toggle description-toggle" id="descriptionModeToggle" role="group" aria-labelledby="descriptionModeLabel"><button type="button" data-value="scout" class="on" aria-pressed="true">Scout</button><button type="button" data-value="ministero" aria-pressed="false">Ministero</button></div><label for="descriptionType">Voce modello D associata *</label><select id="descriptionType" required></select><label for="descriptionCategory">Categoria associata</label><select id="descriptionCategory"></select><p id="descriptionStatus" role="status"></p><div class="row"><button type="button" class="btn ghost" id="descriptionCancel">Annulla</button><button type="submit" class="btn">Salva</button></div></form></dialog>
+<dialog id="descriptionMobileDialog" class="description-mobile-dialog" aria-labelledby="descriptionMobileTitle"><header class="description-mobile-header"><button type="button" id="descriptionMobileBack" aria-label="Torna all'operazione"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="descriptionMobileTitle">Descrizione</h2></header><div class="description-mobile-search app-search-wrap"><label for="descriptionMobileInput" class="description-mobile-sr">Scrivi o cerca una descrizione</label><input id="descriptionMobileInput" type="text" placeholder="Scrivi o cerca una descrizione" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="descriptionMobileList" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><button type="button" id="descriptionMobileSave" aria-label="Salva descrizione e associazioni" title="Salva descrizione e associazioni" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l3 3v15H4z M8 3v6h8V3 M8 21v-8h8v8"/></svg></button></div><div class="description-mobile-filters" role="group" aria-label="Filtra per attività"><button type="button" data-filter="all" aria-pressed="true">Tutte</button><button type="button" data-filter="estivo" aria-pressed="false">Campo estivo</button><button type="button" data-filter="pasqua" aria-pressed="false">Campo di Pasqua</button><button type="button" data-filter="invernale" aria-pressed="false">Campo invernale</button><button type="button" data-filter="attivita" aria-pressed="false">Attività</button><button type="button" data-filter="generico" aria-pressed="false">Generico</button></div><p id="descriptionMobileStatus" role="status" aria-live="polite"></p><div id="descriptionMobileList" class="description-mobile-list" role="listbox" aria-label="Descrizioni salvate"></div><footer class="description-mobile-footer"><button type="button" id="descriptionMobileUse" class="btn">Usa testo</button></footer></dialog>
+<dialog class="bank-dialog categories-dialog" id="descriptionImportDialog" aria-labelledby="descriptionImportTitle"><form id="descriptionImportForm"><h2 id="descriptionImportTitle">Importa descrizioni</h2><p>Seleziona un JSON esportato dalla mappatura delle descrizioni. Le associazioni vengono verificate nel contesto corrente.</p><label for="descriptionImportFile">File JSON</label><input type="file" id="descriptionImportFile" accept=".json,application/json" required><fieldset class="description-import-options"><legend>Modalità</legend><label class="description-import-choice"><input type="radio" name="descriptionImportMode" value="merge" checked> Aggiungi alle esistenti</label><label class="description-import-choice"><input type="radio" name="descriptionImportMode" value="replace"> Sostituisci le descrizioni esistenti</label></fieldset><p class="description-import-note">Le categorie e le operazioni sul Tool non vengono modificate. Il grafo viene ricostruito dalle associazioni; le posizioni delle card nel file non vengono importate.</p><p id="descriptionImportStatus" role="status" aria-live="polite"></p><div class="row"><button type="button" class="btn ghost" id="descriptionImportCancel">Annulla</button><button type="submit" class="btn" id="descriptionImportApply" disabled>Importa</button></div></form></dialog>
+<dialog class="bank-dialog" id="descriptionImportConfirm" aria-labelledby="descriptionImportConfirmTitle"><h2 id="descriptionImportConfirmTitle">Conferma sostituzione</h2><p id="descriptionImportConfirmText"></p><p>Questa azione sostituisce le descrizioni locali del contesto. Non modifica le operazioni già registrate.</p><div class="row"><button type="button" class="btn ghost" id="descriptionImportConfirmCancel">Annulla</button><button type="button" class="btn danger" id="descriptionImportConfirmAccept">Sostituisci</button></div></dialog>
+<dialog class="bank-dialog" id="descriptionDeleteDialog"><h2>Elimina descrizione</h2><p id="descriptionDeleteText"></p><p>La cancellazione non modifica le operazioni già registrate.</p><p id="descriptionDeleteStatus" role="status"></p><div class="row"><button type="button" class="btn ghost" id="descriptionDeleteCancel">Annulla</button><button type="button" class="btn danger" id="descriptionDeleteConfirm">Elimina</button></div></dialog>
+<dialog class="bank-dialog" id="bankConfirmDialog" aria-labelledby="bankConfirmTitle"><h2 id="bankConfirmTitle">Conferma caricamento</h2><p id="bankConfirmText"></p><div class="row"><button type="button" class="btn ghost" id="bankConfirmCancel">Annulla</button><button type="button" class="btn" id="bankConfirmAccept">Conferma caricamento</button></div></dialog>
 
-<footer>Helper personale per Tool Bilancio AGESCI · Le chiamate vanno solo a bilancio.agesci.it · Nessun dato lascia il tuo browser</footer>
-
+<dialog class="select-dialog" id="selectDialog" aria-labelledby="selectDialogTitle">
+  <div class="select-panel">
+    <header><h2 id="selectDialogTitle">Seleziona</h2><button type="button" class="select-close" id="selectDialogClose" aria-label="Chiudi">×</button></header>
+    <div class="app-search-wrap"><input id="selectSearch" type="search" placeholder="Cerca una voce" aria-label="Cerca una voce" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></div>
+    <div class="select-list" id="selectList" role="listbox" aria-labelledby="selectDialogTitle"></div>
+  </div>
+</dialog>
+<script src="bank-statement.js?v=1"></script>
 <script>
 "use strict";
 const API = "https://bilancio.agesci.it";
 const $ = id => document.getElementById(id);
-const LS = { user:"ab_user", creds:"ab_creds", years:"ab_years", year:"ab_selectedYear", incarico:"ab_selectedIncarico", unita:"ab_selectedUnita", tpl:"ab_templates", hist:"ab_history" };
+const LS = { user:"ab_user", creds:"ab_creds", loggedOut:"ab_logged_out", years:"ab_years", year:"ab_selectedYear", incarico:"ab_selectedIncarico", unita:"ab_selectedUnita", tpl:"ab_templates", hist:"ab_history", onboarded:"ab_onboarded", firstName:"ab_first_name", lastName:"ab_last_name", theme:"ab_theme" };
 
 let state = {
-  user:null, years:[], year:null, incarico:null, unita:null,
+  user:null, allYears:[], years:[], year:null, incarico:null, unita:null,
   conti:[], tipiE:[], tipiU:[], categorie:[], tipo:"i",
-  csvRows:[], csvSending:false
+  voceMode:"scout", csvRows:[], csvSending:false
 };
 
 /* ---------- utils ---------- */
@@ -264,10 +442,60 @@ function parseITDate(s){ // "15/03/2026" -> Date
   const d=new Date(Number(p[2]), Number(p[1])-1, Number(p[0])); return isNaN(d)?null:d;
 }
 function isoToInputDate(iso){ const d=new Date(iso); if(isNaN(d)) return ""; const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
-function showMsg(id, text, kind){ const el=$(id); el.className="msg "+kind; el.textContent=text; el.style.display="block"; }
-function hideMsg(id){ const el=$(id); el.style.display="none"; }
-function decodeJWT(t){ try{ const p=t.split(".")[1]; return JSON.parse(atob(p.replace(/-/g,"+").replace(/_/g,"/"))); }catch(e){ return null; } }
-function tokenExpiry(){ if(!state.user?.accessToken) return null; const j=decodeJWT(state.user.accessToken); return j?.exp? new Date(j.exp*1000):null; }
+const toastTimers=new Map(), toastBound=new WeakSet();
+function hideMsg(id){ const el=$(id); if(!el) return; clearTimeout(toastTimers.get(id)); toastTimers.delete(id); el.style.display="none"; el.style.transform=""; }
+function showMsg(id, text, kind, duration=3000){
+  const el=$(id); if(!el) return;
+  clearTimeout(toastTimers.get(id));
+  el.className="msg toast "+kind; el.style.display="flex"; el.style.transform="";
+  el.setAttribute("role",kind==="err"?"alert":"status");
+  el.textContent="";
+  const content=document.createElement("span"); content.className="toast-text"; content.textContent=text;
+  const close=document.createElement("button"); close.type="button"; close.className="toast-close"; close.setAttribute("aria-label","Chiudi notifica"); close.textContent="×"; close.onclick=()=>hideMsg(id);
+  el.append(content,close); $("notifications").appendChild(el);
+  if(!toastBound.has(el)){
+    let start=null;
+    el.addEventListener("pointerdown",e=>{ if(e.target.closest("button")) return; start={x:e.clientX,y:e.clientY,id:e.pointerId}; try{el.setPointerCapture(e.pointerId);}catch(_){} });
+    el.addEventListener("pointermove",e=>{ if(!start || e.pointerId!==start.id) return; const dx=e.clientX-start.x,dy=e.clientY-start.y; if(Math.abs(dx)>Math.abs(dy) && Math.abs(dx)>8) el.style.transform="translateX("+dx+"px)"; });
+    el.addEventListener("pointerup",e=>{ if(!start || e.pointerId!==start.id) return; const dx=e.clientX-start.x,dy=e.clientY-start.y; start=null; if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)) hideMsg(id); else el.style.transform=""; });
+    el.addEventListener("pointercancel",()=>{start=null;el.style.transform="";});
+    toastBound.add(el);
+  }
+  toastTimers.set(id,setTimeout(()=>hideMsg(id),duration));
+}
+function decodeJWT(t){
+  try{
+    if(!t || typeof t!=="string") return null;
+    const part = t.split(".")[1];
+    if(!part) return null;
+    const b64 = part.replace(/-/g,"+").replace(/_/g,"/");
+    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+    const bin = atob(padded);
+    let jsonStr = bin;
+    if(typeof TextDecoder!=="undefined"){
+      const bytes = new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+      jsonStr = new TextDecoder("utf-8").decode(bytes);
+    }
+    return JSON.parse(jsonStr);
+  }catch(e){ return null; }
+}
+function msUntilExpiry(){
+  if(!state.user?.accessToken) return null;
+  const j=decodeJWT(state.user.accessToken);
+  if(!j) return null;
+  // Se conosciamo istante locale di rilascio + durata (exp - iat), calcoliamo la scadenza
+  // in modo immune da eventuali sfasamenti dell'orologio del dispositivo rispetto al server.
+  if(j.exp && j.iat && j.exp > j.iat && state.user._obtainedAt){
+    return (Number(state.user._obtainedAt) + (j.exp - j.iat)*1000) - Date.now();
+  }
+  if(j.exp) return (j.exp * 1000) - Date.now();
+  return null;
+}
+function tokenExpiry(){
+  const ms=msUntilExpiry();
+  return ms!==null ? new Date(Date.now() + ms) : null;
+}
 function tokenDurationText(){
   if(!state.user?.accessToken) return "";
   const j=decodeJWT(state.user.accessToken);
@@ -277,49 +505,139 @@ function tokenDurationText(){
   if(sec<86400) return "dura "+(sec/3600).toFixed(1).replace(".",",")+" ore";
   return "dura "+Math.round(sec/86400)+" giorni";
 }
-function msUntilExpiry(){ const e=tokenExpiry(); return e? e.getTime()-Date.now() : null; }
-function isTokenExpired(){ const m=msUntilExpiry(); return m!==null && m<=0; }
-function getSavedCreds(){ try{ return JSON.parse(localStorage.getItem(LS.creds)||"null"); }catch(e){ return null; } }
+function isTokenExpired(marginMs=5000){ const m=msUntilExpiry(); return m!==null && m<=marginMs; }
+function getSavedCreds(){
+  try{
+    const c=JSON.parse(localStorage.getItem(LS.creds)||"null");
+    return (c && c.username && c.password) ? c : null;
+  }catch(e){ return null; }
+}
+function isManualLogout(){ return localStorage.getItem(LS.loggedOut)==="1"; }
 function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 
-/* ---------- API ---------- */
-let consecutive401=0;
+/* ---------- API & gestione sessione anti-loop ---------- */
+let refreshPromise = null;
+let lastLoginAt = 0;
+let autoLoginBlocked = false; // diventa true solo se /api/login rifiuta le credenziali salvate
+const endpointBodyMode = {};  // cache per singolo path: "flat" | "wrapped"
+
+function setSession(data){
+  const sessionData = Object.assign({}, data, { _obtainedAt: Date.now() });
+  state.user = sessionData;
+  lastLoginAt = sessionData._obtainedAt;
+  autoLoginBlocked = false;
+  localStorage.removeItem(LS.loggedOut);
+  localStorage.setItem(LS.user, JSON.stringify(sessionData));
+}
+
+function handleSessionLost(msg, kind="warn"){
+  localStorage.removeItem(LS.user);
+  state.user = null;
+  updateConnUI();
+  if(msg) showMsg("loginMsg", msg, kind);
+}
+
+async function ensureFreshToken(force=false){
+  if(autoLoginBlocked || isManualLogout()) return false;
+  if(!force && state.user?.accessToken && !isTokenExpired()) return true;
+  // Anti-loop ferreo: se abbiamo appena effettuato il login (<15s fa),
+  // un eventuale 401 su un singolo endpoint NON dipende dal token scaduto.
+  if(force && lastLoginAt > 0 && (Date.now() - lastLoginAt < 15000)) return false;
+  if(refreshPromise) return refreshPromise;
+  const creds = getSavedCreds();
+  if(!creds) return false;
+  refreshPromise = (async ()=>{
+    try{
+      const data = await fetchLogin(creds.username, creds.password);
+      setSession(data);
+      updateConnUI();
+      return true;
+    }catch(err){
+      if(err && err.isAuthFailure){
+        autoLoginBlocked = true;
+      }
+      return false;
+    }finally{
+      refreshPromise = null;
+    }
+  })();
+  return refreshPromise;
+}
+
 async function api(path, opts={}){
+  // Se sappiamo già localmente che il token manca o è scaduto, rinnoviamolo PRIMA della chiamata.
+  if((!state.user?.accessToken || isTokenExpired()) && !opts._retried401){
+    await ensureFreshToken(false);
+  }
   const headers = Object.assign({"Content-Type":"application/json"}, opts.headers||{});
   if(state.user?.accessToken) headers["Authorization"]="Bearer "+state.user.accessToken;
-  const res = await fetch(API+path, {method:opts.method||"POST", headers, body: opts.body? JSON.stringify(opts.body): undefined});
+  const res = await fetch(API+path, {
+    method: opts.method||"POST",
+    headers,
+    body: opts.body!==undefined ? JSON.stringify(opts.body) : undefined
+  });
   const ct = res.headers.get("content-type")||"";
   let data;
   if(ct.includes("application/json")) data = await res.json().catch(()=>null);
   else data = await res.text();
+
   if(res.status===401){
-    consecutive401++;
-    // Anti-loop: dopo 1 rinnovo automatico fallito, non riprovare all'infinito.
-    if(consecutive401<=1) onTokenExpired();
-    else { localStorage.removeItem(LS.user); state.user=null; updateConnUI(); }
-    throw new Error("Sessione scaduta (401).");
+    const tokenIsBrandNew = lastLoginAt > 0 && (Date.now() - lastLoginAt < 15000);
+    // Se NON abbiamo ancora ritentato e il token non è appena stato emesso,
+    // proviamo un singolo rinnovo trasparente e ripetiamo la stessa richiesta (senza resettare la UI!).
+    if(!opts._retried401 && !tokenIsBrandNew){
+      const refreshed = await ensureFreshToken(true);
+      if(refreshed){
+        return api(path, Object.assign({}, opts, { _retried401: true }));
+      }
+      // Rinnovo non possibile o fallito: disconnetti una sola volta in modo pulito.
+      const msg = autoLoginBlocked
+        ? "Rinnovo automatico non riuscito (credenziali rifiutate dal server). Accedi di nuovo."
+        : "Il token è scaduto. Fai di nuovo l'accesso per continuare.";
+      handleSessionLost(msg, "warn");
+      const err = new Error("Sessione scaduta (401).");
+      err.status = 401;
+      throw err;
+    }
+    // Se il token è appena stato emesso (<15s) o abbiamo già ritentato col token nuovo,
+    // il 401 riguarda l'autorizzazione/formato di QUESTO endpoint: NON sloggare l'utente e NON andare in loop.
+    const err = new Error("Non autorizzato (401) su "+path);
+    err.status = 401;
+    err.isEndpointAuthError = true;
+    throw err;
   }
-  consecutive401=0;
+
   if(!res.ok){
     const detail = typeof data==="string" ? data.slice(0,200) : (data? JSON.stringify(data).slice(0,200):"");
-    throw new Error("HTTP "+res.status+" su "+path+(detail? " — "+detail:""));
+    const err = new Error("HTTP "+res.status+" su "+path+(detail? " — "+detail:""));
+    err.status = res.status;
+    throw err;
   }
   return data;
 }
-let reloginInProgress=false;
-async function onTokenExpired(){
-  localStorage.removeItem(LS.user);
-  state.user=null;
-  // Se c'è il rinnovo automatico, prova a riaccedere subito senza disturbare l'utente.
-  const creds=getSavedCreds();
-  if(creds && !reloginInProgress){
-    const ok=await silentLogin(creds.username, creds.password);
-    if(ok){ await initAfterLogin(); return; }
+
+/* Gli endpoint ASP.NET a singolo parametro (listbyparams, categorie, checkifnoteditable)
+   accettano l'oggetto req piatto alla radice (mentre {req} lascia codicesocio=0 causando 401!).
+   Per massima compatibilità con eventuali variazioni del server, postReq invia req piatto e,
+   se il server risponde 400/401/415/422/500 con token valido, riprova automaticamente con {req}
+   memorizzando il formato accettato. */
+async function postReq(path, reqObj){
+  const cachedMode = endpointBodyMode[path];
+  if(cachedMode === "wrapped") return api(path, { body: { req: reqObj } });
+  if(cachedMode === "flat") return api(path, { body: reqObj });
+  try{
+    const res = await api(path, { body: reqObj });
+    endpointBodyMode[path] = "flat";
+    return res;
+  }catch(err){
+    if(!state.user?.accessToken) throw err;
+    if([400, 401, 415, 422, 500].includes(err?.status)){
+      const res2 = await api(path, { body: { req: reqObj } });
+      endpointBodyMode[path] = "wrapped";
+      return res2;
+    }
+    throw err;
   }
-  updateConnUI();
-  showMsg("loginMsg","⏰ Il token è scaduto. Fai di nuovo l'accesso per continuare.","warn");
-  $("loginCard").classList.remove("hidden");
-  $("ctxCard").classList.add("hidden"); $("appCard").classList.add("hidden");
 }
 
 /* Replica fedele di getParams() del frontend ufficiale (chunk-859) */
@@ -328,6 +646,7 @@ function buildReq(contoid){
   let a = {};
   if(i){
     const s = getNomeUnitaByIncarico(i);
+    const gzNome = i?.dati?.nome ?? i?.dati?.gruppozona_nome ?? "";
     if(i.accessoTipo===11 || i.tipoIncarico===5){
       a = {tipoIncaricoMain:e?.userInfo?.tipoIncarico, tipoIncarico:i.tipoIncarico, accessoTipo:i.accessoTipo, rendicontoid:l?.value, codicesocio:e?.userInfo?.codiceSocio, creg:null, czona:0, ord:0, codiceUnita:null, contoid:contoid};
     } else if(i.tipoIncarico===4){
@@ -335,10 +654,10 @@ function buildReq(contoid){
     } else if(i.accessoTipo===13){
       a = {tipoIncaricoMain:e?.userInfo?.tipoIncarico, tipoIncarico:i.tipoIncarico, accessoTipo:i.accessoTipo, rendicontoid:l?.value, codicesocio:e?.userInfo?.codiceSocio, creg:i?.dati?.creg, czona:i?.dati?.czona, ord:0, codiceUnita:null, contoid:contoid};
     } else {
-      a = {rendicontoid:l?.value, codicesocio:e?.userInfo?.codiceSocio, creg:i?.dati?.creg, czona:i?.dati?.czona, ord:i?.dati?.ord, contoid:contoid, tipoIncaricoMain:e?.userInfo?.tipoIncarico, tipoIncarico:i.tipoIncarico, accessoTipo:i.accessoTipo, gruppozona_nome:i?.dati?.nome, codiceUnita:i?.codiceUnita?i.codiceUnita:null, unita_nome:s, nomeRegione:i?.dati?.nomeRegione, nomeZona:i?.dati?.nomeZona, nomeGruppo:i.tipoIncarico===1?null:i?.dati?.nomeGruppo, showSaldoTotale:true, unifyTotaliAltreUnita:true};
+      a = {rendicontoid:l?.value, codicesocio:e?.userInfo?.codiceSocio, creg:i?.dati?.creg, czona:i?.dati?.czona, ord:i?.dati?.ord, contoid:contoid, tipoIncaricoMain:e?.userInfo?.tipoIncarico, tipoIncarico:i.tipoIncarico, accessoTipo:i.accessoTipo, gruppozona_nome:gzNome, codiceUnita:i?.codiceUnita?i.codiceUnita:null, unita_nome:s, nomeRegione:i?.dati?.nomeRegione, nomeZona:i?.dati?.nomeZona, nomeGruppo:i.tipoIncarico===1?null:i?.dati?.nomeGruppo, showSaldoTotale:true, unifyTotaliAltreUnita:true};
     }
     if(t){
-      a = {rendicontoid:l?.value, codicesocio:e?.userInfo?.codiceSocio, creg:i?.dati?.creg, czona:i?.dati?.czona, ord:i?.dati?.ord, contoid:contoid, tipoIncaricoMain:e?.userInfo?.tipoIncarico, tipoIncarico:i.tipoIncarico, accessoTipo:i.accessoTipo, gruppozona_nome:i?.dati?.nome, codiceUnita:null, codiceUnita:t?.cun+t?.prog, unita_nome:t?.nome, showSaldoTotale:true, unifyTotaliAltreUnita:true};
+      a = {rendicontoid:l?.value, codicesocio:e?.userInfo?.codiceSocio, creg:i?.dati?.creg, czona:i?.dati?.czona, ord:i?.dati?.ord, contoid:contoid, tipoIncaricoMain:e?.userInfo?.tipoIncarico, tipoIncarico:i.tipoIncarico, accessoTipo:i.accessoTipo, gruppozona_nome:gzNome, codiceUnita:t?.cun+t?.prog, unita_nome:t?.nome, nomeRegione:i?.dati?.nomeRegione, nomeZona:i?.dati?.nomeZona, nomeGruppo:i.tipoIncarico===1?null:i?.dati?.nomeGruppo, showSaldoTotale:true, unifyTotaliAltreUnita:true};
     }
   } else if(e?.userInfo?.tipoIncarico===1 || e?.userInfo?.tipoIncarico===2){
     a = {tipoIncaricoMain:e?.userInfo?.tipoIncarico, rendicontoid:l?.value, codicesocio:e?.userInfo?.codiceSocio, creg:null, czona:0, ord:0, codiceUnita:null, contoid:contoid};
@@ -359,42 +678,39 @@ function getNomeUnitaByIncarico(e){
 async function fetchLogin(username, password){
   const res = await fetch(API+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});
   const ct=res.headers.get("content-type")||"";
-  const data = ct.includes("application/json")? await res.json() : await res.text();
-  if(typeof data==="string") throw new Error(data);
-  if(!data?.accessToken) throw new Error("Risposta inattesa dal server.");
+  const data = ct.includes("application/json")? await res.json().catch(()=>null) : await res.text();
+  if(typeof data==="string" && data.trim()){
+    const err = new Error(data.trim());
+    err.isAuthFailure = res.status < 500;
+    throw err;
+  }
+  if(!res.ok || !data?.accessToken){
+    const err = new Error(res.status===401||res.status===403 ? "Credenziali non valide." : "Risposta inattesa dal server (HTTP "+res.status+").");
+    err.isAuthFailure = (res.status===400 || res.status===401 || res.status===403);
+    throw err;
+  }
   return data;
-}
-async function silentLogin(username, password){
-  if(reloginInProgress) return false;
-  reloginInProgress=true;
-  try{
-    const data=await fetchLogin(username, password);
-    state.user=data;
-    localStorage.setItem(LS.user, JSON.stringify(data));
-    return true;
-  }catch(e){
-    return false;
-  }finally{ reloginInProgress=false; }
 }
 async function doLogin(){
   const username=$("username").value.trim(), password=$("password").value;
-  if(!username||!password){ showMsg("loginMsg","Inserisci username e password.","err"); return; }
+  if(!username||!password){ showMsg("loginMsg","Inserisci utente e password.","err"); return; }
+  if(!$("firstName").value.trim()||!$("lastName").value.trim()){ showMsg("loginMsg","Inserisci nome e cognome.","err"); return; }
   hideMsg("loginMsg");
   $("btnLogin").disabled=true; $("btnLogin").textContent="Accesso in corso…";
   try{
+    autoLoginBlocked = false;
+    localStorage.removeItem(LS.loggedOut);
     const data=await fetchLogin(username, password);
-    state.user=data;
-    localStorage.setItem(LS.user, JSON.stringify(data));
-    if($("chkRemember").checked){
-      localStorage.setItem(LS.creds, JSON.stringify({username, password}));
-    } else {
-      localStorage.removeItem(LS.creds);
-    }
+    localStorage.setItem(LS.creds, JSON.stringify({username, password}));
+    localStorage.setItem(LS.firstName, $("firstName").value.trim());
+    localStorage.setItem(LS.lastName, $("lastName").value.trim());
+    setSession(data);
     $("password").value="";
-    showMsg("loginMsg","✅ Accesso riuscito. Caricamento dati…","ok");
+    showMsg("loginMsg","Accesso riuscito. Caricamento dati…","ok");
     await initAfterLogin();
+    hideMsg("loginMsg");
   }catch(err){
-    showMsg("loginMsg","❌ "+err.message,"err");
+    showMsg("loginMsg",""+err.message,"err");
   }finally{
     $("btnLogin").disabled=false; $("btnLogin").textContent="Accedi e resta collegato";
   }
@@ -402,49 +718,52 @@ async function doLogin(){
 function restoreSession(){
   try{
     const raw=localStorage.getItem(LS.user);
-    if(raw){ state.user=JSON.parse(raw); return true; }
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed?.accessToken){
+        state.user = parsed;
+        lastLoginAt = Number(parsed._obtainedAt) || 0;
+        return true;
+      }
+    }
   }catch(e){}
   return false;
 }
+function isStandalone(){ return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
 function updateConnUI(){
-  const badge=$("connBadge");
-  if(state.user){
-    badge.textContent="🟢 Collegato";
-    const exp=tokenExpiry();
-    const name = state.user?.userInfo?.codiceSocio? "Socio "+state.user.userInfo.codiceSocio : "Utente";
-    $("helloName").textContent="Ciao, "+name;
-    const dur=tokenDurationText();
-    const auto=getSavedCreds()? " · 🔄 Rinnovo automatico ATTIVO" : " · 🔄 Rinnovo automatico disattivo";
-    $("tokenInfo").textContent = exp? ("Token valido fino al "+exp.toLocaleString("it-IT")+(dur? " ("+dur+")":"")+auto) : ("Token salvato (scadenza non leggibile)"+auto);
-    $("loginCard").classList.add("hidden");
-    $("ctxCard").classList.remove("hidden"); $("appCard").classList.remove("hidden");
-  } else {
-    badge.textContent="⚪ Non collegato";
-    $("loginCard").classList.remove("hidden");
-    $("ctxCard").classList.add("hidden"); $("appCard").classList.add("hidden");
-  }
+  const onboarding=!localStorage.getItem(LS.onboarded) && !isStandalone() && !state.user;
+  document.body.classList.toggle("dashboard-active",!!state.user);
+  document.body.classList.toggle("login-active",!state.user && !onboarding);
+  $("installScreen").classList.toggle("hidden",!onboarding);
+  $("loginCard").classList.toggle("hidden",!!state.user || onboarding);
+  $("ctxCard").classList.toggle("hidden",!state.user);
+  $("operationHeading").classList.toggle("hidden",!state.user);
+  if(!state.user){ window.bankSessionLost?.(); window.categoriesSessionLost?.(); window.ledgerSessionLost?.(); window.cashFlowSessionLost?.(); invalidateNavigation(); cancelTemplateEdit(); $("appCard").classList.add("hidden"); document.querySelector(".wrap").inert=false; $("btnAdd").setAttribute("aria-expanded","false"); document.body.classList.remove("modal-open","keyboard-open"); }
+  else { const name=localStorage.getItem(LS.firstName) || (state.user?.userInfo?.codiceSocio ? "Socio "+state.user.userInfo.codiceSocio : "Utente"); $("helloName").textContent="Ciao, "+name; }
 }
+let initPromise = null;
 async function initAfterLogin(){
-  updateConnUI();
-  await loadYears();
-  await loadContextData();
-  renderTemplates();
-  updatePayloadPreview();
+  if(initPromise) return initPromise;
+  initPromise = (async ()=>{
+    updateConnUI();
+    await loadYears();
+    if(!state.user) return;
+    await loadContextData();
+    renderTemplates();
+    updatePayloadPreview();
+  })().finally(()=>{ initPromise = null; });
+  return initPromise;
 }
-async function loadYears(){
+async function loadYears(forceRefresh=false){
+  setOperationEnabled(false);
   hideMsg("ctxMsg");
   try{
-    let years = JSON.parse(localStorage.getItem(LS.years)||"null");
+    let years = forceRefresh ? null : JSON.parse(localStorage.getItem(LS.years)||"null");
     if(!years || !years.length){
       years = await api("/api/rendiconto/list",{method:"GET"});
       if(Array.isArray(years)) localStorage.setItem(LS.years, JSON.stringify(years));
     }
-    state.years = (years||[]).filter(y=>y.label!=="21-22");
-    const sel=$("selYear"); sel.innerHTML="";
-    state.years.forEach(y=>{ const o=document.createElement("option"); o.value=y.value; o.textContent=y.label; sel.appendChild(o); });
-    const saved=JSON.parse(localStorage.getItem(LS.year)||"null");
-    state.year = state.years.find(y=>saved && y.value===saved.value) || state.years[0] || null;
-    if(state.year){ sel.value=state.year.value; localStorage.setItem(LS.year, JSON.stringify(state.year)); }
+    state.allYears = Array.isArray(years) ? years : [];
     // incarichi
     const incSel=$("selIncarico"); incSel.innerHTML="";
     const list = state.user?.userInfo?.incarichiSocio||[];
@@ -463,8 +782,8 @@ async function loadYears(){
       localStorage.setItem(LS.incarico, JSON.stringify(state.incarico));
     }
     updateUnitaSelect();
-    await checkEditable();
-  }catch(err){ showMsg("ctxMsg","Errore caricamento anni: "+err.message,"err"); }
+    await filterEditableYears();
+  }catch(err){ state.year=null; state.years=[]; setOperationEnabled(false); $("selYear").disabled=true; showMsg("ctxMsg","Errore caricamento anni: "+err.message,"err"); }
 }
 function incaricoLabel(inc){
   const t={1:"Zona",2:"Gruppo",3:"Unità",4:"INO",5:"Responsabile Regionale",6:"IRO",7:"Segretario regionale",8:"Commissione economica"};
@@ -484,36 +803,71 @@ function updateUnitaSelect(){
     if(saved){ const v=saved.cun+saved.prog; if([...sel.options].some(o=>o.value===v)){ sel.value=v; state.unita=saved; } }
   }
 }
+let yearsCheckVersion=0;
+function setOperationEnabled(enabled){
+  window.ledgerUpdate?.(); window.cashFlowUpdate?.();
+  $("btnAdd").disabled=!enabled; $("btnBankImport").disabled=!enabled; $("btnSave").disabled=!enabled; $("btnSaveDup").disabled=!enabled;
+}
+function readOnlyRole(){ return !!(state.incarico && ([11,12,13].includes(state.incarico.accessoTipo) || [4,5].includes(state.incarico.tipoIncarico))); }
+function editableResult(res){
+  const value=typeof res==="boolean" ? res : res?.data;
+  if(typeof value!=="boolean") throw new Error("Risposta di verifica non valida");
+  return !value;
+}
+async function filterEditableYears(){
+  const version=++yearsCheckVersion;
+  state.mappingReady=false; $("btnManageCategories").disabled=true;
+  const previous=state.year || JSON.parse(localStorage.getItem(LS.year)||"null");
+  const req=buildReq(0);
+  const sel=$("selYear");
+  setOperationEnabled(false);
+  state.year=null; state.years=[];
+  sel.innerHTML='<option value="">Verifica anni…</option>'; sel.disabled=true;
+  hideMsg("editableInfo");
+  const results=readOnlyRole()? [] : await Promise.allSettled(state.allYears.map(async year=>({year, editable:editableResult(await postReq("/api/rendiconto/checkifnoteditable", {...req, rendicontoid:year.value}))})));
+  if(version!==yearsCheckVersion || !state.user) return;
+  const failed=results.some(r=>r.status==="rejected");
+  state.years=results.filter(r=>r.status==="fulfilled" && r.value.editable).map(r=>r.value.year);
+  state.year=state.years.find(y=>previous && String(y.value)===String(previous.value)) || state.years[0] || null;
+  sel.innerHTML="";
+  if(!state.year){ const o=document.createElement("option"); o.value=""; o.textContent=failed?"Verifica non riuscita":"Nessun anno modificabile"; sel.appendChild(o); localStorage.removeItem(LS.year); }
+  else { state.years.forEach(y=>{ const o=document.createElement("option"); o.value=y.value; o.textContent=y.label; sel.appendChild(o); }); sel.value=state.year.value; localStorage.setItem(LS.year,JSON.stringify(state.year)); }
+  sel.disabled=!state.year;
+  setOperationEnabled(!!state.year);
+  if(failed) showMsg("editableInfo","Impossibile verificare alcuni anni. Ricarica per riprovare.","warn");
+  else if(!state.year) showMsg("editableInfo",readOnlyRole()?"Accesso in sola lettura.":"Nessun anno disponibile per l'inserimento.","warn");
+}
 async function checkEditable(){
-  if(!state.year) return;
+  if(!state.year){ setOperationEnabled(false); return; }
   try{
-    const req=buildReq(0); req.rendicontoid=state.year.value;
-    const res=await api("/api/rendiconto/checkifnoteditable",{body:{req}});
-    const blocked = res===true || res?.data===true;
-    const noAccess = state.incarico && ([11,12,13].includes(state.incarico.accessoTipo) || [4,5].includes(state.incarico.tipoIncarico));
-    const dis = blocked||noAccess;
-    $("btnSave").disabled=dis; $("btnSaveDup").disabled=dis; $("btnSendCsv").disabled=dis||state.csvRows.length===0;
-    $("editableInfo").textContent = dis? "⚠️ Anno bloccato o accesso in sola lettura: inserimento disabilitato." : "✅ Anno modificabile.";
-    $("editableInfo").style.color = dis? "var(--err)":"var(--ok)";
-  }catch(e){ $("editableInfo").textContent=""; }
+    const editable=!readOnlyRole() && editableResult(await postReq("/api/rendiconto/checkifnoteditable", {...buildReq(0), rendicontoid:state.year.value}));
+    setOperationEnabled(editable);
+    if(!editable){ await filterEditableYears(); return; }
+  }catch(e){ setOperationEnabled(false); showMsg("editableInfo","Impossibile verificare l'anno. Ricarica per riprovare.","warn"); }
 }
 async function loadContextData(){
-  if(!state.year) return;
+  window.ledgerUpdate?.(); window.cashFlowUpdate?.();
+  $("btnManageCategories").disabled=true; state.mappingReady=false;
+  if(!state.year || !state.user) return;
   hideMsg("ctxMsg");
+  const contextSnapshot=[state.user?.userInfo?.codiceSocio,state.year,state.incarico,state.unita];
   const req=buildReq(0);
+  const contoReq=Object.assign({}, req, {loadAllByZona:false});
   // NOTA: il sito ufficiale invia all=false / all=true (booleani), NON all=0 / all=1.
   // Il server (ASP.NET) rifiuta "0" come bool non valido -> HTTP 400. Per questo usiamo "false".
   const [rConti, rTipiE, rTipiU, rCats] = await Promise.allSettled([
-    api("/api/conto/listbyparams",{body:{req}}),
+    postReq("/api/conto/listbyparams", contoReq),
     api("/api/vocecassa/tipi_entrata?all=false&rendicontoId="+state.year.value,{method:"GET"}),
     api("/api/vocecassa/tipi_uscita?all=false&rendicontoId="+state.year.value,{method:"GET"}),
-    api("/api/vocecassa/categorie",{body:{req}})
+    postReq("/api/vocecassa/categorie", req)
   ]);
+  if(!state.user || state.user.userInfo?.codiceSocio!==contextSnapshot[0] || state.year!==contextSnapshot[1] || state.incarico!==contextSnapshot[2] || state.unita!==contextSnapshot[3])return;
   const errs=[];
   if(rConti.status==="fulfilled"){
     state.conti=(Array.isArray(rConti.value)?rConti.value:[]).filter(c=>c.isdummy!==true && c.isdummy!==1);
     state.conti.sort((a,b)=>String(a.label).localeCompare(String(b.label)));
     fillSelect($("fConto"), state.conti, "— Seleziona conto —");
+    refreshTransferAccounts();
   } else { errs.push("conti: "+rConti.reason.message); }
   if(rTipiE.status==="fulfilled"){ state.tipiE=Array.isArray(rTipiE.value)?rTipiE.value:[]; }
   else { errs.push("tipi entrata: "+rTipiE.reason.message); }
@@ -521,8 +875,10 @@ async function loadContextData(){
   else { errs.push("tipi uscita: "+rTipiU.reason.message); }
   if(rCats.status==="fulfilled"){
     state.categorie=Array.isArray(rCats.value)?rCats.value:[];
-    fillSelect($("fCat"), state.categorie, "— Nessuna —");
+    fillSelect($("fCat"), visibleCategories(), "— Nessuna —");
   } else { errs.push("categorie: "+rCats.reason.message); }
+  state.mappingReady=rTipiE.status==="fulfilled" && rTipiU.status==="fulfilled" && rCats.status==="fulfilled";
+  $("btnManageCategories").disabled=!state.mappingReady;
   refreshTipiSelect();
   // unità nel form (per tesoriere di gruppo)
   const unitaList = state.incarico?.dati?.unita||[];
@@ -533,17 +889,27 @@ async function loadContextData(){
     unitaList.forEach(u=>{ const o=document.createElement("option"); o.value=u.cun+u.prog; o.textContent=(u.cun==="G"?"Gruppo ":"")+u.cun+u.prog+" — "+u.nome; sel.appendChild(o); });
   }
   updatePayloadPreview();
-  if(errs.length) showMsg("ctxMsg","⚠️ Caricamento parziale — "+errs.join(" · "),"err");
+  if(errs.length) showMsg("ctxMsg","Caricamento parziale — "+errs.join(" · "),"err");
 }
+// Visibilità locale per gruppo e unità: non modifica il Tool né le mappature salvate.
+function categoryUnitCode(){const u=state.unita;return u?.cun!=null&&u?.prog!=null?String(u.cun)+String(u.prog):String(state.incarico?.codiceUnita||'');}
+function isUnitCategory(c){const code=categoryUnitCode();return !!code&&!!c?.codiceUnita&&String(c.codiceUnita)===code;}
+function hiddenCategoriesKey(){const i=state.incarico;return 'ab_hide_inherited_categories:'+JSON.stringify([i?.dati?.creg??null,i?.dati?.czona??null,i?.dati?.ord??null,categoryUnitCode()]);}
+function hideInheritedCategories(){return false;}
+function visibleCategories(rows=state.categorie){return rows.filter(c=>!isUnitCategory(c));}
 function fillSelect(sel, arr, placeholder){
   sel.innerHTML="";
   if(placeholder){ const o=document.createElement("option"); o.value=""; o.textContent=placeholder; sel.appendChild(o); }
   arr.forEach(x=>{ const o=document.createElement("option"); o.value=x.value; o.textContent=x.label; sel.appendChild(o); });
 }
+function isScout(x){ return x.voceMinisteroId != null || !!x.gruppoZona; }
+function setVoceMode(mode){ state.voceMode=mode; document.querySelectorAll("#voceToggle button").forEach(b=>b.classList.toggle("on",b.dataset.mode===mode)); refreshTipiSelect(); window.resetManualMapping?.(); }
 function refreshTipiSelect(){
-  const arr = state.tipo==="i"? state.tipiE : state.tipiU;
+  const arr=(state.tipo==="i"?state.tipiE:state.tipiU).filter(x=>x.selezionabile!==false);
+  let choices=arr.filter(x=>state.voceMode==="scout"?isScout(x):!isScout(x));
+  if(state.voceMode==="scout") { const level=state.incarico?.tipoIncarico===1?"z":"g"; const matching=choices.filter(x=>x.gruppoZona===level); if(matching.length) choices=matching; }
   const sel=$("fTipo"); sel.innerHTML='<option value="">— Seleziona tipologia —</option>';
-  arr.forEach(x=>{ const o=document.createElement("option"); o.value=x.value; o.textContent=x.label+(x.codice? " ("+x.codice+")":""); sel.appendChild(o); });
+  choices.forEach(x=>{ const o=document.createElement("option"); o.value=x.value; o.textContent=x.label+(x.codiceVoceMinistero?" ("+x.codiceVoceMinistero+")":""); sel.appendChild(o); });
 }
 
 /* ---------- form operazione ---------- */
@@ -562,7 +928,7 @@ function readForm(){
   }
   const voce = {
     idconto: contoId,
-    data_operazione: dataVal? new Date(dataVal+"T00:00:00").toISOString() : null,
+    data_operazione: dataVal? dataVal+"T00:00:00.000Z" : null,
     descrizione: $("fDesc").value.trim(),
     e_importo: state.tipo==="i"? (isNaN(importo)?null:importo) : null,
     u_importo: state.tipo==="o"? (isNaN(importo)?null:importo) : null,
@@ -582,10 +948,11 @@ function validateForm(voce, contoObj){
   if(!voce.idconto) errs.push("Seleziona un conto.");
   if(!voce.data_operazione) errs.push("Inserisci la data operazione.");
   if(!voce.descrizione) errs.push("Inserisci la descrizione.");
+  if(voce.idcategoria&&!visibleCategories().some(c=>String(c.value)===String(voce.idcategoria)))errs.push("Categoria non disponibile nel contesto attuale.");
   const imp = state.tipo==="i"? voce.e_importo : voce.u_importo;
   const tid = state.tipo==="i"? voce.e_idtipo : voce.u_idtipo;
   if(imp==null||isNaN(imp)) errs.push("Inserisci l'importo.");
-  else if(imp===0) errs.push("L'importo non può essere uguale a 0.");
+  else if(imp<=0) errs.push("L'importo deve essere maggiore di 0.");
   if(!tid) errs.push("Seleziona la tipologia.");
   if(voce.data_operazione && state.year){
     const d=new Date(voce.data_operazione);
@@ -612,25 +979,65 @@ function validateForm(voce, contoObj){
   }
   return errs;
 }
-function updatePayloadPreview(){
-  if(!state.user) return;
-  try{
-    const {voce}=readForm();
-    const payload={req:buildReq(voce.idconto||0), vocecassa:voce};
-    $("payloadPreview").textContent=JSON.stringify(payload,null,2);
-  }catch(e){ $("payloadPreview").textContent="—"; }
+const requiredFieldIds=["fData","fConto","fTipo","fImporto","fDesc"];
+function requiredFieldMissing(id){
+  const value=$(id).value.trim();
+  if(id==="fImporto") return !value || !Number.isFinite(Number(value)) || Number(value)<=0;
+  return !value;
+}
+function markRequiredField(id,invalid){
+  const el=$(id); el.classList.toggle("field-invalid",invalid);
+  if(invalid) el.setAttribute("aria-invalid","true"); else el.removeAttribute("aria-invalid");
+}
+function clearCorrectedFieldErrors(){ requiredFieldIds.forEach(id=>{if($(id).classList.contains("field-invalid") && !requiredFieldMissing(id)) markRequiredField(id,false);}); }
+function clearFieldErrors(){ requiredFieldIds.forEach(id=>markRequiredField(id,false)); }
+requiredFieldIds.forEach(id=>{ ["input","change"].forEach(event=>$(id).addEventListener(event,clearCorrectedFieldErrors)); });
+function updatePayloadPreview(){ $("noteCount").textContent=$("fNote").value.length+"/150"; window.updateDescriptionSaveState?.(); }
+let operationSaving=false;
+const transferAccounts=()=>state.conti.filter(c=>Number.isSafeInteger(Number(c.value))&&Number(c.value)>0&&(c.assigned===true||c.assigned===1)&&(c.isdummy===false||c.isdummy===0));
+function transferLockKey(){const i=state.incarico,u=state.unita;return 'ab_transfer_uncertain:'+JSON.stringify([state.user?.userInfo?.codiceSocio,state.year?.value,i?.tipoIncarico,i?.accessoTipo,i?.dati?.creg,i?.dati?.czona,i?.dati?.ord,i?.codiceUnita,u?.cun,u?.prog]);}
+function refreshTransferAccounts(){const sel=$("fFrom"),old=sel.value;fillSelect(sel,transferAccounts(),"— Seleziona conto —");sel.value=old;try{$("transferLock").classList.toggle("hidden",localStorage.getItem(transferLockKey())!=="1");}catch(e){$("transferLock").classList.remove("hidden");}}
+$("transferVerified").onclick=()=>{try{localStorage.removeItem(transferLockKey());refreshTransferAccounts();}catch(e){showMsg("saveMsg","Impossibile aggiornare lo stato di sicurezza.","err");}};
+["fFrom","fTransferAmount"].forEach(id=>["input","change"].forEach(event=>$(id).addEventListener(event,()=>{if($(id).value.trim()&&(id!=="fTransferAmount"||Number($(id).value)>0))markRequiredField(id,false);})));
+function transferReq(){const e=state.user,t=state.incarico,o=state.unita;if(t){const req={rendicontoid:state.year?.value,filterbydate:true,codicesocio:e?.userInfo?.codiceSocio,creg:t?.dati?.creg,czona:t?.dati?.czona,ord:t?.dati?.ord,contoid:0,tipoIncaricoMain:e?.userInfo?.tipoIncarico,tipoIncarico:t?.tipoIncarico,accessoTipo:t?.accessoTipo,gruppozona_nome:t?.dati?.nome,codiceUnita:t?.codiceUnita||null,unita_nome:getNomeUnitaByIncarico(t)};if(o){req.codiceUnita=o.cun+o.prog;req.unita_nome=o.nome;}return req;}return {rendicontoid:state.year?.value,filterbydate:true,codicesocio:e?.userInfo?.codiceSocio,creg:null,czona:0,ord:0,contoid:0};}
+async function saveTransfer(duplicateAfter){
+  hideMsg("saveMsg");const from=$("fFrom").value,to=$("fConto").value,date=$("fData").value,amount=Number($("fTransferAmount").value),note=$("fTransferNote").value.trim(),accounts=transferAccounts();const source=accounts.find(c=>String(c.value)===from),dest=accounts.find(c=>String(c.value)===to);const errs=[];
+  for(const [id,bad] of [["fData",!date],["fConto",!dest],["fFrom",!source||from===to],["fTransferAmount",!Number.isFinite(amount)||amount<=0]])markRequiredField(id,bad);
+  if(!state.user||!state.year||readOnlyRole()||$("btnBankImport").disabled)errs.push("Operazione non consentita nel contesto corrente.");
+  if(!date)errs.push("Inserisci la data.");if(!dest)errs.push("Seleziona un conto di destinazione abilitato.");if(!source)errs.push("Seleziona un conto di partenza abilitato.");if(source&&dest&&from===to)errs.push("I conti di partenza e destinazione devono essere diversi.");if(!Number.isFinite(amount)||amount<=0)errs.push("Inserisci un importo maggiore di zero.");
+  if(date){const d=date.slice(0,10),start=state.year?.start?.slice(0,10),end=state.year?.end?.slice(0,10);if(start&&d<start||end&&d>end)errs.push("Data fuori dall’anno selezionato.");for(const c of [source,dest])if(c&&(c.data_inizio_attivita&&d<c.data_inizio_attivita.slice(0,10)||c.data_fine_attivita&&d>c.data_fine_attivita.slice(0,10)))errs.push("Data fuori dal periodo di attività di un conto.");}
+  if(errs.length){showMsg("saveMsg",errs.join(" "),"err");return false;}
+  const lock=transferLockKey();try{if(localStorage.getItem(lock)==="1"){refreshTransferAccounts();showMsg("saveMsg","Verifica sul Tool il precedente giroconto prima di riprovare.","err");return false;}localStorage.setItem(lock,"1");}catch(e){showMsg("saveMsg","Impossibile registrare lo stato di sicurezza: giroconto non inviato.","err");return false;}
+  operationSaving=true;$("btnSave").disabled=true;$("btnSaveDup").disabled=true;$("tipoToggle").querySelectorAll("button").forEach(b=>b.disabled=true);
+  try{const result=await api("/api/conto/saveGiroconto",{body:{req:transferReq(),giroconto:{dataEffettuazione:date+"T00:00:00.000Z",fromContoId:Number(from),toContoId:Number(to),importo:amount,note}}});if(typeof result==="string"||result==null||result===false||result?.success===false||result?.ok===false)throw Error("Esito non confermato");localStorage.removeItem(lock);$("fTransferAmount").value="";if(!duplicateAfter)$("fTransferNote").value="";showMsg("saveMsg","Giroconto salvato sul Tool Bilancio.","ok",3000);return true;
+  }catch(e){showMsg("saveMsg","Esito del giroconto non confermato. Verifica sul Tool prima di riprovare.","err");return false;}
+  finally{operationSaving=false;$("btnSave").disabled=readOnlyRole()||!state.user||$("btnBankImport").disabled;$("btnSaveDup").disabled=$("btnSave").disabled;$("tipoToggle").querySelectorAll("button").forEach(b=>b.disabled=false);refreshTransferAccounts();}
 }
 async function saveOperation(duplicateAfter=false){
+  if(operationSaving)return false;
+  if(state.tipo==="g")return saveTransfer(duplicateAfter);
   hideMsg("saveMsg");
   const {voce, contoObj}=readForm();
+  requiredFieldIds.forEach(id=>markRequiredField(id,requiredFieldMissing(id)));
   const errs=validateForm(voce, contoObj);
-  if(errs.length){ showMsg("saveMsg","⚠️ "+errs.join(" "),"err"); return false; }
-  $("btnSave").disabled=true;
+  if(errs.length){ showMsg("saveMsg",""+errs.join(" "),"err"); return false; }
+  const receiptSnapshot=window.receiptSnapshot?.();
+  if(receiptSnapshot&&voce.note.length+(voce.note?3:0)+4>150){showMsg("saveMsg","Note troppo lunghe: lascia spazio per il codice ricevuta.","err");return false;}
+  if(receiptSnapshot&&!window.receiptCanSave?.()){showMsg("saveMsg","Condividi, scarica o rimuovi prima la ricevuta precedente.","err");return false;}
+  operationSaving=true; $("btnSave").disabled=true; $("btnSaveDup").disabled=true;
+  let sent=false;
   try{
     const req=buildReq(voce.idconto);
+    if(receiptSnapshot){
+      const code=await window.receiptNextCode(req);
+      const note=[voce.note,code].filter(Boolean).join(' — ');
+      if(note.length>150){showMsg("saveMsg","Note troppo lunghe: lascia spazio per il codice ricevuta.","err");return false;}
+      voce.note=note;
+    }
+    sent=true;
     const res=await api("/api/vocecassa/save",{body:{req, vocecassa:voce}});
-    if(typeof res==="string"){ showMsg("saveMsg","❌ "+res,"err"); return false; }
-    showMsg("saveMsg","✅ Operazione inserita: "+voce.descrizione+" — "+fmtEUR(state.tipo==="i"?voce.e_importo:voce.u_importo),"ok");
+    if(typeof res==="string"){ showMsg("saveMsg",""+res,"err"); return false; }
+    showMsg("saveMsg",receiptSnapshot?"Operazione salvata sul Tool, apertura condivisione ricevuta":"Operazione inserita: "+voce.descrizione+" — "+fmtEUR(state.tipo==="i"?voce.e_importo:voce.u_importo),"ok",receiptSnapshot?2500:3000);
     pushHistory({data:voce.data_operazione, descrizione:voce.descrizione, tipo:state.tipo, importo:state.tipo==="i"?voce.e_importo:voce.u_importo, conto:voce.conto, ok:true});
     if(!duplicateAfter){
       $("fDesc").value=""; $("fImporto").value=""; $("fNote").value="";
@@ -638,12 +1045,13 @@ async function saveOperation(duplicateAfter=false){
       $("fDesc").value=""; $("fImporto").value="";
     }
     updatePayloadPreview();
+    try{ window.receiptAfterSave?.(receiptSnapshot,voce); }catch(error){ showMsg("saveMsg","Operazione salvata, ma impossibile preparare la ricevuta. Non salvare di nuovo l’operazione.","err"); }
     return true;
   }catch(err){
-    showMsg("saveMsg","❌ Errore: "+err.message,"err");
+    showMsg("saveMsg",sent?"Esito del salvataggio incerto. Verifica sul Tool prima di riprovare.":"Errore: "+err.message,"err");
     pushHistory({data:voce.data_operazione, descrizione:voce.descrizione, tipo:state.tipo, importo:state.tipo==="i"?voce.e_importo:voce.u_importo, conto:voce.conto, ok:false, error:err.message});
     return false;
-  }finally{ $("btnSave").disabled=false; }
+  }finally{ operationSaving=false; $("btnSave").disabled=false; $("btnSaveDup").disabled=false; }
 }
 function pushHistory(h){
   let hist=JSON.parse(localStorage.getItem(LS.hist)||"[]");
@@ -653,6 +1061,8 @@ function pushHistory(h){
 }
 
 /* ---------- modelli ---------- */
+let editingTemplate=null;
+function cancelTemplateEdit(){ editingTemplate=null; $("editScreen").classList.add("hidden"); $("appCard").querySelector(":scope > .operation-inner").inert=false; }
 function getTemplates(){ return JSON.parse(localStorage.getItem(LS.tpl)||"[]"); }
 function saveTemplates(t){ localStorage.setItem(LS.tpl, JSON.stringify(t)); }
 function renderTemplates(){
@@ -660,241 +1070,149 @@ function renderTemplates(){
   $("tplEmpty").style.display=tpls.length? "none":"block";
   tpls.forEach((t,i)=>{
     const div=document.createElement("div"); div.className="tpl";
-    div.innerHTML="<div><b>"+esc(t.name)+"</b><br><span>"+esc(t.contoLabel||"")+" · "+(t.tipo==="i"?"Entrata":"Uscita")+" · "+esc(t.tipoLabel||"")+(t.descrizione? " · "+esc(t.descrizione):"")+"</span></div>";
-    const btns=document.createElement("div"); btns.className="row";
+    div.innerHTML="<div class=\"tpl-info\"><b>"+esc(t.name)+"</b><br><span>"+esc(t.contoLabel||"")+" · "+(t.tipo==="i"?"Entrata":"Uscita")+" · "+esc(t.tipoLabel||"")+(t.descrizione? " · "+esc(t.descrizione):"")+"</span></div>";
+    const btns=document.createElement("div"); btns.className="tpl-actions";
     const bUse=document.createElement("button"); bUse.className="btn small"; bUse.textContent="Usa";
     bUse.onclick=()=>applyTemplate(t);
-    const bDel=document.createElement("button"); bDel.className="btn danger small"; bDel.textContent="✕";
-    bDel.onclick=()=>{ const a=getTemplates(); a.splice(i,1); saveTemplates(a); renderTemplates(); };
-    btns.append(bUse,bDel); div.appendChild(btns); wrap.appendChild(div);
+    const bEdit=document.createElement("button"); bEdit.className="btn small"; bEdit.textContent="Modifica";
+    bEdit.onclick=()=>openTemplateEdit(t,i);
+    const bDel=document.createElement("button"); bDel.className="btn danger small tpl-delete"; bDel.textContent="Elimina";
+    bDel.onclick=()=>{ const a=getTemplates(); if(JSON.stringify(a[i])!==JSON.stringify(t)){ renderTemplates(); showMsg("saveMsg","Elenco dei modelli aggiornato: riprova.","warn"); return; } a.splice(i,1); saveTemplates(a); renderTemplates(); };
+    btns.append(bUse,bEdit,bDel); div.appendChild(btns); wrap.appendChild(div);
   });
 }
 function applyTemplate(t){
-  switchTab("nuova");
+  navigateTab("nuova");
   $("fConto").value=t.idconto??"";
   setTipo(t.tipo);
+  const item=(state.tipo==="i"?state.tipiE:state.tipiU).find(x=>String(x.value)===String(t.idtipo));
+  if(item) setVoceMode(isScout(item)?"scout":"ministero");
   $("fTipo").value=t.idtipo??"";
+  if(t.data_operazione) $("fData").value=t.data_operazione;
+  if(t.importo!=null) $("fImporto").value=t.importo;
   $("fDesc").value=t.descrizione||"";
   $("fCat").value=t.idcategoria??"";
   $("fNote").value=t.note||"";
-  if(t.unita_codice) $("fUnita").value=t.unita_codice;
-  updatePayloadPreview();
-  showMsg("saveMsg","⭐ Modello '"+t.name+"' applicato. Inserisci data e importo.","ok");
+  $("fUnita").value=t.unita_codice||"";
+  updatePayloadPreview(); clearCorrectedFieldErrors();
+  const hiddenCategory=t.idcategoria&&!visibleCategories().some(c=>String(c.value)===String(t.idcategoria));
+  showMsg("saveMsg",hiddenCategory?"Modello applicato senza categoria: la categoria salvata è nascosta o non disponibile. Controlla la selezione.":"Modello '"+t.name+"' applicato. Controlla data e importo.",hiddenCategory?"warn":"ok");
 }
 function saveCurrentAsTemplate(){
   const {voce, contoObj, tipoObj}=readForm();
-  if(!voce.idconto||!(state.tipo==="i"?voce.e_idtipo:voce.u_idtipo)){ showMsg("saveMsg","⚠️ Seleziona almeno conto e tipologia per salvare il modello.","err"); return; }
+  if(!voce.idconto||!(state.tipo==="i"?voce.e_idtipo:voce.u_idtipo)){ ["fConto","fTipo"].forEach(id=>markRequiredField(id,requiredFieldMissing(id))); showMsg("saveMsg","Seleziona almeno conto e tipologia per salvare il modello.","err"); return; }
   const name=prompt("Nome del modello:", (contoObj?.label||"Operazione")+" — "+(tipoObj?.label||""));
-  if(!name) return;
+  if(name===null || !name.trim()) return;
   const tpls=getTemplates();
-  tpls.unshift({name, idconto:voce.idconto, contoLabel:contoObj?.label, tipo:state.tipo, idtipo:state.tipo==="i"?voce.e_idtipo:voce.u_idtipo, tipoLabel:tipoObj?.label, descrizione:voce.descrizione, idcategoria:voce.idcategoria, note:voce.note, unita_codice:voce.unita_codice});
+  tpls.unshift({name:name.trim(), idconto:voce.idconto, contoLabel:contoObj?.label, tipo:state.tipo, idtipo:state.tipo==="i"?voce.e_idtipo:voce.u_idtipo, tipoLabel:tipoObj?.label, descrizione:voce.descrizione, idcategoria:voce.idcategoria, note:voce.note, unita_codice:voce.unita_codice});
   saveTemplates(tpls); renderTemplates();
-  showMsg("saveMsg","⭐ Modello '"+name+"' salvato.","ok");
-}
-
-/* ---------- CSV massivo ---------- */
-function parseCSV(text){
-  const lines=text.split(/\r?\n/).filter(l=>l.trim()!=="");
-  if(lines.length<2) return {rows:[], error:"Il CSV deve avere intestazione + almeno una riga."};
-  const delim = lines[0].includes(";")? ";" : ",";
-  const headers=lines[0].split(delim).map(h=>h.trim().toLowerCase().replace(/^\uFEFF/,""));
-  const rows=[];
-  for(let i=1;i<lines.length;i++){
-    const cells=lines[i].split(delim).map(c=>c.trim());
-    const obj={};
-    headers.forEach((h,j)=>obj[h]=cells[j]??"");
-    rows.push(obj);
-  }
-  return {rows};
-}
-function resolveConto(val){
-  if(val==null||val==="") return null;
-  const s=String(val).trim();
-  let c=state.conti.find(x=>String(x.value)===s);
-  if(c) return c;
-  c=state.conti.find(x=>String(x.label).toLowerCase()===s.toLowerCase());
-  return c||null;
-}
-function resolveTipo(val, tipo){
-  if(val==null||val==="") return null;
-  const s=String(val).trim();
-  const arr=tipo==="i"?state.tipiE:state.tipiU;
-  let t=arr.find(x=>String(x.value)===s);
-  if(t) return t;
-  t=arr.find(x=>String(x.label).toLowerCase()===s.toLowerCase());
-  if(t) return t;
-  t=arr.find(x=>String(x.codice||"").toLowerCase()===s.toLowerCase());
-  return t||null;
-}
-function resolveCategoria(val){
-  if(val==null||val==="") return null;
-  const s=String(val).trim();
-  return state.categorie.find(x=>String(x.value)===s||String(x.label).toLowerCase()===s.toLowerCase())||null;
-}
-function buildVoceFromRow(r){
-  const tipoRaw=String(r.tipo||"").trim().toLowerCase();
-  const tipo=(tipoRaw==="u"||tipoRaw==="uscita"||tipoRaw==="o")? "o":"i";
-  const conto=resolveConto(r.conto);
-  const tipoObj=resolveTipo(r.tipologia, tipo);
-  const cat=resolveCategoria(r.categoria);
-  const d=parseITDate(r.data||"");
-  const importo=parseFloat(String(r.importo||"").replace(",","."));
-  const voce={
-    idconto: conto? conto.value:null,
-    data_operazione: d? d.toISOString():null,
-    descrizione: String(r.descrizione||"").trim(),
-    e_importo: tipo==="i"? (isNaN(importo)?null:importo):null,
-    u_importo: tipo==="o"? (isNaN(importo)?null:importo):null,
-    e_idtipo: tipo==="i"&&tipoObj? tipoObj.value:null,
-    u_idtipo: tipo==="o"&&tipoObj? tipoObj.value:null,
-    e_descrizionetipo: tipo==="i"&&tipoObj? tipoObj.label:null,
-    u_descrizionetipo: tipo==="o"&&tipoObj? tipoObj.label:null,
-    conto: conto? conto.label:null,
-    idcategoria: cat? cat.value:null,
-    note: String(r.note||"").trim().slice(0,150),
-    unita_codice: null, unita_nome: null
-  };
-  const errs=[];
-  if(!conto) errs.push("conto non trovato: '"+(r.conto||"")+"'");
-  if(!d) errs.push("data non valida: '"+(r.data||"")+"'");
-  if(!voce.descrizione) errs.push("descrizione mancante");
-  if(isNaN(importo)||importo===0) errs.push("importo non valido");
-  if(!tipoObj) errs.push("tipologia non trovata: '"+(r.tipologia||"")+"'");
-  return {voce, tipo, conto, tipoObj, errs};
-}
-function previewCSV(){
-  hideMsg("saveMsg");
-  const {rows, error}=parseCSV($("csvText").value);
-  if(error){ $("csvPreview").innerHTML='<div class="msg err" style="display:block">'+esc(error)+'</div>'; state.csvRows=[]; $("btnSendCsv").disabled=true; return; }
-  state.csvRows=rows.map((r,i)=>Object.assign({__i:i+1}, buildVoceFromRow(r)));
-  let html='<table><thead><tr><th>#</th><th>Data</th><th>Descrizione</th><th>Tipo</th><th>Importo</th><th>Conto</th><th>Tipologia</th><th>Stato</th></tr></thead><tbody>';
-  state.csvRows.forEach(x=>{
-    const ok=x.errs.length===0;
-    html+="<tr><td>"+x.__i+"</td><td>"+esc(x.voce.data_operazione?fmtDateIT(x.voce.data_operazione):"—")+"</td><td>"+esc(x.voce.descrizione||"—")+"</td><td><span class='pill "+(x.tipo==="i"?"e":"u")+"'>"+(x.tipo==="i"?"Entrata":"Uscita")+"</span></td><td>"+fmtEUR(x.tipo==="i"?x.voce.e_importo:x.voce.u_importo)+"</td><td>"+esc(x.voce.conto||"—")+"</td><td>"+esc(x.tipo==="i"?x.voce.e_descrizionetipo:x.voce.u_descrizionetipo||"—")+"</td><td>"+(ok?'<span class="pill ok">OK</span>':'<span class="pill ko" title="'+esc(x.errs.join("; "))+'">Errori</span>')+"</td></tr>";
-    if(!ok) html+="<tr><td></td><td colspan='7' class='muted'>⚠️ "+esc(x.errs.join(" · "))+"</td></tr>";
-  });
-  html+="</tbody></table>";
-  $("csvPreview").innerHTML=html;
-  const valid=state.csvRows.filter(x=>x.errs.length===0).length;
-  $("btnSendCsv").disabled = valid===0 || state.csvSending;
-  $("btnSendCsv").textContent="🚀 Invia "+valid+" operazioni valide";
-}
-async function sendCSV(){
-  if(state.csvSending) return;
-  const valid=state.csvRows.filter(x=>x.errs.length===0);
-  if(!valid.length) return;
-  if(!confirm("Inviare "+valid.length+" operazioni su bilancio.agesci.it?")) return;
-  state.csvSending=true; $("btnSendCsv").disabled=true;
-  const log=$("csvLog"); log.classList.remove("hidden"); log.innerHTML="";
-  $("csvProgressWrap").classList.remove("hidden");
-  let ok=0, ko=0;
-  for(let n=0;n<valid.length;n++){
-    const x=valid[n];
-    $("csvProgress").style.width=Math.round((n/valid.length)*100)+"%";
-    log.innerHTML+='<span class="info">['+(n+1)+"/"+valid.length+"] "+esc(x.voce.descrizione)+" …</span>\n";
-    log.scrollTop=log.scrollHeight;
-    try{
-      const req=buildReq(x.voce.idconto);
-      const res=await api("/api/vocecassa/save",{body:{req, vocecassa:x.voce}});
-      if(typeof res==="string") throw new Error(res);
-      ok++; log.innerHTML+='<span class="ok">  ✅ OK</span>\n';
-      pushHistory({data:x.voce.data_operazione, descrizione:x.voce.descrizione, tipo:x.tipo, importo:x.tipo==="i"?x.voce.e_importo:x.voce.u_importo, conto:x.voce.conto, ok:true});
-    }catch(err){
-      ko++; log.innerHTML+='<span class="ko">  ❌ '+esc(err.message)+'</span>\n';
-      pushHistory({data:x.voce.data_operazione, descrizione:x.voce.descrizione, tipo:x.tipo, importo:x.tipo==="i"?x.voce.e_importo:x.voce.u_importo, conto:x.voce.conto, ok:false, error:err.message});
-    }
-    log.scrollTop=log.scrollHeight;
-    await sleep(350);
-  }
-  $("csvProgress").style.width="100%";
-  log.innerHTML+='<span class="info">\nFatto: '+ok+' OK, '+ko+' errori.</span>\n';
-  state.csvSending=false; $("btnSendCsv").disabled=false;
-  loadRecent();
-}
-
-/* ---------- recenti ---------- */
-async function loadRecent(){
-  const wrap=$("recentWrap");
-  wrap.innerHTML='<p class="muted">Caricamento…</p>';
-  try{
-    const req=buildReq(0); req.loadMovimentiGroupedRF=true;
-    const rows=await api("/api/vocecassa/listbyparams",{body:{req}});
-    const arr=Array.isArray(rows)?rows:[];
-    if(!arr.length){ wrap.innerHTML='<p class="muted">Nessuna operazione per questo contesto.</p>'; return; }
-    const sorted=[...arr].sort((a,b)=>new Date(b.data_operazione)-new Date(a.data_operazione)).slice(0,30);
-    let html='<table><thead><tr><th>Data</th><th>Descrizione</th><th>Entrata</th><th>Uscita</th><th>Tipologia</th><th>Saldo</th><th>Azioni</th></tr></thead><tbody>';
-    sorted.forEach(r=>{
-      html+="<tr><td>"+fmtDateIT(r.data_operazione)+"</td><td>"+esc(r.descrizione||"")+(r.unitaFullName? "<br><span class='muted'>"+esc(r.unitaFullName)+"</span>":"")+"</td><td>"+(r.e_importo?fmtEUR(r.e_importo):"—")+"</td><td>"+(r.u_importo?fmtEUR(r.u_importo):"—")+"</td><td>"+esc(r.e_descrizionetipo||r.u_descrizionetipo||"—")+"</td><td>"+(r.saldo!=null?fmtEUR(r.saldo):"—")+"</td><td><button class='btn ghost small' data-dup='"+r.id+"'>⧉ Duplica</button> <button class='btn danger small' data-del='"+r.id+"' data-conto='"+(r.idconto||0)+"'>🗑</button></td></tr>";
-    });
-    html+="</tbody></table><p class='muted'>Mostrate "+sorted.length+" di "+arr.length+" operazioni.</p>";
-    wrap.innerHTML=html;
-    wrap.querySelectorAll("[data-dup]").forEach(b=>b.onclick=async()=>{
-      if(!confirm("Duplicare questa operazione?")) return;
-      try{
-        const req2=buildReq(0);
-        const res=await api("/api/vocecassa/duplicate",{body:{req:req2, voceCassaToDuplicateId:Number(b.dataset.dup)}});
-        if(typeof res==="string") throw new Error(res);
-        alert("✅ Operazione duplicata."); loadRecent();
-      }catch(e){ alert("❌ "+e.message); }
-    });
-    wrap.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
-      if(!confirm("Eliminare questa operazione? Azione irreversibile.")) return;
-      try{
-        const req2=buildReq(Number(b.dataset.conto));
-        const res=await api("/api/vocecassa/delete",{body:{req:req2, voceCassaToDeleteId:Number(b.dataset.del)}});
-        if(typeof res==="string") throw new Error(res);
-        alert("✅ Operazione eliminata."); loadRecent();
-      }catch(e){ alert("❌ "+e.message); }
-    });
-  }catch(err){ wrap.innerHTML='<div class="msg err" style="display:block">Errore: '+esc(err.message)+'</div>'; }
+  showMsg("saveMsg","Modello '"+name.trim()+"' salvato.","ok");
 }
 
 /* ---------- tabs / tipo ---------- */
 function switchTab(name){
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===name));
-  ["nuova","modelli","massivo","recenti"].forEach(t=>$("tab-"+t).classList.toggle("hidden", t!==name));
-  if(name==="recenti") loadRecent();
+  ["nuova","modelli"].forEach(t=>$("tab-"+t).classList.toggle("hidden", t!==name));
+  $("saveActions").classList.toggle("hidden",name!=="nuova");
 }
 function setTipo(t){
   state.tipo=t;
+  $("tab-nuova").classList.toggle("transfer-mode",t==="g"); $("fContoLabel").textContent=t==="g"?"Verso il conto *":"Conto *"; $("btnSaveTpl").disabled=t==="g"; if(t==="g")refreshTransferAccounts();clearFieldErrors();
   document.querySelectorAll("#tipoToggle button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
-  refreshTipiSelect();
+  if(t!=="g"){refreshTipiSelect(); window.resetManualMapping?.(); window.refreshDescriptionChoices?.();}
   updatePayloadPreview();
 }
 
 /* ---------- events ---------- */
 $("btnLogin").onclick=doLogin;
+$("firstName").value=localStorage.getItem(LS.firstName)||""; $("lastName").value=localStorage.getItem(LS.lastName)||"";
+$("showPassword").onclick=()=>{ const el=$("password"), show=el.type==="password"; el.type=show?"text":"password"; $("showPassword").textContent=show?"Nascondi":"Mostra"; $("showPassword").setAttribute("aria-label",show?"Nascondi password":"Mostra password"); $("showPassword").setAttribute("aria-pressed",String(show)); };
+function applyTheme(dark){ document.documentElement.classList.toggle("dark-mode",dark); $("darkToggle").checked=dark; $("darkToggle").setAttribute("aria-label",dark?"Disattiva modalità scura":"Attiva modalità scura"); document.querySelector('meta[name="theme-color"]').content=dark?"#0f1016":"#f4f5f8"; }
+const systemTheme=window.matchMedia("(prefers-color-scheme: dark)");
+const savedTheme=localStorage.getItem(LS.theme);
+applyTheme(savedTheme!=="light");
+if(systemTheme.addEventListener) systemTheme.addEventListener("change", e=>{ if(!localStorage.getItem(LS.theme)) applyTheme(true); });
+else if(systemTheme.addListener) systemTheme.addListener(e=>{ if(!localStorage.getItem(LS.theme)) applyTheme(true); });
+$("darkToggle").onchange=e=>{ localStorage.setItem(LS.theme,e.target.checked?"dark":"light"); applyTheme(e.target.checked); };
+// La cronologia rappresenta le schermate interne, così anche il tasto/gesto indietro di sistema funziona.
+function newNavSession(){ return Date.now().toString(36)+Math.random().toString(36).slice(2); }
+let navSession=newNavSession();
+function invalidateNavigation(){
+  if(navEntry()){ const updated={...history.state}; delete updated.abaNavigation; history.replaceState(updated,""); }
+  navSession=newNavSession();
+}
+function navEntry(){ const n=history.state?.abaNavigation; return n?.session===navSession?n:null; }
+function pushView(view){ history.pushState({...history.state,abaNavigation:{session:navSession,view}},""); }
+function closeOperation(){ window.closeMobileDescriptionPicker?.(); window.receiptClear?.(); cancelTemplateEdit(); $("appCard").classList.add("hidden"); document.querySelector(".wrap").inert=false; $("btnAdd").setAttribute("aria-expanded","false"); document.body.classList.remove("modal-open","keyboard-open"); if(state.user) $("btnAdd").focus({preventScroll:true}); }
+let operationViewportHeight=0;
+function showOperation(resetDate){ operationViewportHeight=window.visualViewport?.height || window.innerHeight; document.querySelector(".wrap").inert=true; $("appCard").classList.remove("hidden"); $("btnAdd").setAttribute("aria-expanded","true"); document.body.classList.add("modal-open"); if(resetDate){ $("fData").value=isoToInputDate(new Date()); clearFieldErrors(); } }
+function updateKeyboardViewport(){
+  const active=document.activeElement, editing=active && $("appCard").contains(active) && (active.tagName==="INPUT" || active.tagName==="TEXTAREA") && active.type!=="file";
+  const height=window.visualViewport?.height || window.innerHeight;
+  const keyboard=!!(editing && operationViewportHeight-height>120);
+  document.body.classList.toggle("keyboard-open",keyboard);
+  if(keyboard) requestAnimationFrame(()=>{ if(document.body.classList.contains("keyboard-open")) active.scrollIntoView({block:"nearest"}); });
+}
+window.visualViewport?.addEventListener("resize",updateKeyboardViewport);
+$("appCard").addEventListener("focusin",updateKeyboardViewport);
+$("appCard").addEventListener("focusout",()=>setTimeout(updateKeyboardViewport,0));
+function navigateBack(){
+  const current=navEntry();
+  if(current){ history.back(); }
+  else if(!$("appCard").classList.contains("hidden")) closeOperation();
+}
+$("operationBack").onclick=navigateBack;
+$("editBack").onclick=navigateBack;
+function navigateTab(name){
+  const current=navEntry();
+  if(name==="modelli" && current?.view==="nuova") pushView("modelli");
+  else if(name==="nuova" && current?.view==="modelli") history.back();
+  switchTab(name);
+}
+window.addEventListener("popstate",e=>{
+  const entry=e.state?.abaNavigation;
+  if(state.user && entry?.session===navSession && ["nuova","modelli"].includes(entry.view)){
+    if($("appCard").classList.contains("hidden")) showOperation(false);
+    switchTab(entry.view);
+  }else if(!$("appCard").classList.contains("hidden")) closeOperation();
+});
+$("btnAdd").onclick=()=>{ if(!state.user) return; pushView("nuova"); showOperation(true); switchTab("nuova"); $("appCard").focus({preventScroll:true}); };
+$("appCard").addEventListener("keydown",e=>{
+  if(e.key==="Escape" || (e.key==="ArrowLeft" && e.altKey)){ e.preventDefault(); navigateBack(); return; }
+  if(e.key!=="Tab") return;
+  const scope=editingTemplate?$("editScreen"):$("appCard");
+  const items=[...scope.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)')].filter(el=>el.tabIndex>=0 && !el.closest('.hidden') && el.getClientRects().length);
+  if(!items.length) return;
+  if(e.shiftKey && document.activeElement===items[0]){ e.preventDefault(); items[items.length-1].focus(); }
+  else if(!e.shiftKey && document.activeElement===items[items.length-1]){ e.preventDefault(); items[0].focus(); }
+});
+let edgeSwipe=null;
+$("appCard").addEventListener("touchstart",e=>{ const t=e.touches[0]; edgeSwipe=e.touches.length===1 && t.clientX<=24 ? {x:t.clientX,y:t.clientY,active:false}:null; },{passive:true});
+$("appCard").addEventListener("touchmove",e=>{ if(!edgeSwipe || e.touches.length!==1) return; const dx=e.touches[0].clientX-edgeSwipe.x,dy=e.touches[0].clientY-edgeSwipe.y; if(dx>15 && dx>Math.abs(dy)*1.5){ edgeSwipe.active=true; if(e.cancelable) e.preventDefault(); } },{passive:false});
+$("appCard").addEventListener("touchend",e=>{ if(!edgeSwipe) return; const t=e.changedTouches[0], dx=t.clientX-edgeSwipe.x,dy=t.clientY-edgeSwipe.y, active=edgeSwipe.active; edgeSwipe=null; if(active && dx>70 && dx>Math.abs(dy)*1.5) navigateBack(); },{passive:true});
+$("appCard").addEventListener("touchcancel",()=>{edgeSwipe=null;},{passive:true});
+document.querySelectorAll("#voceToggle button").forEach(b=>b.onclick=()=>setVoceMode(b.dataset.mode));
+$("fData").value=isoToInputDate(new Date());
 $("password").addEventListener("keydown",e=>{ if(e.key==="Enter") doLogin(); });
 $("username").addEventListener("keydown",e=>{ if(e.key==="Enter") doLogin(); });
-$("btnLogout").onclick=()=>{ localStorage.removeItem(LS.user); state.user=null; updateConnUI(); };
-$("btnForget").onclick=()=>{ localStorage.removeItem(LS.creds); localStorage.removeItem(LS.user); state.user=null; updateConnUI(); showMsg("loginMsg","🗑 Password salvata dimenticata. Dovrai accedere di nuovo con la password.","warn"); };
-$("btnRefresh").onclick=async()=>{ await loadYears(); await loadContextData(); };
+$("btnLogout").onclick=()=>{
+  localStorage.setItem(LS.loggedOut,"1");
+  localStorage.removeItem(LS.user);
+  state.user=null;
+  updateConnUI();
+  showMsg("loginMsg","Sei uscito. Premi 'Accedi e resta collegato' quando vuoi rientrare.","ok");
+};
+$("btnRefresh").onclick=async()=>{ await loadYears(true); await loadContextData(); };
 $("selYear").onchange=async e=>{ state.year=state.years.find(y=>String(y.value)===e.target.value)||null; if(state.year) localStorage.setItem(LS.year, JSON.stringify(state.year)); await loadContextData(); await checkEditable(); };
-$("selIncarico").onchange=e=>{ const list=state.user?.userInfo?.incarichiSocio||[]; state.incarico=list[Number(e.target.value)]||null; if(state.incarico) localStorage.setItem(LS.incarico, JSON.stringify(state.incarico)); updateUnitaSelect(); loadContextData(); checkEditable(); };
-$("selUnita").onchange=e=>{ const unita=state.incarico?.dati?.unita||[]; state.unita=unita.find(u=>(u.cun+u.prog)===e.target.value)||null; if(state.unita) localStorage.setItem(LS.unita, JSON.stringify(state.unita)); else localStorage.removeItem(LS.unita); loadContextData(); };
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$("selIncarico").onchange=async e=>{ const list=state.user?.userInfo?.incarichiSocio||[]; state.incarico=list[Number(e.target.value)]||null; if(state.incarico) localStorage.setItem(LS.incarico, JSON.stringify(state.incarico)); updateUnitaSelect(); await filterEditableYears(); await loadContextData(); };
+$("selUnita").onchange=async e=>{ const unita=state.incarico?.dati?.unita||[]; state.unita=unita.find(u=>(u.cun+u.prog)===e.target.value)||null; if(state.unita) localStorage.setItem(LS.unita, JSON.stringify(state.unita)); else localStorage.removeItem(LS.unita); await filterEditableYears(); await loadContextData(); };
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>navigateTab(b.dataset.tab));
 document.querySelectorAll("#tipoToggle button").forEach(b=>b.onclick=()=>setTipo(b.dataset.t));
 ["fConto","fData","fImporto","fTipo","fDesc","fCat","fNote","fUnita"].forEach(id=>$(id).addEventListener("input",updatePayloadPreview));
 $("btnSave").onclick=()=>saveOperation(false);
 $("btnSaveDup").onclick=()=>saveOperation(true);
 $("btnSaveTpl").onclick=saveCurrentAsTemplate;
-$("btnClear").onclick=()=>{ ["fDesc","fImporto","fNote"].forEach(id=>$(id).value=""); $("fTipo").value=""; updatePayloadPreview(); };
-$("btnPreviewCsv").onclick=previewCSV;
-$("btnSendCsv").onclick=sendCSV;
-$("btnLoadRecent").onclick=loadRecent;
-$("btnExample").onclick=()=>{
-  $("csvText").value="data;descrizione;tipo;importo;tipologia;conto;categoria;note\n15/03/2026;Quota Lupetti gennaio;E;25;Quote associative;Cassa;;\n20/03/2026;Spesa cancelleria;U;18.50;Materiale cancelleria;Cassa;;\n";
-  previewCSV();
-};
-$("btnTplCsv").onclick=()=>{
-  const blob=new Blob(["data;descrizione;tipo;importo;tipologia;conto;categoria;note\n15/03/2026;Esempio;E;10;Quote associative;Cassa;;\n"],{type:"text/csv"});
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="operazioni_modello.csv"; a.click();
-};
-$("fileCsv").onchange=e=>{
-  const f=e.target.files[0]; if(!f) return;
-  const r=new FileReader(); r.onload=()=>{ $("csvText").value=r.result; previewCSV(); }; r.readAsText(f);
-};
-
+$("btnClear").onclick=()=>{ if(state.tipo==="g"){ $("fFrom").value="";$("fTransferAmount").value="";$("fTransferNote").value="";["fFrom","fTransferAmount"].forEach(id=>markRequiredField(id,false));return; } window.receiptClear?.(); ["fDesc","fImporto","fNote"].forEach(id=>$(id).value=""); $("fTipo").value=""; clearFieldErrors(); updatePayloadPreview(); };
 /* ---------- PWA: service worker + installazione ---------- */
 if("serviceWorker" in navigator){
   window.addEventListener("load", ()=>{
@@ -902,61 +1220,266 @@ if("serviceWorker" in navigator){
   });
 }
 let deferredInstallPrompt = null;
-window.addEventListener("beforeinstallprompt", (e)=>{
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  $("btnInstall").classList.remove("hidden");
-});
-$("btnInstall").addEventListener("click", async ()=>{
-  if(!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  const choice = await deferredInstallPrompt.userChoice;
-  if(choice.outcome==="accepted") $("btnInstall").classList.add("hidden");
-  deferredInstallPrompt = null;
-});
-window.addEventListener("appinstalled", ()=>{ $("btnInstall").classList.add("hidden"); });
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); deferredInstallPrompt=e; });
+function finishOnboarding(){ localStorage.setItem(LS.onboarded,"1"); updateConnUI(); }
+$("btnContinue").onclick=finishOnboarding;
+$("btnInstall").onclick=async()=>{
+  if(deferredInstallPrompt){ const prompt=deferredInstallPrompt; deferredInstallPrompt=null; await prompt.prompt(); const choice=await prompt.userChoice; if(choice.outcome==="accepted") finishOnboarding(); }
+  else { const ios=/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1); showMsg("installHelp",ios?"In Safari tocca Condividi, poi ‘Aggiungi alla schermata Home’. Dopo l'installazione apri l'app dalla schermata Home.":"Nel menu del browser scegli ‘Installa app’ o ‘Aggiungi alla schermata Home’. Se l'opzione non è disponibile, continua nel browser.","ok"); }
+};
+window.addEventListener("appinstalled", finishOnboarding);
 
-/* ---------- rinnovo automatico: controlla la scadenza ogni 30s ---------- */
-setInterval(async ()=>{
-  if(!state.user) return;
-  const ms=msUntilExpiry();
+/* ---------- rinnovo automatico e sincronizzazione tra schede ---------- */
+async function maybeProactiveRefresh(){
+  if(!state.user || autoLoginBlocked || isManualLogout()) return;
+  const ms = msUntilExpiry();
   if(ms===null) return;
-  // Rinnova 2 minuti prima della scadenza (o subito se già scaduto).
-  if(ms<120000){
-    const creds=getSavedCreds();
-    if(creds && !reloginInProgress){
-      const ok=await silentLogin(creds.username, creds.password);
-      if(ok){ updateConnUI(); }
+  // Rinnova 2 minuti prima della scadenza, ma al massimo una volta al minuto.
+  if(ms < 120000 && (Date.now() - lastLoginAt >= 60000)){
+    await ensureFreshToken(false);
+  }
+}
+setInterval(maybeProactiveRefresh, 30000);
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState==="visible") maybeProactiveRefresh();
+});
+window.addEventListener("online", maybeProactiveRefresh);
+window.addEventListener("storage", (e)=>{
+  if(e.key===LS.user){
+    if(e.newValue){
+      try{
+        const parsed=JSON.parse(e.newValue);
+        if(parsed?.accessToken){
+          state.user=parsed;
+          lastLoginAt=Number(parsed._obtainedAt)||Date.now();
+          updateConnUI();
+        }
+      }catch(_){}
+    } else if(!refreshPromise){
+      state.user=null;
+      updateConnUI();
     }
   }
-}, 30000);
+});
+
+/* Modifica del modello: campi, selezioni e stato indipendenti dalla nuova operazione. */
+(function initTemplateEditor(){
+  const form=$("tab-nuova").cloneNode(true); form.id="edit-fields";
+  form.querySelector("#receiptField")?.remove();
+  const combo=form.querySelector(".description-combobox");if(combo){const input=combo.querySelector("#fDesc");input.removeAttribute("role");input.removeAttribute("aria-autocomplete");input.removeAttribute("aria-expanded");input.removeAttribute("aria-controls");input.placeholder="Descrivi l’operazione";combo.replaceWith(input);} form.querySelectorAll(".transfer-only, #tipoToggle button[data-t=g]").forEach(el=>el.remove());
+  form.querySelectorAll("[id]").forEach(el=>{el.id="edit-"+el.id;});
+  form.querySelectorAll("label[for]").forEach(el=>{el.htmlFor="edit-"+el.htmlFor;});
+  const nameField=document.createElement("div"); nameField.className="field";
+  nameField.innerHTML='<label for="edit-name">Nome modello *</label><input id="edit-name" placeholder="Nome modello">';
+  form.prepend(nameField);
+  $("editFormSlot").replaceWith(form);
+  ["edit-fData","edit-fImporto"].forEach(id=>{const field=$(id).closest(".field");field.parentElement.classList.add("edit-single-row");field.remove();});
+  form.querySelector('[for="edit-fDesc"]').textContent="Descrizione";
+  let editTipo="i",editMode="scout", editMarker=null, closing=false;
+  const e=id=>$("edit-"+id);
+  function renderTipo(value=""){
+    const arr=(editTipo==="i"?state.tipiE:state.tipiU).filter(x=>x.selezionabile!==false);
+    let choices=arr.filter(x=>editMode==="scout"?isScout(x):!isScout(x));
+    if(editMode==="scout"){const level=state.incarico?.tipoIncarico===1?"z":"g";const matching=choices.filter(x=>x.gruppoZona===level);if(matching.length) choices=matching;}
+    const sel=e("fTipo"); sel.innerHTML='<option value="">— Seleziona tipologia —</option>';
+    choices.forEach(x=>{const o=document.createElement("option");o.value=x.value;o.textContent=x.label+(x.codiceVoceMinistero?" ("+x.codiceVoceMinistero+")":"");sel.appendChild(o);});
+    sel.value=value;
+  }
+  function updateToggles(){
+    e("tipoToggle").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===editTipo));
+    e("voceToggle").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.mode===editMode));
+  }
+  e("tipoToggle").querySelectorAll("button").forEach(b=>b.onclick=()=>{editTipo=b.dataset.t;updateToggles();renderTipo();});
+  e("voceToggle").querySelectorAll("button").forEach(b=>b.onclick=()=>{editMode=b.dataset.mode;updateToggles();renderTipo();});
+  e("fCat").addEventListener("change",()=>{if(editingTemplate)editingTemplate.categoryTouched=true;});
+  e("fNote").addEventListener("input",()=>{e("noteCount").textContent=e("fNote").value.length+"/150";});
+  ["name","fConto","fTipo"].forEach(id=>e(id).addEventListener("input",()=>{e(id).classList.remove("field-invalid");e(id).removeAttribute("aria-invalid");}));
+  window.openTemplateEdit=(t,index)=>{
+    editingTemplate={index,snapshot:JSON.stringify(t)};
+    for(const id of ["fConto","fCat","fUnita"]){e(id).innerHTML=$(id).innerHTML; e(id).disabled=$(id).disabled;}
+    e("unitaField").classList.toggle("hidden",$("unitaField").classList.contains("hidden"));
+    e("name").value=t.name||"";
+    e("fConto").value=t.idconto??"";e("fCat").value=t.idcategoria??"";e("fUnita").value=t.unita_codice||"";
+    e("fDesc").value=t.descrizione||"";e("fNote").value=t.note||"";e("noteCount").textContent=e("fNote").value.length+"/150";
+    form.querySelectorAll(".field-invalid").forEach(el=>{el.classList.remove("field-invalid");el.removeAttribute("aria-invalid");});
+    editTipo=t.tipo==="o"?"o":"i";
+    const item=(editTipo==="i"?state.tipiE:state.tipiU).find(x=>String(x.value)===String(t.idtipo));
+    editMode=item && !isScout(item)?"ministero":"scout";updateToggles();renderTipo(String(t.idtipo??""));
+    editMarker=Date.now().toString(36)+Math.random().toString(36).slice(2);
+    history.pushState({...history.state,abaEdit:editMarker},"");
+    $("appCard").querySelector(":scope > .operation-inner").inert=true;
+    $("editScreen").classList.remove("hidden"); $("editScreen").focus({preventScroll:true});
+  };
+  window.addEventListener("popstate",()=>{
+    if(editingTemplate && history.state?.abaEdit!==editMarker){cancelTemplateEdit();$("tab-modelli").querySelector(".tpl-actions button")?.focus({preventScroll:true});}
+    closing=false;
+  });
+  $("editSave").onclick=()=>{
+    if(!editingTemplate || closing) return;
+    let invalid=false;
+    for(const id of ["name","fConto","fTipo"]){
+      const el=e(id),bad=!el.value.trim();
+      el.classList.toggle("field-invalid",bad);if(bad){el.setAttribute("aria-invalid","true");invalid=true;}else el.removeAttribute("aria-invalid");
+    }
+    if(invalid){showMsg("saveMsg","Inserisci nome, conto e tipologia.","err");return;}
+    const tpls=getTemplates(), old=tpls[editingTemplate.index];
+    if(JSON.stringify(old)!==editingTemplate.snapshot){showMsg("saveMsg","Il modello è cambiato o è stato eliminato. Torna indietro e riaprilo.","err");return;}
+    const conto=state.conti.find(x=>String(x.value)===e("fConto").value);
+    const tipo=(editTipo==="i"?state.tipiE:state.tipiU).find(x=>String(x.value)===e("fTipo").value);
+    const preservedCategory=old.idcategoria&&!visibleCategories().some(c=>String(c.value)===String(old.idcategoria))&&!editingTemplate.categoryTouched?old.idcategoria:null;
+    tpls[editingTemplate.index]={...old,name:e("name").value.trim(),idconto:Number(e("fConto").value),contoLabel:conto?.label,tipo:editTipo,idtipo:Number(e("fTipo").value),tipoLabel:tipo?.label,descrizione:e("fDesc").value,idcategoria:e("fCat").value?Number(e("fCat").value):preservedCategory,note:e("fNote").value,unita_codice:e("fUnita").value||null};
+    saveTemplates(tpls);renderTemplates();showMsg("saveMsg","Modifiche al modello salvate.","ok");
+    closing=true; if(history.state?.abaEdit===editMarker) history.back(); else cancelTemplateEdit();
+  };
+})();
+
+/* Menu personalizzato: il select originale rimane fonte dei valori e degli eventi. */
+(function initSelectMenus(){
+  const dialog=$("selectDialog"), list=$("selectList"), search=$("selectSearch"), close=$("selectDialogClose");
+  let active=null, marker=null, returning=false;
+  const normalize=text=>text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase();
+  function render(){
+    if(!active) return;
+    const query=normalize(search.value.trim());
+    list.replaceChildren();
+    for(const option of active.options){
+      if(option.hidden || !normalize(option.textContent).includes(query)) continue;
+      const button=document.createElement("button");
+      button.type="button"; button.className="select-option"; button.textContent=option.textContent;
+      button.setAttribute("role","option"); button.setAttribute("aria-selected",String(option.selected));
+      button.disabled=option.disabled || !!option.closest("optgroup:disabled");
+      button.onclick=()=>{
+        if(!active) return;
+        const select=active, changed=select.selectedIndex!==option.index;
+        select.selectedIndex=option.index;
+        if(changed){ select.dispatchEvent(new Event("input",{bubbles:true})); select.dispatchEvent(new Event("change",{bubbles:true})); }
+        dismiss();
+      };
+      list.appendChild(button);
+    }
+    if(!list.children.length){ const empty=document.createElement("p"); empty.className="select-empty"; empty.textContent="Nessuna voce trovata."; list.appendChild(empty); }
+  }
+  function open(select){
+    if(select.disabled || dialog.open) return;
+    active=select;
+    dialog.classList.toggle("context-select",!!select.closest("#ctxCard"));
+    const label=select.labels?.[0] || select.closest(".field")?.querySelector("label");
+    $("selectDialogTitle").textContent=label?.textContent.trim() || "Seleziona una voce";
+    search.value=""; render();
+    marker=Date.now().toString(36)+Math.random().toString(36).slice(2);
+    history.pushState({...history.state,abaSelect:marker},"");
+    dialog.showModal(); close.focus();
+  }
+  function finish(){
+    if(!active) return;
+    const select=active; active=null; marker=null;
+    if(dialog.open) dialog.close();
+    if(select.isConnected && !select.disabled && !select.closest(".hidden")) select.nextElementSibling?.focus({preventScroll:true});
+  }
+  function dismiss(){
+    if(!active || returning) return;
+    if(history.state?.abaSelect===marker){ returning=true; history.back(); }
+    else finish();
+  }
+  window.addEventListener("popstate",()=>{ if(active && history.state?.abaSelect!==marker) finish(); returning=false; });
+  close.addEventListener("click",dismiss);
+  dialog.addEventListener("cancel",e=>{ e.preventDefault(); dismiss(); });
+  dialog.addEventListener("click",e=>{ if(e.target===dialog) dismiss(); });
+  search.addEventListener("input",render);
+  search.addEventListener("keydown",e=>{ if(e.key==="ArrowDown"){ const first=list.querySelector("button:not(:disabled)"); if(first){e.preventDefault();first.focus();} } });
+  list.addEventListener("keydown",e=>{
+    if(e.key!=="ArrowDown" && e.key!=="ArrowUp") return;
+    const options=[...list.querySelectorAll("button:not(:disabled)")], index=options.indexOf(document.activeElement);
+    if(index<0) return;
+    e.preventDefault(); options[Math.max(0,Math.min(options.length-1,index+(e.key==="ArrowDown"?1:-1)))].focus();
+  });
+  if(typeof dialog.showModal!=="function"){ window.registerSelectMenu=()=>{}; return; } // Fallback al selettore nativo.
+  window.registerSelectMenu=select=>{
+    if(select.dataset.customSelect || select.hasAttribute("data-internal-select")) return;
+    select.dataset.customSelect="true";
+    const label=select.labels?.[0] || select.closest(".field")?.querySelector("label");
+    const wrapper=document.createElement("div"), trigger=document.createElement("button");
+    wrapper.className="select-wrapper"; trigger.type="button"; trigger.className="select-trigger";
+    trigger.setAttribute("aria-haspopup","dialog");
+    select.before(wrapper); wrapper.append(select,trigger);
+    const contextSelect=!!select.closest("#ctxCard"), desktopQuery=window.matchMedia("(min-width: 701px)");
+    function syncPresentation(){
+      const native=contextSelect && desktopQuery.matches;
+      if(native){select.removeAttribute("tabindex");select.removeAttribute("aria-hidden");trigger.tabIndex=-1;trigger.setAttribute("aria-hidden","true");}
+      else{select.tabIndex=-1;select.setAttribute("aria-hidden","true");trigger.removeAttribute("tabindex");trigger.removeAttribute("aria-hidden");}
+    }
+    syncPresentation();
+    if(contextSelect)desktopQuery.addEventListener("change",syncPresentation);
+    function sync(){
+      trigger.disabled=select.disabled;
+      trigger.setAttribute("aria-label",(label?.textContent.trim() || "Seleziona")+": "+(select.selectedOptions[0]?.textContent || "nessuna selezione"));
+      if(select.hasAttribute("aria-invalid")) trigger.setAttribute("aria-invalid",select.getAttribute("aria-invalid"));
+      else trigger.removeAttribute("aria-invalid");
+    }
+    new MutationObserver(sync).observe(select,{attributes:true,childList:true,subtree:true,characterData:true});
+    select.addEventListener("input",sync); select.addEventListener("change",sync);
+    trigger.addEventListener("focus",sync);
+    trigger.addEventListener("click",()=>open(select));
+    if(label && label.htmlFor===select.id) label.addEventListener("click",e=>{if(contextSelect && desktopQuery.matches)return;e.preventDefault(); if(!trigger.disabled) trigger.focus();});
+    sync();
+  };
+  document.querySelectorAll("select").forEach(window.registerSelectMenu);
+})();
 
 /* ---------- boot ---------- */
 (async function boot(){
-  if(location.protocol==="file:") $("fileWarn").classList.remove("hidden");
-  else $("fileWarn").classList.add("hidden");
+  if(location.protocol==="file:") showMsg("fileWarn","Apri l'app tramite HTTPS per utilizzare installazione e rinnovo automatico.","warn");
+  else hideMsg("fileWarn");
+  const creds=getSavedCreds();
+  if(creds?.username && !$("username").value) $("username").value=creds.username;
+
+  if(isManualLogout()){
+    localStorage.removeItem(LS.user);
+    state.user=null;
+    updateConnUI();
+    return;
+  }
+
   const hasToken=restoreSession();
   if(hasToken && !isTokenExpired()){
     await initAfterLogin();
-  } else if(hasToken && isTokenExpired()){
-    // Token scaduto mentre l'app era chiusa: prova il rinnovo automatico.
-    const creds=getSavedCreds();
-    if(creds){
-      const ok=await silentLogin(creds.username, creds.password);
-      if(ok){ await initAfterLogin(); return; }
-    }
-    localStorage.removeItem(LS.user); state.user=null; updateConnUI();
-    showMsg("loginMsg","⏰ Il token è scaduto. Fai di nuovo l'accesso per continuare.","warn");
-  } else {
-    // Nessun token: se c'è una password salvata, accedi subito da solo.
-    const creds=getSavedCreds();
-    if(creds){
-      const ok=await silentLogin(creds.username, creds.password);
-      if(ok){ await initAfterLogin(); return; }
-    }
-    updateConnUI();
+    return;
   }
+
+  if(creds){
+    updateConnUI();
+    $("btnLogin").disabled=true;
+    showMsg("loginMsg","Riconnessione automatica in corso…","ok");
+    const ok=await ensureFreshToken(true);
+    $("btnLogin").disabled=false;
+    hideMsg("loginMsg");
+    if(ok){
+      await initAfterLogin();
+      return;
+    }
+    const msg = autoLoginBlocked
+      ? "Rinnovo automatico non riuscito (verifica la password). Fai di nuovo l'accesso."
+      : "Riconnessione automatica non riuscita (controlla la rete o accedi di nuovo).";
+    handleSessionLost(msg, "warn");
+    return;
+  }
+
+  if(hasToken && isTokenExpired()){
+    handleSessionLost("Il token è scaduto. Fai di nuovo l'accesso per continuare.", "warn");
+    return;
+  }
+  updateConnUI();
 })();
 </script>
+<script src="descriptions-store.js?v=2"></script>
+<script src="table-controls.js?v=2"></script>
+<script src="descriptions-ui.js?v=15"></script>
+<script src="mapping.js?v=200"></script>
+<script src="bank-import.js?v=200"></script>
+
+<script src="ledger.js?v=103"></script>
+<script src="receipt.js?v=2"></script>
+<script src="cash-flow-model.js?v=1"></script>
+<script src="cash-flow.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+/* Ordinamento locale delle colonne: non modifica i dati né i totali. */
+(function(){
+'use strict';
+function create({table,columns,onChange}){
+ let sortKey=null,direction=null;const headers=[...table.querySelectorAll('thead tr:last-child th')];
+ function sync(){columns.forEach((col,i)=>{const th=headers[i],button=th?.querySelector('.table-column-trigger');if(!button)return;const selected=sortKey===col.key,ascending=selected&&direction==='ascending';th.setAttribute('aria-sort',selected?direction:'none');button.dataset.direction=selected?direction:'none';const next=ascending?'decrescente':'crescente';button.setAttribute('aria-label',col.label+': ordina '+next+(selected?', attualmente '+(ascending?'crescente':'decrescente'):''));const path=button.querySelector('path');path.setAttribute('d',selected?(ascending?'M5 14l7-7 7 7':'M5 10l7 7 7-7'):'M7 10l5-5 5 5M7 14l5 5 5-5');});}
+ columns.forEach((col,i)=>{const th=headers[i];if(!th)return;const b=document.createElement('button');b.type='button';b.className='table-column-trigger';const title=document.createElement('span');title.textContent=col.label;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2.5');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.append(document.createElementNS('http://www.w3.org/2000/svg','path'));b.append(title,svg);b.onclick=()=>{direction=sortKey===col.key&&direction==='ascending'?'descending':'ascending';sortKey=col.key;sync();onChange();};th.replaceChildren(b);});
+ sync();return {apply(items){if(!sortKey)return items.slice();const col=columns.find(c=>c.key===sortKey),sign=direction==='ascending'?1:-1;return items.map((item,index)=>({item,index})).sort((a,b)=>{const x=col.value(a.item),y=col.value(b.item),empty=v=>v===null||v===undefined||v===''||(typeof v==='number'&&!Number.isFinite(v));if(empty(x)||empty(y))return empty(x)===empty(y)?a.index-b.index:empty(x)?1:-1;const cmp=col.kind==='number'?Number(x)-Number(y):String(x).localeCompare(String(y),'it',{numeric:true,sensitivity:'base'});return cmp*sign||a.index-b.index;}).map(x=>x.item);}};
+}
+window.TableColumnControls={create};
+})();

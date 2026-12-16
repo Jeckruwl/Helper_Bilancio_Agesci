@@ -1,120 +1,54 @@
-# Helper personale per Tool Bilancio AGESCI
+# Helper Bilancio Agesci
 
-Accedi **una sola volta** e poi inserisci le operazioni di Prima Nota senza aprire ogni volta `bilancio.agesci.it`.
+Applicazione personale e non ufficiale per inserire operazioni di Prima Nota su `bilancio.agesci.it`.
 
-## Avvio rapido (2 minuti)
+## Uso
 
-1. Apri `index.html` con un server locale (consigliato) oppure con doppio click:
-   ```bash
-   cd agesci-bilancio-helper
-   python3 -m http.server 8000
-   # poi apri http://localhost:8000
-   ```
-   > Su alcuni browser le chiamate API da `file://` possono essere bloccate: usa il server locale sopra.
-2. Inserisci **username e password di BuonaStrada** → *Accedi e resta collegato*.
-   - La password non viene salvata: resta solo il token di sessione nel browser.
-3. Seleziona **Anno sociale** e **Incarico** (e Unità, se richiesto). Conti, tipologie e categorie si caricano da soli.
-4. Vai su **Nuova operazione**, compila e premi *Salva operazione*.
+Apri l'app su HTTPS oppure avvia un server locale con `python3 -m http.server 8000` e visita `http://localhost:8000`. L'installazione PWA e il service worker richiedono HTTPS o localhost.
 
-## Cosa puoi fare
+Accedi con le credenziali BuonaStrada, seleziona anno e incarico, quindi apri **Aggiungi entrata/uscita**. Sono disponibili modelli salvati nel browser e un selettore per il tema chiaro/scuro. Per modificare un modello, premi **Modifica**, aggiorna i campi nella schermata separata e premi **Salva modifiche**; usa il gesto o tasto indietro per annullare. Data e importo non vengono modificati da questa schermata. I menu di selezione mostrano le voci complete con testo compatto e un campo di ricerca; si chiudono con il pulsante Chiudi, Escape o il tasto indietro del dispositivo. Nella schermata operazione il tasto di sistema, il gesto indietro o il tasto Escape torna alla schermata precedente; le notifiche si chiudono dopo tre secondi o con uno swipe. L'accesso e il salvataggio delle operazioni richiedono una connessione a `bilancio.agesci.it`.
 
-| Funzione | Descrizione |
-|---|---|
-| **Nuova operazione** | Singola operazione Prima Nota (conto, data, entrata/uscita, importo, tipologia, descrizione, categoria, note). Con validazioni come il sito ufficiale e anteprima del payload API. |
-| **Salva e duplica** | Dopo il salvataggio tiene conto/tipologia per la prossima operazione (utile per quote ripetute). |
-| **Modelli ⭐** | Salva le combinazioni frequenti e applicale in un click. Restano in `localStorage`. |
-| **Import massivo CSV 📥** | Più operazioni in sequenza da un CSV, con anteprima, controllo errori e log di invio. |
-| **Operazioni recenti 🕘** | Elenco dal sito ufficiale con **Duplica** ed **Elimina**. |
+Per rinnovare automaticamente la sessione, il nome utente e la password vengono salvati in `localStorage`, sul dispositivo. Usa l'app solo su un dispositivo personale. Per rimuovere le credenziali salvate, elimina i dati del sito o dell'app dal browser; **Esci** interrompe la sessione ma non cancella la password salvata.
 
-## CSV per l'import massivo
+## Mappatura Tipologie
 
-Intestazione obbligatoria, separatore `;` o `,`:
+Dalla dashboard apri **Mappatura Tipologie**. I pulsanti **Grafo entrate** e **Grafo uscite** selezionano due layer separati: ciascuno mostra solo le proprie schede, i collegamenti e le tipologie Scout del relativo verso. Le categorie possono essere presenti in entrambi, con posizioni e collegamenti indipendenti. I pannelli ai lati del grafo contengono tipologie Scout e categorie. Tocca o trascina le voci nel grafo; trascina il punto di una scheda sul punto dell’altra per collegarle, oppure tocca i due punti in successione. Usa la rotellina del mouse, i pulsanti + e − o il gesto con due dita per ingrandire e ridurre il grafo. Trascina lo sfondo per spostarti liberamente, oppure usa **Centra** per ritrovare tutte le schede. Tieni premuto **Shift** e trascina sullo sfondo per selezionare più schede; poi trascina una scheda selezionata per spostarle insieme. Shift e clic su una scheda la aggiunge o rimuove dalla selezione. Un pallino accanto a ogni voce indica il numero di collegamenti. Dalla dashboard, **Gestione categorie** consente di aggiungere, modificare ed eliminare le categorie reali del Tool Bilancio nel contesto selezionato. La cancellazione richiede conferma; le associazioni locali alle categorie eliminate non vengono più applicate. In caso di esito incerto le modifiche vengono bloccate finché non verifichi sul Tool per evitare ripetizioni. Ogni nodo può avere più collegamenti; puoi eliminare una relazione toccando la linea nel grafo o rimuovere il nodo con tutti i suoi collegamenti. Trascina l'etichetta di un nodo per spostarlo. Sul telefono scorri il grafo orizzontalmente.
 
-```csv
-data;descrizione;tipo;importo;tipologia;conto;categoria;note
-15/03/2026;Quota Lupetti gennaio;E;25;Quote associative;Cassa;;
-20/03/2026;Spesa cancelleria;U;18.50;Materiale cancelleria;Cassa;;
-```
+Il pulsante **Esporta** scarica un file JSON con nodi, collegamenti, nomi e identificativi, senza credenziali o dati dell’account. Il file è destinato alla revisione e a una futura integrazione nell’app: esportarlo non rende la mappatura automaticamente condivisa. Verifica le voci non più disponibili prima di usarlo.
 
-- `data`: formato `GG/MM/AAAA`
-- `tipo`: `E`/`Entrata` oppure `U`/`Uscita`
-- `tipologia` e `conto`: puoi scrivere la **label** (es. `Quote associative`, `Cassa`) oppure l'**ID numerico** o il **codice** (es. `C.2`). L'helper li risolve automaticamente.
-- `categoria` e `note`: facoltative.
+Le associazioni sono salvate solo sul dispositivo, separate per socio, anno e contesto (incarico e unità); non vengono condivise con il Tool o con altri dispositivi e si perdono cancellando i dati del browser. Le voci non più disponibili nel contesto non vengono applicate. La mappatura usa solo tipologie Scout e distingue entrate da uscite; le tipologie Ministero non sono incluse nel grafo.
 
-Nell'app c'è il pulsante *Scarica modello CSV* e *Carica esempio*.
+Nell'operazione manuale e nell'import PDF la selezione di una voce con un solo collegamento compila l'altra; con più collegamenti limita le opzioni alle voci collegate. Se non ci sono collegamenti non applica filtri, e la categoria resta facoltativa. Il PDF mostra la categoria su ogni riga: inizialmente viene proposta quando il nome della banca corrisponde esattamente e in modo univoco a una categoria del Tool. I giroconti non usano la mappatura. Controlla sempre tipologia e categoria prima di confermare il caricamento.
 
-## 📲 Installarla come PWA (app sulla home del telefono)
+## Importazione estratto conto
 
-L'app è già una **PWA**: dopo l'installazione si apre come un'app vera (schermo intero, icona sulla home, funziona anche offline per la schermata iniziale).
+Dalla dashboard apri **Carica operazioni da estratto conto** e scegli un PDF con testo selezionabile e il conto di destinazione. È supportato il formato dell'esempio fornito, con colonne Data contabile, Operazione, Contabilizzato, Categoria e Importo; PDF di altre banche, scansioni e file protetti potrebbero non essere riconosciuti. Il PDF viene analizzato localmente, non viene caricato sul server né conservato dall'app.
 
-### Requisito importante: HTTPS (o localhost)
+Per ogni riga modifica la descrizione direttamente e scegli la tipologia di entrata o uscita dal relativo menu. Per un trasferimento seleziona **Giroconto** e scegli l’altro conto abilitato: per un’uscita è la destinazione, per un’entrata è l’origine. La tipologia non è richiesta. Lo specchietto flottante conta le operazioni con tipologia o altro conto assegnato; il link sotto il conto porta alla prima operazione non contabilizzata. La categoria della banca viene proposta solo se il nome coincide in modo univoco; puoi selezionarla o lasciarla vuota. Le righe non contabilizzate dalla banca hanno un bordo rosso e possono essere rimosse dalla lista con una pressione prolungata e conferma, oppure con il pulsante Rimuovi dalla lista; non vengono eliminate dalla banca. Le date fuori dall'anno o dal periodo di attività del conto impediscono l'invio.
 
-Le PWA richiedono un **contesto sicuro**: `https://` oppure `http://localhost`.
-- ✅ Su PC con `http://localhost:8000` puoi già installarla e provarla in Chrome.
-- ✅ Sul telefono serve l'app **online in HTTPS** (es. GitHub Pages, Netlify, Vercel — tutti gratuiti): carica la cartella `agesci-bilancio-helper` su uno di questi servizi e apri l'URL HTTPS dal telefono.
-- ❌ Da `file://` (doppio click sul file) o da un server solo `http://` su rete locale, il browser **non** permetterà l'installazione (manca il contesto sicuro).
+Dopo aver verificato tutte le righe, conferma il caricamento. Ogni operazione ordinaria importata riporta `HelperBA` nel campo note, senza modificare descrizione o categoria. I giroconti sono inviati separatamente come tali e riportano nelle note `HelperBA` e la descrizione (massimo 255 caratteri complessivi). Le operazioni sono inviate una alla volta; in caso di errore o risposta incerta l'invio si ferma, senza ritentare automaticamente. Controlla nel Tool Bilancio quelle già registrate prima di avviare un nuovo import, per evitare duplicati. La bozza con righe, modifiche e stato viene salvata automaticamente nella memoria locale del browser, associata a socio, anno e contesto selezionato; il PDF e le credenziali non fanno parte della bozza. Riaprendo l'app nello stesso browser e contesto viene ripristinata. Usa **Elimina bozza** per cancellarla; la sostituzione con un altro PDF richiede conferma. Se il caricamento era già iniziato, la bozza ripristinata resta bloccata: verifica le operazioni nel Tool prima di eliminarla e iniziare un nuovo estratto. Se il salvataggio locale non è disponibile l'app avvisa e blocca l'invio per proteggere dallo stato incerto. La cancellazione dei dati del browser elimina anche le bozze; chi usa lo stesso dispositivo e profilo browser potrebbe accedervi.
 
-### Come installarla
+Il lettore PDF usa PDF.js 4.10.38 (licenza Apache 2.0, `vendor/pdfjs/LICENSE`).
 
-**Android (Chrome):**
-1. Apri l'URL HTTPS (o `http://localhost:8000` su PC) in Chrome.
-2. Premi il pulsante giallo **📲 Installa app** in alto (oppure menu ⋮ → *Installa app*).
-3. L'icona viola/gialla **€** compare sulla home. Aprila come un'app normale.
+## Sicurezza
 
-**iPhone/iPad (Safari):**
-1. Apri l'URL HTTPS in Safari.
-2. Condividi (⬆) → *Aggiungi a schermata Home*.
-3. L'icona compare sulla home. (Su iOS l'installazione avviene solo da Safari, non da Chrome.)
+L'app non è sviluppata da AGESCI e usa API che possono cambiare. Non condividere le credenziali o il token; verifica le operazioni sul sito ufficiale prima della chiusura dell'anno sociale.
 
-**PC (Chrome/Edge):**
-1. Apri l'app e premi **📲 Installa app** (o l'icona di installazione nella barra degli indirizzi).
-2. L'app si apre in una finestra dedicata, senza barra del browser.
+Nel grafo, **Allinea alla griglia** allinea una volta le card del verso visualizzato. La casella accanto attiva l’allineamento automatico: allinea subito il grafo corrente e aggancia alla griglia le card aggiunte o spostate, anche in selezione multipla. La preferenza resta salvata sul dispositivo; l’altro grafo non viene modificato finché non lo si allinea o si spostano le sue card.
 
-### Cosa funziona offline e cosa no
+Su desktop i pulsanti **Indietro** nelle schermate di operazione, modifica modello e import PDF tornano alla schermata precedente; il grafo mantiene la freccia dedicata. Su mobile restano disponibili il gesto e il tasto indietro del dispositivo. Durante il caricamento delle operazioni l'uscita dall'import è bloccata per sicurezza.
 
-- ✅ **Offline:** l'app si apre e mostra la schermata (il service worker `sw.js` mette in cache `index.html`, manifest e icone).
-- ❌ **Offline:** login e inserimento operazioni richiedono internet, perché le API sono su `bilancio.agesci.it` e **non vengono mai messe in cache** (i dati di bilancio devono essere sempre aggiornati).
-- 🔑 Il token resta salvato in `localStorage` anche dopo l'installazione: non devi riaccedere a ogni apertura.
+Le conferme di rimozione nel grafo usano finestre integrate nell’app, con colori adattati al tema. Gli avvisi operativi sono centrali e non bloccano l’interazione.
 
-### File PWA aggiunti
+Il carattere Roboto è incluso localmente nell’app (normale e corsivo, SIL Open Font License); è disponibile anche offline dopo l’installazione della cache. La licenza è in `vendor/roboto/OFL.txt`.
 
-| File | Ruolo |
-|---|---|
-| `manifest.json` | Nome, icone, colori, modalità standalone |
-| `sw.js` | Service worker: cache dell'app shell, mai delle API |
-| `icons/*.png` | Icone 48/192/512 + maskable + Apple touch icon |
+L'interfaccia usa i colori e la struttura del restyling Emergent, con superfici e ombre morbide; la modalità scura è predefinita e il selettore mantiene la preferenza chiara o scura sul dispositivo. Gli stili sono in `ui-emergent.css`, incluso nella cache offline. Il restyling non modifica le operazioni, le bozze o le mappature salvate.
 
-## "Senza accedere tutte le volte" — come funziona
+## Prima nota
 
-- Il sito ufficiale salva il token in `sessionStorage` (si perde chiudendo il browser).
-- Questo helper lo salva in **`localStorage`**, quindi resta collegato anche dopo aver chiuso e riaperto il browser, finché il token JWT non scade.
-- L'helper mostra in alto **data di scadenza e durata del token** (es. "dura 30 minuti").
-- ⚠️ **Il token AGESCI scade in poco tempo** (tipicamente minuti/ore, non giorni): da solo non basta salvarlo. Per questo l'app ha il **rinnovo automatico**:
-  - Se lasci attiva l'opzione *"Rinnovo automatico"* al login, la password viene salvata **solo su questo dispositivo** (`localStorage`, chiave `ab_creds`).
-  - L'app controlla la scadenza **ogni 30 secondi** e riaccede da sola **2 minuti prima** che il token scada, senza che tu debba fare nulla.
-  - Se riapri l'app dopo ore/giorni (token già scaduto), riaccede subito da sola all'apertura.
-  - Se il server risponde `401`, prova subito un nuovo login automatico.
-- 🔒 **Sicurezza:** usa il rinnovo automatico **solo sul tuo telefono/PC personale**, mai su PC condivisi. Per togliere la password salvata premi **🗑 Dimentica password** in alto (o deseleziona l'opzione al prossimo login).
-- Tutti i dati di contesto (anni, conti, tipologie) vengono ricaricati automaticamente a ogni apertura, senza credenziali.
+Dalla dashboard apri **Mostra prima nota** per consultare le operazioni restituite dal Tool Bilancio per anno e contesto selezionati. La schermata offre ricerca, aggiornamento, modifica ed eliminazione delle operazioni ordinarie quando consentito dal contesto. Alcune operazioni possono essere raggruppate dal Tool. È necessaria la connessione: le operazioni non vengono memorizzate offline.
 
-## Alternativa da terminale
+### Ricevuta facoltativa
+Nella nuova operazione si può scegliere una foto dalla fotocamera oppure un file immagine o PDF. Prima del salvataggio l’app cerca i codici R nella prima nota visibile e aggiunge il successivo alle note e al nome generato della ricevuta. Dopo il salvataggio confermato tenta la condivisione automatica; se il browser la blocca, sono disponibili un nuovo tentativo o il download. La numerazione è locale e non garantisce unicità tra dispositivi: gli utenti possono vedere solo una parte della prima nota e due salvataggi contemporanei possono scegliere lo stesso codice. La condivisione non è un allegato al Tool e l’app non può verificare il salvataggio su Drive. La ricevuta rimane temporaneamente in memoria: chiudendo o ricaricando la pagina non è conservata. Per la condivisione di file servono HTTPS e un browser compatibile; Drive deve comparire tra le destinazioni del dispositivo.
 
-`bilancio_helper.py` fa le stesse cose da riga di comando (utile per import massivi da script):
-
-```bash
-pip install requests
-python3 bilancio_helper.py login --username TUO_USERNAME
-# inserisce la password in modo sicuro (non viene salvata su disco)
-python3 bilancio_helper.py insert --conto "Cassa" --data 15/03/2026 --tipo E --importo 25 --tipologia "Quote associative" --descrizione "Quota Lupetti"
-python3 bilancio_helper.py import-csv operazioni.csv
-python3 bilancio_helper.py list
-```
-
-Il token viene salvato in `~/.agesci_bilancio_token.json` (file locale, permessi ristretti). Vedi `ANALISI.md` per i dettagli tecnici delle API.
-
-## Sicurezza e avvertenze
-
-- Strumento **personale e non ufficiale**: non è sviluppato da AGESCI. Le API sono interne al sito e possono cambiare.
-- Usa l'helper **solo sul tuo dispositivo personale**, mai su PC condivisi. Non condividere il token.
-- Verifica sempre le operazioni sul sito ufficiale prima della chiusura dell'anno sociale.
-- Nessun dato lascia il tuo browser/computer: le chiamate vanno solo a `bilancio.agesci.it`.
+Le operazioni ordinarie modificabili nella prima nota possono essere modificate o eliminate con conferma. Saldi iniziali, movimenti raggruppati e casi speciali rimangono esclusi. Se l’esito non è verificabile, l’app blocca altre modifiche nello stesso contesto finché l’utente non controlla sul Tool.
