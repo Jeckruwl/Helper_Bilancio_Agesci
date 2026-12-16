@@ -22,6 +22,6 @@ for(const script of ['bank-import.js','bank-import-v6.js','bank-import-v7.js','b
   assert.equal(ids.get('bankReady').textContent,'Operazioni pronte: 0/0');
   assert(ids.get('bankPending').disabled);
 }
-assert(fs.readFileSync('index.html','utf8').includes('src="bank-import-v10.js"'));
+assert(/src="bank-import-v10\.js(?:\?v=\d+)?"/.test(fs.readFileSync('index.html','utf8')));
 assert(fs.readFileSync('sw.js','utf8').includes('./bank-import-v10.js'));
 console.log('Apertura importazione con pagina PWA precedente e script aggiornato: OK');
