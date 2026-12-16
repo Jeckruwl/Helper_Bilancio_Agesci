@@ -447,3 +447,13 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
 .ledger-accounts-header{align-items:center;margin-bottom:8px}.ledger-accounts-header .ledger-unit-tabs{flex:1 1 auto;min-width:0;margin:0}.ledger-year-actions{flex:none;align-items:center}.ledger-year-field select,.ledger-year-actions .btn{height:38px;min-height:38px}
 .ledger-entries-card .ledger-controls{padding:0}.ledger-table thead .ledger-summary-search{vertical-align:middle;padding:6px 10px}.ledger-search-wrap input{min-height:38px;height:38px}.ledger-table thead th{padding:6px 10px}.ledger-summary strong{margin-top:2px}
 @media(max-width:700px){.ledger-accounts-header{align-items:center}.ledger-accounts-header .ledger-unit-tabs{min-width:0}.ledger-year-field{min-width:88px;width:88px}.ledger-year-actions .btn{font-size:12px;padding:6px}.ledger-entries-card .ledger-controls{padding:0}.ledger-entries-card .ledger-controls input{width:100%}}
+/* Righe e riepilogo prima nota compatti e allineati. */
+.ledger-accounts-table thead th{padding-top:6px;padding-bottom:6px}
+.ledger-table tbody td{padding-top:9.6px;padding-bottom:9.6px;vertical-align:middle}
+.ledger-notes-content{align-items:center}
+.ledger-accounts-table :is(.ledger-account-income,.ledger-account-positive){color:var(--ok)}
+.ledger-accounts-table :is(.ledger-account-expense,.ledger-account-negative){color:var(--err)}
+.ledger-accounts-table button.ledger-account-link{display:inline-flex;align-items:center;max-width:100%;padding:5px 11px;border:1px solid var(--border)!important;border-radius:999px;background:var(--surface)!important;color:var(--txt)!important;text-decoration:none;line-height:1.25;font:600 13px Roboto,sans-serif;box-shadow:none;overflow-wrap:anywhere}
+.ledger-accounts-table button.ledger-account-link[aria-pressed=true]{background:#462678!important;color:#fff!important;border-color:#462678!important}
+.dark-mode .ledger-accounts-table button.ledger-account-link[aria-pressed=true]{background:#aeb0d9!important;color:#211638!important;border-color:#aeb0d9!important}
+.ledger-accounts-table button.ledger-account-link:focus-visible{outline:2px solid #fdc500;outline-offset:2px}
