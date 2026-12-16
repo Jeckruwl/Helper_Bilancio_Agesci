@@ -129,6 +129,12 @@
     editTypes[dir].filter(t=>t.selezionabile!==false&&(!t.gruppoZona||t.gruppoZona===level)).forEach(t=>option(sel,t.value,t.label));sel.value=old;
   }
   let editHiddenCategory=false,editCategoryTouched=false;
+  const ledgerDescriptionPicker=window.mountDescriptionPicker({input:$l('leDescription'),direction:()=>$l('leDirection').value,
+    yearId:()=>((state.allYears||[]).find(y=>String(y.value)===year.value)?.value ?? (String(state.year?.value)===year.value?state.year.value:year.value)),
+    unitCode:()=>canChooseUnit()?($l('leUnit').value||state.incarico?.codiceUnita||''):categoryUnitCode(),
+    types:dir=>editTypes[dir].filter(t=>t.selezionabile!==false&&(!t.gruppoZona||t.gruppoZona===(state.incarico?.tipoIncarico===1?'z':'g'))),categories:()=>visibleCategories(categories),getType:()=>$l('leType').value,getCategory:()=>$l('leCategory').value,
+    apply:d=>{if(![...$l('leType').options].some(o=>String(o.value)===String(d.typeId)))throw Error('La tipologia non è disponibile nel contesto.');$l('leType').value=String(d.typeId);$l('leCategory').value=d.categoryId||'';$l('leCategory').dispatchEvent(new Event('change',{bubbles:true}));$l('leType').dispatchEvent(new Event('change',{bubbles:true}));$l('leStatus').textContent='';},
+    error:err=>{$l('leStatus').textContent=err.message||String(err);},saved:()=>{$l('leStatus').textContent='Descrizione salvata e aggiunta alla mappatura.';}});
   $l('leCategory').addEventListener('change',()=>{editCategoryTouched=true;});
   async function openEdit(row){
     if(busy||isLocked()||!allowed(row))return;actionRow={...row};const d=$l('ledgerEditDialog');$l('leStatus').textContent='Caricamento tipologie…';$l('leSave').disabled=true;d.showModal();
@@ -142,7 +148,7 @@
       if(row.unita_codice&&![...$l('leUnit').options].some(x=>x.value===String(row.unita_codice)))option($l('leUnit'),row.unita_codice,row.unitaFullName||row.unita_nome||row.unita_codice);
       $l('leUnit').value=row.unita_codice||'';$l('leUnit').disabled=!canChooseUnit();
       if(!$l('leType').value||!$l('leAccount').value||(row.idcategoria&&!$l('leCategory').value&&!editHiddenCategory)){ $l('leStatus').textContent='Conto, categoria o tipologia non disponibili nel contesto: modifica non consentita.';return; }
-      $l('leStatus').textContent=editHiddenCategory?'La categoria esistente è nascosta: sarà mantenuta se non scegli una nuova categoria.':'';$l('leSave').disabled=false;
+      $l('leStatus').textContent=editHiddenCategory?'La categoria esistente è nascosta: sarà mantenuta se non scegli una nuova categoria.':'';$l('leSave').disabled=false;ledgerDescriptionPicker.refresh();
     }catch(e){if(d.open)$l('leStatus').textContent='Impossibile caricare le tipologie. Riprova.';}
   }
   function openDelete(row){if(busy||isLocked()||!allowed(row))return;actionRow={...row};$l('ledgerDeleteText').textContent='Eliminare l’operazione «'+(row.descrizione||'')+'»? L’azione è irreversibile.';$l('ledgerDeleteStatus').textContent='';$l('ledgerDeleteDialog').showModal();$l('ledgerDeleteConfirm').focus();}

@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=138">
+<link rel="stylesheet" href="ui-emergent.css?v=139">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -1277,10 +1277,14 @@ window.addEventListener("storage", (e)=>{
   form.querySelector('[for="edit-fDesc"]').textContent="Descrizione";
   let editTipo="i",editMode="scout", editMarker=null, closing=false;
   const e=id=>$("edit-"+id);
+  function templateTypes(dir,mode){
+    const arr=(dir==="i"?state.tipiE:state.tipiU).filter(x=>x.selezionabile!==false);
+    let choices=arr.filter(x=>mode==="scout"?isScout(x):!isScout(x));
+    if(mode==="scout"){const level=state.incarico?.tipoIncarico===1?"z":"g";const matching=choices.filter(x=>x.gruppoZona===level);if(matching.length) choices=matching;}
+    return choices;
+  }
   function renderTipo(value=""){
-    const arr=(editTipo==="i"?state.tipiE:state.tipiU).filter(x=>x.selezionabile!==false);
-    let choices=arr.filter(x=>editMode==="scout"?isScout(x):!isScout(x));
-    if(editMode==="scout"){const level=state.incarico?.tipoIncarico===1?"z":"g";const matching=choices.filter(x=>x.gruppoZona===level);if(matching.length) choices=matching;}
+    const choices=templateTypes(editTipo,editMode);
     const sel=e("fTipo"); sel.innerHTML='<option value="">— Seleziona tipologia —</option>';
     choices.forEach(x=>{const o=document.createElement("option");o.value=x.value;o.textContent=x.label+(x.codiceVoceMinistero?" ("+x.codiceVoceMinistero+")":"");sel.appendChild(o);});
     sel.value=value;
@@ -1294,7 +1298,15 @@ window.addEventListener("storage", (e)=>{
   e("fCat").addEventListener("change",()=>{if(editingTemplate)editingTemplate.categoryTouched=true;});
   e("fNote").addEventListener("input",()=>{e("noteCount").textContent=e("fNote").value.length+"/150";});
   ["name","fConto","fTipo"].forEach(id=>e(id).addEventListener("input",()=>{e(id).classList.remove("field-invalid");e(id).removeAttribute("aria-invalid");}));
+  let editDescriptionPicker=null;
   window.openTemplateEdit=(t,index)=>{
+    if(!editDescriptionPicker){
+      const message=document.createElement('p');message.className='shared-description-status';message.setAttribute('role','status');e('fDesc').closest('.field').append(message);
+      editDescriptionPicker=window.mountDescriptionPicker({input:e('fDesc'),direction:()=>editTipo,types:dir=>[...templateTypes(dir,'scout'),...templateTypes(dir,'ministero')],categories:()=>visibleCategories(),getType:()=>e('fTipo').value,getCategory:()=>e('fCat').value,
+        apply:d=>{if(!templateTypes(editTipo,d.mode).some(t=>String(t.value)===String(d.typeId)))throw Error('La tipologia non è disponibile nel contesto.');editMode=d.mode;updateToggles();renderTipo(String(d.typeId));e('fCat').value=d.categoryId||'';e('fCat').dispatchEvent(new Event('change',{bubbles:true}));message.textContent='';},
+        error:err=>{message.textContent=err.message||String(err);},saved:()=>{message.textContent='Descrizione salvata e aggiunta alla mappatura.';}});
+    }
+    form.querySelector('.shared-description-status').textContent='';
     editingTemplate={index,snapshot:JSON.stringify(t)};
     for(const id of ["fConto","fCat","fUnita"]){e(id).innerHTML=$(id).innerHTML; e(id).disabled=$(id).disabled;}
     e("unitaField").classList.toggle("hidden",$("unitaField").classList.contains("hidden"));
@@ -1304,7 +1316,7 @@ window.addEventListener("storage", (e)=>{
     form.querySelectorAll(".field-invalid").forEach(el=>{el.classList.remove("field-invalid");el.removeAttribute("aria-invalid");});
     editTipo=t.tipo==="o"?"o":"i";
     const item=(editTipo==="i"?state.tipiE:state.tipiU).find(x=>String(x.value)===String(t.idtipo));
-    editMode=item && !isScout(item)?"ministero":"scout";updateToggles();renderTipo(String(t.idtipo??""));
+    editMode=item && !isScout(item)?"ministero":"scout";updateToggles();renderTipo(String(t.idtipo??""));editDescriptionPicker.refresh();
     editMarker=Date.now().toString(36)+Math.random().toString(36).slice(2);
     history.pushState({...history.state,abaEdit:editMarker},"");
     $("appCard").querySelector(":scope > .operation-inner").inert=true;
@@ -1473,11 +1485,11 @@ window.addEventListener("storage", (e)=>{
 </script>
 <script src="descriptions-store.js?v=2"></script>
 <script src="table-controls.js?v=2"></script>
-<script src="descriptions-ui.js?v=15"></script>
+<script src="descriptions-ui.js?v=16"></script>
 <script src="mapping.js?v=200"></script>
 <script src="bank-import.js?v=200"></script>
 
-<script src="ledger.js?v=103"></script>
+<script src="ledger.js?v=104"></script>
 <script src="receipt.js?v=2"></script>
 <script src="cash-flow-model.js?v=1"></script>
 <script src="cash-flow.js?v=1"></script>
