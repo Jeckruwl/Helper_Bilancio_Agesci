@@ -419,3 +419,7 @@ button:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palett
   #tab-nuova .description-combobox{height:42px;min-height:42px}
   #tab-nuova .description-combobox #fDesc{height:42px;min-height:42px}
 }
+/* Bordo di interazione viola per gli strumenti della dashboard. */
+@media(hover:hover){.dashboard-active #operationHeading .dashboard-tools :is(#btnManageCategories,#btnCashFlow):hover:not(:disabled){border-color:#462678!important}.dark-mode .dashboard-active #operationHeading .dashboard-tools :is(#btnManageCategories,#btnCashFlow):hover:not(:disabled){border-color:#aeb0d9!important}}
+.dashboard-active #operationHeading .dashboard-tools :is(#btnManageCategories,#btnCashFlow):is(:active,:focus-visible):not(:disabled){border-color:#462678!important}
+.dark-mode .dashboard-active #operationHeading .dashboard-tools :is(#btnManageCategories,#btnCashFlow):is(:active,:focus-visible):not(:disabled){border-color:#aeb0d9!important}
