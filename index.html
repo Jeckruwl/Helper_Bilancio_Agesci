@@ -1350,6 +1350,13 @@ window.addEventListener("storage", (e)=>{
   const dialog=$("selectDialog"), list=$("selectList"), search=$("selectSearch"), close=$("selectDialogClose");
   let active=null, marker=null, returning=false;
   const normalize=text=>text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase();
+  // Le label possono contenere il select e il relativo pulsante: il loro
+  // testo comprende tutte le option e non fa parte del nome del campo.
+  function fieldLabel(select){
+    const label=select.labels?.[0] || select.closest(".field")?.querySelector("label");
+    if(label){const copy=label.cloneNode(true);copy.querySelectorAll("select, input, textarea, button, .select-wrapper").forEach(el=>el.remove());const text=copy.textContent.replace(/\s+/g," ").trim();if(text)return text;}
+    return select.getAttribute("aria-label")?.trim() || "Seleziona una voce";
+  }
   function render(){
     if(!active) return;
     const query=normalize(search.value.trim());
@@ -1375,8 +1382,7 @@ window.addEventListener("storage", (e)=>{
     if(select.disabled || dialog.open) return;
     active=select;
     dialog.classList.toggle("context-select",!!select.closest("#ctxCard"));
-    const label=select.labels?.[0] || select.closest(".field")?.querySelector("label");
-    $("selectDialogTitle").textContent=label?.textContent.trim() || "Seleziona una voce";
+    $("selectDialogTitle").textContent=fieldLabel(select);
     search.value=""; render();
     marker=Date.now().toString(36)+Math.random().toString(36).slice(2);
     history.pushState({...history.state,abaSelect:marker},"");
@@ -1424,7 +1430,7 @@ window.addEventListener("storage", (e)=>{
     if(contextSelect)desktopQuery.addEventListener("change",syncPresentation);
     function sync(){
       trigger.disabled=select.disabled;
-      trigger.setAttribute("aria-label",(label?.textContent.trim() || "Seleziona")+": "+(select.selectedOptions[0]?.textContent || "nessuna selezione"));
+      trigger.setAttribute("aria-label",fieldLabel(select)+": "+(select.selectedOptions[0]?.textContent || "nessuna selezione"));
       if(select.hasAttribute("aria-invalid")) trigger.setAttribute("aria-invalid",select.getAttribute("aria-invalid"));
       else trigger.removeAttribute("aria-invalid");
     }
