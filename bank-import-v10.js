@@ -112,21 +112,33 @@
       const row=document.createElement('article');row.className='bank-row'+(r.booked?'':' bank-unbooked');row.tabIndex=-1;row.setAttribute('aria-label','Operazione '+(i+1));
       row.append(paragraph('Data contabile: '+r.date.split('-').reverse().join('/'),'bank-date'));
       row.append(paragraph('Operazione / descrizione:'));
-      const button=document.createElement('button');button.type='button';button.className='bank-description';button.textContent=r.description;button.disabled=attempted||importing;button.setAttribute('aria-label','Modifica descrizione operazione '+(i+1));
-      button.onclick=()=>{
-        if(attempted||importing)return;
-        const input=document.createElement('textarea');input.className='bank-description';input.rows=1;input.value=r.description;input.setAttribute('aria-label','Descrizione operazione '+(i+1));
-        const resize=()=>{input.style.height='auto';input.style.height=input.scrollHeight+'px';};
-        input.addEventListener('input',()=>{r.description=input.value;r.descriptionId=null;ds.value='';ds.dispatchEvent(new Event('input'));input.setAttribute('aria-invalid',String(!r.description.trim()));resize();updateSummary();});
-        button.replaceWith(input);resize();input.focus();
-      };row.append(button);
-      const dl=document.createElement('label');dl.htmlFor='bankRowDescription-'+i;dl.textContent='Descrizione salvata';row.append(dl);
-      const ds=document.createElement('select');ds.id=dl.htmlFor;ds.disabled=attempted||importing||!!descriptions.error;
-      const first=document.createElement('option');first.value='';first.textContent=descriptions.error?'— Descrizioni non disponibili —':'— Scegli una descrizione salvata —';ds.append(first);
-      const dir=r.amount>0?'i':'o', available=descriptions.items.filter(d=>d.direction===dir);
-      for(const d of available){const option=document.createElement('option');option.value=d.id;option.textContent=d.name;option.disabled=!validTypes(r).some(t=>String(t.value)===String(d.typeId))||!!d.categoryId&&!visibleCategories().some(c=>String(c.value)===String(d.categoryId));if(option.disabled)option.textContent+=' (non disponibile)';ds.append(option);}
-      ds.value=r.descriptionId||'';
-      ds.addEventListener('change',()=>{const d=savedDescriptions().items.find(item=>item.id===ds.value&&item.direction===dir);if(!d||!validTypes(r).some(t=>String(t.value)===String(d.typeId))||d.categoryId&&!visibleCategories().some(c=>String(c.value)===String(d.categoryId))){ds.value='';return;}r.description=d.name;r.descriptionId=d.id;r.type=d.typeId;r.categoryId=d.categoryId||null;r.mapSource='type';refreshRow(r,i,row);});row.append(ds);
+      const dir=r.amount>0?'i':'o';
+      const combo=document.createElement('div');combo.className='bank-description-combo';
+      const input=document.createElement('textarea');input.className='bank-description';input.rows=2;input.value=r.description;input.disabled=attempted||importing;
+      input.id='bankRowDescription-'+i;input.setAttribute('aria-label','Descrizione operazione '+(i+1));input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');input.setAttribute('aria-controls','bankDescriptionChoices-'+i);
+      const toggle=document.createElement('button');toggle.type='button';toggle.className='bank-description-toggle';toggle.setAttribute('aria-label','Mostra descrizioni salvate');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','bankDescriptionChoices-'+i);toggle.disabled=attempted||importing||!!descriptions.error;
+      toggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';
+      const list=document.createElement('div');list.className='description-choices bank-description-choices';list.id='bankDescriptionChoices-'+i;list.setAttribute('role','listbox');list.setAttribute('aria-label','Descrizioni salvate');list.hidden=true;
+      const closeChoices=()=>{list.hidden=true;input.setAttribute('aria-expanded','false');toggle.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');};
+      const resize=()=>{input.style.height='auto';input.style.height=input.scrollHeight+'px';};
+      const openChoices=filter=>{
+        const result=savedDescriptions();list.replaceChildren();const query=filter?norm(input.value):'';
+        const available=result.items.filter(d=>d.direction===dir&&(!query||norm(d.name).includes(query)));
+        for(const d of available){
+          const option=document.createElement('button');option.type='button';option.className='description-choice';option.setAttribute('role','option');option.id='bankDescriptionOption-'+i+'-'+list.children.length;
+          option.disabled=!validTypes(r).some(t=>String(t.value)===String(d.typeId))||!!d.categoryId&&!visibleCategories().some(c=>String(c.value)===String(d.categoryId));
+          option.textContent=d.name+(option.disabled?' (non disponibile)':'');
+          option.addEventListener('click',()=>{const current=savedDescriptions().items.find(item=>item.id===d.id&&item.direction===dir);if(!current||!validTypes(r).some(t=>String(t.value)===String(current.typeId))||current.categoryId&&!visibleCategories().some(c=>String(c.value)===String(current.categoryId)))return;r.description=current.name;r.descriptionId=current.id;r.type=current.typeId;r.categoryId=current.categoryId||null;r.mapSource='type';refreshRow(r,i,row);});list.append(option);
+        }
+        if(!available.length){const empty=document.createElement('div');empty.className='description-choice-empty';empty.textContent=result.error||'Nessuna descrizione salvata disponibile.';list.append(empty);}
+        list.hidden=false;input.setAttribute('aria-expanded','true');toggle.setAttribute('aria-expanded','true');
+      };
+      toggle.addEventListener('click',()=>{if(list.hidden)openChoices(false);else closeChoices();});
+      input.addEventListener('input',()=>{r.description=input.value;r.descriptionId=null;input.setAttribute('aria-invalid',String(!r.description.trim()));resize();if(!list.hidden)openChoices(true);updateSummary();});
+      input.addEventListener('keydown',e=>{if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();closeChoices();}else if(e.key==='ArrowDown'){e.preventDefault();if(list.hidden)openChoices(false);list.querySelector('button:not(:disabled)')?.focus();}});
+      list.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeChoices();input.focus();}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const options=[...list.querySelectorAll('button:not(:disabled)')],idx=options.indexOf(document.activeElement);options[Math.max(0,Math.min(options.length-1,idx+(e.key==='ArrowDown'?1:-1)))]?.focus();}});
+      combo.addEventListener('focusout',e=>{if(!combo.contains(e.relatedTarget))closeChoices();});
+      combo.append(input,toggle,list);row.append(combo);
       if(descriptions.error)row.append(paragraph(descriptions.error,'bank-warning'));
       row.append(paragraph((r.amount>0?'Entrata: ':'Uscita: ')+fmtEUR(r.amount),'bank-amount '+(r.amount>0?'bank-income':'bank-expense')));
       const transferLabel=document.createElement('label');transferLabel.className='bank-transfer-check';
@@ -156,7 +168,7 @@
         let timer=null,start=null,suppressClickUntil=0;
         const cancelPress=()=>{if(timer!==null)clearTimeout(timer);timer=null;start=null;};
         row.addEventListener('pointerdown',e=>{
-          if(attempted||importing||!e.isPrimary||e.button!==0||e.target.closest('textarea,.select-wrapper,input,label'))return;
+          if(attempted||importing||!e.isPrimary||e.button!==0||e.target.closest('textarea,.bank-description-combo,.select-wrapper,input,label'))return;
           start={x:e.clientX,y:e.clientY,id:e.pointerId};
           timer=setTimeout(()=>{timer=null;start=null;suppressClickUntil=Date.now()+1000;confirmRemoval(r);},650);
         });
@@ -168,7 +180,7 @@
       r.issuesNode=paragraph('', 'bank-warning');row.append(r.issuesNode);
       r.statusNode=paragraph(r.status||'', 'bank-status');row.append(r.statusNode);
       if(previous)previous.replaceWith(row);else rowsEl.append(row);
-      window.registerSelectMenu?.(ds);window.registerSelectMenu?.(dropdown);if(catSelect)window.registerSelectMenu?.(catSelect);
+      window.registerSelectMenu?.(dropdown);if(catSelect)window.registerSelectMenu?.(catSelect);
       return row;
   }
   function refreshRow(r,i,previous,focusTransfer=false){

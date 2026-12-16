@@ -484,3 +484,12 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
 .file-action-icon{display:block;flex:none;width:24px;height:24px;background:currentColor;mask-position:center;mask-repeat:no-repeat;mask-size:contain;-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;-webkit-mask-size:contain}
 .file-action-import{mask-image:url("./assets/import.svg");-webkit-mask-image:url("./assets/import.svg")}
 .file-action-export{mask-image:url("./assets/export.svg");-webkit-mask-image:url("./assets/export.svg")}
+
+/* Un solo campo: testo rilevato modificabile e scelta delle descrizioni salvate. */
+.bank-description-combo{position:relative;min-width:0}
+.bank-row textarea.bank-description{display:block;width:100%;min-height:64px;padding-right:42px;field-sizing:content}
+.bank-description-toggle{position:absolute;right:3px;top:3px;width:36px;height:36px;padding:7px;border:0!important;background:transparent!important;color:var(--txt)!important;box-shadow:none!important;cursor:pointer}
+.bank-description-toggle svg{display:block;width:20px;height:20px}
+.bank-description-toggle:focus-visible{outline:2px solid #fdc500}
+.bank-description-choices .description-choice{display:block;width:100%;text-align:left;border:0;background:transparent;font:inherit}
+.bank-description-choices .description-choice:disabled{opacity:.5;cursor:not-allowed}
