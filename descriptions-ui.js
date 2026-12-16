@@ -14,9 +14,10 @@ function error(target,err){e(target).textContent=err.message||String(err);}
 function typeOf(d){return types(d.direction,d.mode).find(t=>eq(t.value,d.typeId));}
 function categoryOf(d){return visibleCategories().find(c=>eq(c.value,d.categoryId));}
 function cell(row,text){let c=document.createElement('td');c.textContent=text;row.append(c);return c;}
+const descriptionColumns=TableColumnControls.create({table:document.querySelector('.descriptions-table'),columns:[{key:'name',label:'Descrizione',value:d=>d.name},{key:'type',label:'Voce modello D',value:d=>typeOf(d)?.label||d.typeLabel||''},{key:'category',label:'Categoria',value:d=>d.categoryId?(categoryOf(d)?.label||d.categoryLabel||''):''}],onChange:()=>renderList()});
 function renderList(){
   const rows=e('descriptionsRows');rows.replaceChildren();const search=e('categoriesSearch').value.trim().toLocaleLowerCase();
-  for(const d of data.items){
+  for(const d of descriptionColumns.apply(data.items)){
     if(![d.name,d.typeLabel,d.categoryLabel].some(v=>String(v||'').toLocaleLowerCase().includes(search)))continue;
     const row=document.createElement('tr');row.className='description-row';
     cell(row,d.name).className=d.direction==='i'?'description-income':'description-expense';

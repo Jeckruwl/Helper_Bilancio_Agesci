@@ -5,17 +5,18 @@
      (i dati di bilancio devono essere sempre aggiornati e non vanno salvati).
    - Richieste non-GET (POST/PUT/DELETE): sempre network-only.
 */
-const CACHE_NAME = "agesci-bilancio-helper-v140";
+const CACHE_NAME = "agesci-bilancio-helper-v141";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./ui-emergent.css?v=130",
+  "./ui-emergent.css?v=131",
   "./assets/body-bg.png",
   "./assets/body-bg-inverted.png",
   "./descriptions-store.js?v=2",
-  "./descriptions-ui.js?v=13",
+  "./table-controls.js?v=1",
+  "./descriptions-ui.js?v=14",
   "./mapping-descriptions.js?v=12",
-  "./ledger.js?v=101",
+  "./ledger.js?v=102",
   "./cash-flow-model.js?v=1",
   "./cash-flow.js?v=1",
   "./receipt.js?v=2",

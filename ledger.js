@@ -67,14 +67,24 @@
     if(!isCurrent(run,c)||unit.value)return;const used=new Set(result.flatMap(g=>g.accounts.map(a=>String(a.value)))),extra=accounts.filter(a=>!used.has(String(a.value))),extraIds=new Set(extra.map(a=>String(a.value)));const groupRows=summaryGroups[0]?.rows||[];
     summaryGroups=[...result,...(extra.length?[{title:result.some(g=>g.error)?'Conti non attribuiti':'Altri conti',accounts:extra,rows:groupRows.filter(r=>extraIds.has(String(r.idconto)))}]:[])];$l('ledgerAccountsStatus').textContent='';renderAccounts();
   }
+  const ledgerColumns=TableColumnControls.create({table:document.querySelector('.ledger-table'),columns:[
+    {key:'date',label:'Data',value:r=>r.data_operazione||'',text:r=>date(r.data_operazione),placeholder:'gg/mm/aaaa'},
+    {key:'description',label:'Descrizione',value:r=>r.descrizione||''},
+    {key:'type',label:'Tipologia',value:r=>r.e_descrizionetipo||r.u_descrizionetipo||''},
+    {key:'category',label:'Categoria',value:r=>category(r)},
+    {key:'income',label:'Entrata',kind:'number',value:r=>{const n=amount(r.e_importo);return n!==null&&n!==0?n:null;},text:r=>{const n=amount(r.e_importo);return n!==null&&n!==0?fmtEUR(n):'—';},placeholder:'Importo in euro'},
+    {key:'expense',label:'Uscita',kind:'number',value:r=>{const n=amount(r.u_importo);return n!==null&&n!==0?n:null;},text:r=>{const n=amount(r.u_importo);return n!==null&&n!==0?fmtEUR(n):'—';},placeholder:'Importo in euro'},
+    {key:'notes',label:'Note',value:r=>r.note||''}
+  ],onChange:()=>{if(ready)render();}});
   function render(){
     list.replaceChildren();let income=0,expense=0,complete=true;
     const openings=rows.filter(isOpening);
     const movements=rows.filter(r=>!isOpening(r)&&r.is_saldo_totale!==true);
     renderAccounts();
     const q=$l('ledgerSearch').value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it');
-    movements.forEach(r=>{const tr=document.createElement('tr');const values=amounts(r),e=amount(r.e_importo),u=amount(r.u_importo);if(!values)complete=false;else{income+=values.e;expense+=values.u;}
-      if(q&&!String([r.descrizione,r.note,r.e_descrizionetipo,r.u_descrizionetipo,category(r),date(r.data_operazione)].join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it').includes(q))return;
+    movements.forEach(r=>{const values=amounts(r);if(!values)complete=false;else{income+=values.e;expense+=values.u;}});
+    const filtered=ledgerColumns.apply(movements).filter(r=>!q||String([r.descrizione,r.note,r.e_descrizionetipo,r.u_descrizionetipo,category(r),date(r.data_operazione)].join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it').includes(q));
+    filtered.forEach(r=>{const tr=document.createElement('tr');const e=amount(r.e_importo),u=amount(r.u_importo);
       cell(tr,date(r.data_operazione),'ledger-date');cell(tr,r.descrizione);cell(tr,r.e_descrizionetipo||r.u_descrizionetipo);cell(tr,category(r));cell(tr,e!==null&&e!==0?fmtEUR(e):'—','ledger-in');cell(tr,u!==null&&u!==0?fmtEUR(u):'—','ledger-out');const note=document.createElement('td');note.className='ledger-notes-cell';const noteWrap=document.createElement('div');noteWrap.className='ledger-notes-content';const text=document.createElement('span');text.className='ledger-note-text';text.textContent=r.note||'—';noteWrap.append(text);addActions(noteWrap,r);note.append(noteWrap);tr.append(note);list.append(tr);
     });
     $l('ledgerIncome').textContent=complete?fmtEUR(income/100):'—';$l('ledgerExpense').textContent=complete?fmtEUR(expense/100):'—';
@@ -88,7 +98,7 @@
     }
     $l('ledgerOpening').textContent=openingCents!==null?fmtEUR(openingCents/100):'—';
     const closing=openingCents!==null&&complete?openingCents+income-expense:null;$l('ledgerClosing').textContent=closing!==null?fmtEUR(closing/100):'—';$l('ledgerClosing').classList.toggle('positive',closing!==null&&closing>0);$l('ledgerClosing').classList.toggle('negative',closing!==null&&closing<0);
-    status.textContent=movements.length?(q&&!list.children.length?'Nessuna operazione corrisponde alla ricerca.':''):'Nessuna operazione per la selezione corrente.';
+    status.textContent=movements.length?((q||ledgerColumns.hasFilters())&&!list.children.length?'Nessuna operazione corrisponde alla ricerca o ai filtri.':''):'Nessuna operazione per la selezione corrente.';
     if(!complete)status.textContent+=' Totali non disponibili: alcuni importi mancano o non sono validi.';
     if(openingCents===null)status.textContent+=account.value?' Saldo iniziale non disponibile o non univoco per il conto selezionato.':' Saldi non disponibili: manca un saldo iniziale valido e univoco per ogni conto.';
     if(isLocked()){const p=document.createElement('span');p.textContent=' Esito modifica non confermato. Verifica sul Tool Bilancio prima di continuare. ';const b=document.createElement('button');b.type='button';b.textContent='Ho verificato sul Tool';b.onclick=()=>{try{localStorage.removeItem(lockKey());render();}catch(_){}};status.append(p,b);}
