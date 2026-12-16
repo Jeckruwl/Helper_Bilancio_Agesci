@@ -5,7 +5,7 @@
      (i dati di bilancio devono essere sempre aggiornati e non vanno salvati).
    - Richieste non-GET (POST/PUT/DELETE): sempre network-only.
 */
-const CACHE_NAME = "agesci-bilancio-helper-v149";
+const CACHE_NAME = "agesci-bilancio-helper-v150";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -17,34 +17,13 @@ const APP_SHELL = [
   "./descriptions-store.js?v=2",
   "./table-controls.js?v=2",
   "./descriptions-ui.js?v=15",
-  "./mapping-descriptions.js?v=12",
+  "./mapping.js?v=200",
   "./ledger.js?v=103",
   "./cash-flow-model.js?v=1",
   "./cash-flow.js?v=1",
   "./receipt.js?v=2",
   "./bank-statement.js?v=1",
-  "./bank-import-v8.js",
-  "./bank-import-v9.js",
-  "./bank-import-v10.js?v=16",
-  "./mapping.js?v=1",
-  "./mapping-v2.js",
-  "./mapping-v3.js",
-  "./mapping-v4.js",
-  "./mapping-v5.js",
-  "./mapping-v6.js",
-  "./mapping-v7.js",
-  "./mapping-v8.js",
-  "./mapping-v9.js",
-  "./mapping-v10.js",
-  "./mapping-v11.js",
-  "./mapping-v12.js",
-  "./mapping-v13.js",
-  "./mapping-v14.js",
-  "./mapping-v15.js?v=102",
-  "./bank-import-v7.js",
-  "./bank-import-v6.js",
-  "./bank-import.js?v=4",
-  "./bank-import.js?v=5",
+  "./bank-import.js?v=200",
   "./vendor/roboto/Roboto-variable.ttf",
   "./vendor/roboto/Roboto-variable-italic.ttf",
   "./vendor/pdfjs/pdf.min.mjs",
@@ -68,14 +47,16 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) =>
-        Promise.all(
-          keys.map((key) => {
-            if ((key.startsWith("agesci-bilancio-helper-") && key !== CACHE_NAME) || key.startsWith("agesci-bilancio-ocr-")) return caches.delete(key);
-            return Promise.resolve();
-          })
-        )
-      )
+      .then((keys) => {
+        // Conserva temporaneamente la cache precedente: una pagina già aperta può
+        // ancora richiedere i vecchi script finché l'utente non la ricarica.
+        const previous = keys.filter(key => /^agesci-bilancio-helper-v\d+$/.test(key) && key !== CACHE_NAME)
+          .sort((a, b) => Number(b.match(/v(\d+)$/)[1]) - Number(a.match(/v(\d+)$/)[1]))[0];
+        return Promise.all(keys.map(key => {
+          if ((key.startsWith("agesci-bilancio-helper-") && key !== CACHE_NAME && key !== previous) || key.startsWith("agesci-bilancio-ocr-")) return caches.delete(key);
+          return Promise.resolve();
+        }));
+      })
       .then(() => self.clients.claim())
   );
 });
@@ -103,7 +84,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.open(CACHE_NAME).then(cache => cache.match("./index.html")))
     );
     return;
   }
@@ -111,7 +92,7 @@ self.addEventListener("fetch", (event) => {
   // Risorse statiche same-origin: cache-first.
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(request).then((cached) => {
+      caches.open(CACHE_NAME).then(cache => cache.match(request)).then(cached => cached || caches.match(request)).then((cached) => {
         if (cached) return cached;
         return fetch(request).then(async (res) => {
           if (res && res.status === 200) {

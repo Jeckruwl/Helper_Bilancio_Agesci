@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-for(const script of ['bank-import.js','bank-import-v6.js','bank-import-v7.js','bank-import-v8.js','bank-import-v9.js','bank-import-v10.js']){
+for(const script of ['bank-import.js']){
   const ids=new Map();
   class Element{
     constructor(){this.listeners={};this.children=[];this.disabled=false;this.value='';this.textContent='';this.classList={values:new Set(),add:x=>this.classList.values.add(x),remove:x=>this.classList.values.delete(x),contains:x=>this.classList.values.has(x),toggle:(x,on)=>on?this.classList.values.add(x):this.classList.values.delete(x)};}
@@ -22,6 +22,6 @@ for(const script of ['bank-import.js','bank-import-v6.js','bank-import-v7.js','b
   assert.equal(ids.get('bankReady').textContent,'Operazioni pronte: 0/0');
   assert(ids.get('bankPending').disabled);
 }
-assert(/src="bank-import-v10\.js(?:\?v=\d+)?"/.test(fs.readFileSync('index.html','utf8')));
-assert(fs.readFileSync('sw.js','utf8').includes('./bank-import-v10.js'));
+assert(/src="bank-import\.js(?:\?v=\d+)?"/.test(fs.readFileSync('index.html','utf8')));
+assert(fs.readFileSync('sw.js','utf8').includes('./bank-import.js'));
 console.log('Apertura importazione con pagina PWA precedente e script aggiornato: OK');
