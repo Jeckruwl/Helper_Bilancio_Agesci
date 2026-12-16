@@ -9,7 +9,7 @@
   const date=s=>{if(!s)return '—';const m=String(s).match(/^(\d{4})-(\d\d)-(\d\d)/);return m?m[3]+'/'+m[2]+'/'+m[1]:String(s);};
   const amount=x=>{if(x===null||x===undefined||x==='')return null;const n=Number(x);return Number.isFinite(n)?n:null;};
   function option(sel,value,text){const o=document.createElement('option');o.value=String(value);o.textContent=String(text);sel.append(o);}
-  function resetTotals(){$l('ledgerOpening').textContent='—';$l('ledgerIncome').textContent='—';$l('ledgerExpense').textContent='—';$l('ledgerClosing').textContent='—';}
+  function resetTotals(){$l('ledgerOpening').textContent='—';$l('ledgerIncome').textContent='—';$l('ledgerExpense').textContent='—';$l('ledgerClosing').textContent='—';$l('ledgerClosing').classList.remove('positive','negative');}
   function clear(){ready=false;rows=[];list.replaceChildren();resetTotals();}
   function reqForSelection(conto){
     const req=buildReq(conto);req.rendicontoid=year.value?Number(year.value):null;
@@ -43,10 +43,10 @@
   function renderTabs(){
     const tabs=$l('ledgerUnitTabs'),panel=$l('ledgerAccountsPanel');tabs.replaceChildren();
     const opts=canChooseUnit()?[{value:'',label:'Gruppo'},...[...unit.options].filter(o=>o.value).map(o=>({value:o.value,label:o.textContent}))]:[{value:'',label:unit.options[0]?.textContent||'Unità'}];
-    opts.forEach((item,index)=>{const tab=document.createElement('button');tab.type='button';tab.id='ledgerUnitTab'+index;tab.className='ledger-unit-tab';tab.setAttribute('role','tab');tab.setAttribute('aria-controls','ledgerAccountsPanel');const active=item.value===unit.value;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;tab.textContent=item.label;tab.addEventListener('click',()=>{if(unit.value===item.value)return;unit.value=item.value;renderTabs();tabs.querySelector('[aria-selected=true]')?.focus({preventScroll:true});unit.dispatchEvent(new Event('change',{bubbles:true}));});tab.addEventListener('keydown',e=>{let next=index;if(e.key==='ArrowRight')next=(index+1)%opts.length;else if(e.key==='ArrowLeft')next=(index+opts.length-1)%opts.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=opts.length-1;else return;e.preventDefault();const target=tabs.querySelectorAll('[role=tab]')[next];target.click();tabs.querySelector('[aria-selected=true]')?.focus({preventScroll:true});});tabs.append(tab);if(active)panel.setAttribute('aria-labelledby',tab.id);});
+    opts.forEach((item,index)=>{const tab=document.createElement('button');tab.type='button';tab.id='ledgerUnitTab'+index;tab.className='ledger-unit-tab';tab.setAttribute('role','tab');tab.setAttribute('aria-controls','ledgerAccountsPanel');const active=item.value===unit.value;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;tab.textContent=item.label;tab.addEventListener('click',()=>{if(unit.value===item.value){if(account.value){account.value='';account.dispatchEvent(new Event('change',{bubbles:true}));}return;}unit.value=item.value;renderTabs();tabs.querySelector('[aria-selected=true]')?.focus({preventScroll:true});unit.dispatchEvent(new Event('change',{bubbles:true}));});tab.addEventListener('keydown',e=>{let next=index;if(e.key==='ArrowRight')next=(index+1)%opts.length;else if(e.key==='ArrowLeft')next=(index+opts.length-1)%opts.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=opts.length-1;else return;e.preventDefault();const target=tabs.querySelectorAll('[role=tab]')[next];target.click();tabs.querySelector('[aria-selected=true]')?.focus({preventScroll:true});});tabs.append(tab);if(active)panel.setAttribute('aria-labelledby',tab.id);});
   }
   function renderAccounts(){
-    const body=$l('ledgerAccountsRows');body.replaceChildren();$l('ledgerAllAccounts').hidden=!account.value;
+    const body=$l('ledgerAccountsRows');body.replaceChildren();
     for(const group of summaryGroups){
       if(group.title){const header=document.createElement('tr'),th=document.createElement('th');th.colSpan=9;th.scope='rowgroup';th.textContent=group.title;header.className='ledger-account-group';header.append(th);body.append(header);}
       if(group.error){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=9;td.textContent='Impossibile caricare i conti di questa unità.';tr.append(td);body.append(tr);continue;}
@@ -58,7 +58,6 @@
       }
     }
   }
-  $l('ledgerAllAccounts').onclick=()=>{account.value='';account.dispatchEvent(new Event('change',{bubbles:true}));};
   async function loadGroupSummaries(run,c){
     if(!canChooseUnit()||unit.value)return;
     const choices=[...unit.options].filter(o=>o.value).map(o=>({value:o.value,label:o.textContent}));
@@ -86,7 +85,7 @@
       if(values.every(Boolean))openingCents=values.reduce((sum,v)=>sum+v.e-v.u,0);
     }
     $l('ledgerOpening').textContent=openingCents!==null?fmtEUR(openingCents/100):'—';
-    $l('ledgerClosing').textContent=openingCents!==null&&complete?fmtEUR((openingCents+income-expense)/100):'—';
+    const closing=openingCents!==null&&complete?openingCents+income-expense:null;$l('ledgerClosing').textContent=closing!==null?fmtEUR(closing/100):'—';$l('ledgerClosing').classList.toggle('positive',closing!==null&&closing>0);$l('ledgerClosing').classList.toggle('negative',closing!==null&&closing<0);
     status.textContent=movements.length?(q&&!list.children.length?'Nessuna operazione corrisponde alla ricerca.':''):'Nessuna operazione per la selezione corrente.';
     if(!complete)status.textContent+=' Totali non disponibili: alcuni importi mancano o non sono validi.';
     if(openingCents===null)status.textContent+=account.value?' Saldo iniziale non disponibile o non univoco per il conto selezionato.':' Saldi non disponibili: manca un saldo iniziale valido e univoco per ogni conto.';
