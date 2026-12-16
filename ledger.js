@@ -10,7 +10,7 @@
   const amount=x=>{if(x===null||x===undefined||x==='')return null;const n=Number(x);return Number.isFinite(n)?n:null;};
   function option(sel,value,text){const o=document.createElement('option');o.value=String(value);o.textContent=String(text);sel.append(o);}
   function resetTotals(){$l('ledgerOpening').textContent='—';$l('ledgerIncome').textContent='—';$l('ledgerExpense').textContent='—';$l('ledgerClosing').textContent='—';}
-  function clear(){ready=false;rows=[];list.replaceChildren();resetTotals();}
+  function clear(){ready=false;rows=[];list.replaceChildren();$l('ledgerAccountsRows').replaceChildren();$l('ledgerAccountsSummary').hidden=true;resetTotals();}
   function reqForSelection(conto){
     const req=buildReq(conto);req.rendicontoid=year.value?Number(year.value):null;
     if(canChooseUnit()){
@@ -40,10 +40,21 @@
   }
   // Il Tool distingue saldi iniziali calcolati e inseriti manualmente.
   const isOpening=r=>r.is_saldoiniziale===true||r.is_saldoiniziale_manuale===true;
+  function renderAccounts(openings,movements){
+    const summary=$l('ledgerAccountsSummary'),body=$l('ledgerAccountsRows');body.replaceChildren();summary.hidden=!!account.value||!ready||!accounts.length;if(summary.hidden)return;
+    const ids=new Set(accounts.map(a=>String(a.value))),unassigned=movements.some(r=>!ids.has(String(r.idconto)));
+    for(const a of accounts){const id=String(a.value),tr=document.createElement('tr'),name=document.createElement('td'),button=document.createElement('button');button.type='button';button.className='ledger-account-link';button.textContent=a.label||id;button.setAttribute('aria-label','Mostra operazioni conto '+(a.label||id));button.onclick=()=>{account.value=id;account.dispatchEvent(new Event('change',{bubbles:true}));};name.append(button);tr.append(name);
+      const pertinent=a.pertinente??a.is_pertinente;cell(tr,pertinent===true||pertinent===1?'Sì':pertinent===false||pertinent===0?'No':'—');cell(tr,a.descrizione||a.description||'');cell(tr,date(a.data_inizio_attivita));cell(tr,date(a.data_fine_attivita));
+      const open=openings.filter(r=>String(r.idconto)===id),v=open.length===1?amounts(open[0]):null,opening=v?v.e-v.u:null;
+      const entries=movements.filter(r=>String(r.idconto)===id).map(amounts),valid=!unassigned&&entries.every(Boolean),income=valid?entries.reduce((n,x)=>n+x.e,0):null,expense=valid?entries.reduce((n,x)=>n+x.u,0):null;
+      for(const amount of [opening,income,expense,opening!==null&&valid?opening+income-expense:null])cell(tr,amount!==null&&Number.isSafeInteger(amount)?fmtEUR(amount/100):'—','ledger-account-amount');body.append(tr);
+    }
+  }
   function render(){
     list.replaceChildren();let income=0,expense=0,complete=true;
     const openings=rows.filter(isOpening);
     const movements=rows.filter(r=>!isOpening(r)&&r.is_saldo_totale!==true);
+    renderAccounts(openings,movements);
     const q=$l('ledgerSearch').value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it');
     movements.forEach(r=>{const tr=document.createElement('tr');const values=amounts(r),e=amount(r.e_importo),u=amount(r.u_importo);if(!values)complete=false;else{income+=values.e;expense+=values.u;}
       if(q&&!String([r.descrizione,r.note,r.e_descrizionetipo,r.u_descrizionetipo,category(r),date(r.data_operazione)].join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it').includes(q))return;
@@ -159,7 +170,7 @@
     const req=reqForSelection(0);try{const [ac,cat]=await Promise.all([postReq('/api/conto/listbyparams',{...req,loadAllByZona:false}),postReq('/api/vocecassa/categorie',req).catch(()=>[])]);if(!isCurrent(run,c))return;if(!Array.isArray(ac)||!Array.isArray(cat))throw Error();accounts=ac.filter(x=>x&&x.isdummy!==true&&x.isdummy!==1&&x.value!=null);categories=cat;accounts.sort((a,b)=>String(a.label||'').localeCompare(String(b.label||''),'it'));for(const a of accounts)option(account,a.value,a.label||a.value);if([...account.options].some(o=>o.value===selected))account.value=selected;account.disabled=false;await loadRows(run,c);}
     catch(e){if(isCurrent(run,c)){clear();status.textContent='Impossibile caricare conti e categorie. Verifica la connessione e riprova cambiando selezione.';}}
   }
-  function close(){if($l('ledgerEditDialog').open)$l('ledgerEditDialog').close();if($l('ledgerDeleteDialog').open)$l('ledgerDeleteDialog').close();actionRow=null;version++;ready=false;rows=[];accounts=[];categories=[];context=null;list.replaceChildren();resetTotals();status.textContent='';screen.classList.add('hidden');document.querySelector('.wrap').inert=false;const b=$l('btnLedger');if(state.user&&!b.disabled)b.focus({preventScroll:true});}
+  function close(){if($l('ledgerEditDialog').open)$l('ledgerEditDialog').close();if($l('ledgerDeleteDialog').open)$l('ledgerDeleteDialog').close();actionRow=null;version++;ready=false;rows=[];accounts=[];categories=[];context=null;list.replaceChildren();$l('ledgerAccountsRows').replaceChildren();$l('ledgerAccountsSummary').hidden=true;resetTotals();status.textContent='';screen.classList.add('hidden');document.querySelector('.wrap').inert=false;const b=$l('btnLedger');if(state.user&&!b.disabled)b.focus({preventScroll:true});}
   window.ledgerUpdate=()=>{$l('btnLedger').disabled=!(state.user&&state.year);if(!screen.classList.contains('hidden')&&context!==key())close();};
   window.ledgerSessionLost=()=>{if(!screen.classList.contains('hidden'))close();window.ledgerUpdate();};
   $l('btnLedger').onclick=()=>{if(!state.user||!state.year)return;marker=Date.now().toString(36)+Math.random().toString(36).slice(2);history.pushState({...history.state,abaLedger:marker},'');document.querySelector('.wrap').inert=true;screen.classList.remove('hidden');$l('ledgerSearch').value='';initialize();screen.focus({preventScroll:true});loadContext();};
