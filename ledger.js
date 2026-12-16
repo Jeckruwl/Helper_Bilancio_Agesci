@@ -68,12 +68,12 @@
     summaryGroups=[...result,...(extra.length?[{title:result.some(g=>g.error)?'Conti non attribuiti':'Altri conti',accounts:extra,rows:groupRows.filter(r=>extraIds.has(String(r.idconto)))}]:[])];$l('ledgerAccountsStatus').textContent='';renderAccounts();
   }
   const ledgerColumns=TableColumnControls.create({table:document.querySelector('.ledger-table'),columns:[
-    {key:'date',label:'Data',value:r=>r.data_operazione||'',text:r=>date(r.data_operazione),placeholder:'gg/mm/aaaa'},
+    {key:'date',label:'Data',value:r=>r.data_operazione||''},
     {key:'description',label:'Descrizione',value:r=>r.descrizione||''},
     {key:'type',label:'Tipologia',value:r=>r.e_descrizionetipo||r.u_descrizionetipo||''},
     {key:'category',label:'Categoria',value:r=>category(r)},
-    {key:'income',label:'Entrata',kind:'number',value:r=>{const n=amount(r.e_importo);return n!==null&&n!==0?n:null;},text:r=>{const n=amount(r.e_importo);return n!==null&&n!==0?fmtEUR(n):'—';},placeholder:'Importo in euro'},
-    {key:'expense',label:'Uscita',kind:'number',value:r=>{const n=amount(r.u_importo);return n!==null&&n!==0?n:null;},text:r=>{const n=amount(r.u_importo);return n!==null&&n!==0?fmtEUR(n):'—';},placeholder:'Importo in euro'},
+    {key:'income',label:'Entrata',kind:'number',value:r=>{const n=amount(r.e_importo);return n!==null&&n!==0?n:null;}},
+    {key:'expense',label:'Uscita',kind:'number',value:r=>{const n=amount(r.u_importo);return n!==null&&n!==0?n:null;}},
     {key:'notes',label:'Note',value:r=>r.note||''}
   ],onChange:()=>{if(ready)render();}});
   function render(){
@@ -98,7 +98,7 @@
     }
     $l('ledgerOpening').textContent=openingCents!==null?fmtEUR(openingCents/100):'—';
     const closing=openingCents!==null&&complete?openingCents+income-expense:null;$l('ledgerClosing').textContent=closing!==null?fmtEUR(closing/100):'—';$l('ledgerClosing').classList.toggle('positive',closing!==null&&closing>0);$l('ledgerClosing').classList.toggle('negative',closing!==null&&closing<0);
-    status.textContent=movements.length?((q||ledgerColumns.hasFilters())&&!list.children.length?'Nessuna operazione corrisponde alla ricerca o ai filtri.':''):'Nessuna operazione per la selezione corrente.';
+    status.textContent=movements.length?(q&&!list.children.length?'Nessuna operazione corrisponde alla ricerca.':''):'Nessuna operazione per la selezione corrente.';
     if(!complete)status.textContent+=' Totali non disponibili: alcuni importi mancano o non sono validi.';
     if(openingCents===null)status.textContent+=account.value?' Saldo iniziale non disponibile o non univoco per il conto selezionato.':' Saldi non disponibili: manca un saldo iniziale valido e univoco per ogni conto.';
     if(isLocked()){const p=document.createElement('span');p.textContent=' Esito modifica non confermato. Verifica sul Tool Bilancio prima di continuare. ';const b=document.createElement('button');b.type='button';b.textContent='Ho verificato sul Tool';b.onclick=()=>{try{localStorage.removeItem(lockKey());render();}catch(_){}};status.append(p,b);}
