@@ -497,3 +497,16 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
 .bank-row .description-combobox :is(.bank-description-toggle,.bank-description-save):focus-visible{outline:2px solid #fdc500;outline-offset:-2px}
 .bank-row .description-combobox .bank-warning{position:absolute;top:100%;z-index:21;background:var(--card)}
 .bank-row .description-combobox:focus-within{z-index:30}
+/* La stessa combobox delle operazioni nei modelli e nella modifica Prima nota. */
+.shared-description-picker{height:44px}
+.shared-description-picker input[role=combobox]{width:100%;height:100%!important;min-height:0!important;padding-right:42px!important}
+.shared-description-picker:has(button[id$=Save]:not([hidden])) input[role=combobox]{padding-right:78px!important}
+.shared-description-picker button[id$=Toggle],.shared-description-picker button[id$=Save]{position:absolute;top:2px;bottom:2px;width:36px;padding:7px;border:0!important;background:transparent!important;color:var(--txt)!important;box-shadow:none;cursor:pointer}
+.shared-description-picker button[id$=Toggle]{right:2px}
+.shared-description-picker button[id$=Save]{right:38px;color:var(--viola)!important}
+.shared-description-picker button[id$=Save][hidden]{display:none!important}
+.shared-description-picker button[id$=Toggle] svg,.shared-description-picker button[id$=Save] svg{display:block;width:20px;height:20px}
+.shared-description-picker button:focus-visible{outline:2px solid #fdc500;outline-offset:-2px}
+.shared-description-picker:focus-within{z-index:30}
+.shared-description-status:empty{display:none}.shared-description-status{color:var(--err);font-size:12px;margin:3px 0}
+@media(max-width:700px){.shared-description-picker{height:42px;min-height:42px}}
