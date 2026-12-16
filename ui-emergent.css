@@ -457,3 +457,11 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
 .ledger-accounts-table button.ledger-account-link[aria-pressed=true]{background:#462678!important;color:#fff!important;border-color:#462678!important}
 .dark-mode .ledger-accounts-table button.ledger-account-link[aria-pressed=true]{background:#aeb0d9!important;color:#211638!important;border-color:#aeb0d9!important}
 .ledger-accounts-table button.ledger-account-link:focus-visible{outline:2px solid #fdc500;outline-offset:2px}
+/* Gli stati restano sopra la card, senza alterare la disposizione della pagina. */
+.ledger-entries-card{position:relative}
+#ledgerStatus.ledger-status-overlay{position:absolute;inset:-1px;z-index:3;display:flex;align-items:center;justify-content:center;margin:0;padding:16px;text-align:center;color:var(--muted);font-size:14px;pointer-events:none}
+#ledgerStatus.ledger-status-overlay[hidden]{display:none}
+#ledgerStatus.ledger-status-overlay[data-state=loading],#ledgerStatus.ledger-status-overlay[data-state=error]{background:var(--card)}
+#ledgerStatusMessage{max-width:min(520px,100%);overflow-wrap:anywhere}
+#ledgerStatus.ledger-status-overlay[data-state=warning] #ledgerStatusMessage{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;box-shadow:var(--shadow)}
+#ledgerStatusMessage button{pointer-events:auto;margin:4px;padding:6px 10px;border-radius:8px;font:inherit;cursor:pointer}
