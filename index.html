@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=146">
+<link rel="stylesheet" href="ui-emergent.css?v=147">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -366,7 +366,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 <section class="bank-screen hidden" id="bankScreen" role="dialog" aria-modal="true" aria-labelledby="bankTitle" tabindex="-1">
  <div class="bank-inner"><header class="bank-header"><button type="button" class="desktop-back" id="bankBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="bankTitle">Carica operazioni da estratto conto</h2></header>
  <p>Il PDF viene letto sul dispositivo. Controlla ogni movimento e assegna una tipologia prima del caricamento.</p>
- <div class="bank-meta-fields"><div class="field"><label for="bankFile">Estratto conto PDF</label><input id="bankFile" type="file" accept="application/pdf,.pdf"></div><div class="field"><label for="bankAccount">Conto di destinazione</label><select id="bankAccount"><option value="">— Seleziona conto —</option></select></div></div>
+ <div class="bank-meta-fields"><div class="field"><label for="bankFile">Estratto conto PDF</label><input id="bankFile" type="file" accept="application/pdf,.pdf"></div><div class="field"><label for="bankAccount">Conto di destinazione</label><select id="bankAccount"><option value="">— Seleziona conto —</option></select><p id="bankAccountStatus" role="status" hidden></p><button type="button" id="bankAccountsRetry" class="btn" hidden>Riprova caricamento conti</button></div></div>
  <p id="bankSummary" role="status"></p>
  <div id="bankStats" class="bank-stats hidden" aria-label="Riepilogo operazioni">
   <p id="bankDetected"></p>
@@ -846,11 +846,14 @@ async function checkEditable(){
     if(!editable){ await filterEditableYears(); return; }
   }catch(e){ setOperationEnabled(false); showMsg("editableInfo","Impossibile verificare l'anno. Ricarica per riprovare.","warn"); }
 }
+let contextLoadVersion=0;
+function reportBankAccounts(status){window.bankAccountsLoadState=status;window.dispatchEvent(new CustomEvent('aba:accounts-status',{detail:status}));}
 async function loadContextData(){
   window.ledgerUpdate?.(); window.cashFlowUpdate?.();
   $("btnManageCategories").disabled=true; state.mappingReady=false;
   if(!state.year || !state.user) return;
   hideMsg("ctxMsg");
+  const loadVersion=++contextLoadVersion;reportBankAccounts('loading');
   const contextSnapshot=[state.user?.userInfo?.codiceSocio,state.year,state.incarico,state.unita];
   const req=buildReq(0);
   const contoReq=Object.assign({}, req, {loadAllByZona:false});
@@ -862,14 +865,14 @@ async function loadContextData(){
     api("/api/vocecassa/tipi_uscita?all=false&rendicontoId="+state.year.value,{method:"GET"}),
     postReq("/api/vocecassa/categorie", req)
   ]);
-  if(!state.user || state.user.userInfo?.codiceSocio!==contextSnapshot[0] || state.year!==contextSnapshot[1] || state.incarico!==contextSnapshot[2] || state.unita!==contextSnapshot[3])return;
+  if(loadVersion!==contextLoadVersion || !state.user || state.user.userInfo?.codiceSocio!==contextSnapshot[0] || state.year!==contextSnapshot[1] || state.incarico!==contextSnapshot[2] || state.unita!==contextSnapshot[3])return;
   const errs=[];
-  if(rConti.status==="fulfilled"){
-    state.conti=(Array.isArray(rConti.value)?rConti.value:[]).filter(c=>c.isdummy!==true && c.isdummy!==1);
+  if(rConti.status==="fulfilled" && Array.isArray(rConti.value)){
+    state.conti=rConti.value.filter(c=>c.isdummy!==true && c.isdummy!==1);
     state.conti.sort((a,b)=>String(a.label).localeCompare(String(b.label)));
     fillSelect($("fConto"), state.conti, "— Seleziona conto —");
     refreshTransferAccounts();
-  } else { errs.push("conti: "+rConti.reason.message); }
+  } else { errs.push("conti: "+(rConti.status==="rejected"?rConti.reason.message:"risposta non valida")); }
   if(rTipiE.status==="fulfilled"){ state.tipiE=Array.isArray(rTipiE.value)?rTipiE.value:[]; }
   else { errs.push("tipi entrata: "+rTipiE.reason.message); }
   if(rTipiU.status==="fulfilled"){ state.tipiU=Array.isArray(rTipiU.value)?rTipiU.value:[]; }
@@ -881,6 +884,7 @@ async function loadContextData(){
   state.mappingReady=rTipiE.status==="fulfilled" && rTipiU.status==="fulfilled" && rCats.status==="fulfilled";
   $("btnManageCategories").disabled=!state.mappingReady;
   refreshTipiSelect();
+  reportBankAccounts(rConti.status==="fulfilled" && Array.isArray(rConti.value)?"ready":"error");
   // unità nel form (per tesoriere di gruppo)
   const unitaList = state.incarico?.dati?.unita||[];
   const showUnita = state.incarico?.tipoIncarico===2 && unitaList.length>0;
@@ -1494,7 +1498,7 @@ window.addEventListener("storage", (e)=>{
 <script src="table-controls.js?v=2"></script>
 <script src="descriptions-ui.js?v=17"></script>
 <script src="mapping.js?v=200"></script>
-<script src="bank-import.js?v=206"></script>
+<script src="bank-import.js?v=207"></script>
 
 <script src="ledger.js?v=104"></script>
 <script src="receipt.js?v=2"></script>

@@ -595,3 +595,6 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
 .bank-table-head button.table-column-trigger:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palette-item,.bank-pending-link){background:transparent!important;color:inherit!important;border:0!important;box-shadow:none!important}
 .bank-table-head button.bank-filter-active:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palette-item,.bank-pending-link){color:var(--viola)!important}
 @media(min-width:701px) and (max-width:1050px){.bank-review-controls{flex-wrap:wrap}}
+.bank-row.bank-pending-highlight{outline:2px solid #92b3d7!important;outline-offset:-2px;animation:bank-transfer-pulse 1s ease-in-out 2}
+@media(prefers-reduced-motion:reduce){.bank-row.bank-pending-highlight{animation:none}}
+#bankAccountStatus:not([hidden]){margin:6px 0 0;color:var(--err);font-size:13px}#bankAccountsRetry:not([hidden]){margin-top:6px}
