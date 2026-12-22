@@ -136,7 +136,7 @@
     const desktop=()=>window.matchMedia('(min-width: 701px)').matches;
     function open(){
       if(select.disabled)return;if(inlineDropdown?.select===select){closeInlineDropdown(true);return;}closeInlineDropdown();
-      const panel=document.createElement('div');panel.className='description-choices bank-inline-choices';panel.id='bankInlineChoices';panel.setAttribute('role','group');panel.setAttribute('aria-label',select.id.startsWith('bankRowType-')?'Seleziona tipologia':'Seleziona categoria');
+      const panel=document.createElement('div');panel.className='description-choices bank-inline-choices';panel.id='bankInlineChoices';panel.setAttribute('role','group');panel.setAttribute('aria-label',select.id.startsWith('bankRowType-')?'Seleziona tipologia':select.id.startsWith('bankRowCategory-')?'Seleziona categoria':'Seleziona conto');
       const search=document.createElement('input');search.type='search';search.className='bank-inline-search';search.placeholder='Cerca una voce';search.setAttribute('aria-label',panel.getAttribute('aria-label'));search.setAttribute('aria-controls','bankInlineOptions');search.setAttribute('role','combobox');search.setAttribute('aria-expanded','true');search.setAttribute('aria-autocomplete','list');
       const options=document.createElement('div');options.id='bankInlineOptions';options.setAttribute('role','listbox');options.setAttribute('aria-label',panel.getAttribute('aria-label'));panel.append(search,options);screen.append(panel);
       trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','true');trigger.setAttribute('aria-controls',panel.id);inlineDropdown={select,trigger,panel};
@@ -155,6 +155,7 @@
   document.addEventListener('focusin',e=>{if(inlineDropdown&&!inlineDropdown.panel.contains(e.target)&&!inlineDropdown.trigger.contains(e.target))closeInlineDropdown();});
   document.addEventListener('scroll',e=>{if(inlineDropdown&&!inlineDropdown.panel.contains(e.target))closeInlineDropdown();},true);
   window.addEventListener('resize',()=>closeInlineDropdown());
+  installInlineDropdown(account);
   function renderRow(r,i,acct,descriptions,previous){
       if(r.categoryId===undefined){r.categoryId=categoryMatch(r.category)?.value||null;if(r.categoryId && window.TypeMapping){const initial=window.TypeMapping.apply(r.amount>0?'i':'o','category',r.type,r.categoryId,validTypes(r),visibleCategories());r.type=initial.type||null;r.mapSource='category';}}
       const row=document.createElement('article');row.className='bank-row'+(r.booked?'':' bank-unbooked');row.tabIndex=-1;row.setAttribute('aria-label','Operazione '+(i+1));
@@ -229,7 +230,7 @@
       }
       shell.append(drawer);if(previous)previous.closest('.bank-entry').replaceWith(shell);else rowsEl.append(shell);
       if(candidates.length&&r.matchDecision==='ignore'&&innerWidth<=700)requestAnimationFrame(()=>{drawer.scrollLeft=drawer.clientWidth;});
-      window.registerSelectMenu?.(dropdown);if(!r.transfer)installInlineDropdown(dropdown);if(catSelect){window.registerSelectMenu?.(catSelect);installInlineDropdown(catSelect);}
+      window.registerSelectMenu?.(dropdown);installInlineDropdown(dropdown);if(catSelect){window.registerSelectMenu?.(catSelect);installInlineDropdown(catSelect);}
       return row;
   }
   function refreshRow(r,i,previous,focusTransfer=false){
