@@ -198,7 +198,7 @@
       const typeCell=document.createElement('div');typeCell.className='bank-type-cell';row.append(typeCell);
       const transferLabel=document.createElement('label');transferLabel.className='bank-transfer-check';
       const check=document.createElement('input');check.type='checkbox';check.checked=!!r.transfer;check.disabled=attempted||importing;check.setAttribute('aria-label','Giroconto operazione '+(i+1));
-      check.addEventListener('change',()=>{r.transfer=check.checked;r.matchDecision=null;refreshRow(r,i,row,true);});const transferText=document.createElement('span');transferText.className='bank-transfer-text';transferText.textContent='Giroconto';transferLabel.append(check,transferText);row.insertBefore(transferLabel,typeCell);
+      check.addEventListener('change',()=>{const keyboardFocus=check.matches(':focus-visible');r.transfer=check.checked;r.matchDecision=null;refreshRow(r,i,row,true,keyboardFocus);});const transferText=document.createElement('span');transferText.className='bank-transfer-text';transferText.textContent='Giroconto';transferLabel.append(check,transferText);row.insertBefore(transferLabel,typeCell);
       const label=document.createElement('label');label.htmlFor=(r.transfer?'bankRowAccount-':'bankRowType-')+i;label.textContent=r.transfer?(r.amount>0?'Dal conto *':'Verso il conto *'):'Tipologia *';typeCell.append(label);
       const dropdown=document.createElement('select');dropdown.id=label.htmlFor;dropdown.disabled=attempted||importing;
       const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=r.transfer?'— Seleziona conto —':'— Seleziona tipologia —';dropdown.append(placeholder);
@@ -249,10 +249,10 @@
       window.registerSelectMenu?.(dropdown);installInlineDropdown(dropdown);if(catSelect){window.registerSelectMenu?.(catSelect);installInlineDropdown(catSelect);}
       return row;
   }
-  function refreshRow(r,i,previous,focusTransfer=false){
+  function refreshRow(r,i,previous,focusTransfer=false,restoreFocus=false){
     closeInlineDropdown();
     const row=renderRow(r,i,chosenAccount(),savedDescriptions(),previous);
-    if(focusTransfer){row.querySelector('.bank-transfer-check input').focus({preventScroll:true});if(r.transfer){const select=row.querySelector('#bankRowAccount-'+i),target=select?.closest('.select-wrapper')||select;if(target){target.classList.add('bank-transfer-highlight');setTimeout(()=>target.classList.remove('bank-transfer-highlight'),2000);}}}
+    if(focusTransfer){if(restoreFocus)row.querySelector('.bank-transfer-check input').focus({preventScroll:true});if(r.transfer){const select=row.querySelector('#bankRowAccount-'+i),target=select?.closest('.select-wrapper')||select;if(target){target.classList.add('bank-transfer-highlight');setTimeout(()=>target.classList.remove('bank-transfer-highlight'),2000);}}}
     updateSummary();
   }
   function updateSummary(){
@@ -266,7 +266,7 @@
     const missing=included.filter(r=>!ready(r,acct)).length;
     const pending=rows.filter(r=>!r.booked).length;
     const showCounters=hasResult||rows.length>0;
-    $bank('bankReviewControls').classList.toggle('hidden',!showCounters);$bank('bankCheckAgain').disabled=!acct||!hasResult||matchState==='loading'||attempted||importing;$bank('bankMatchStatus').textContent=matchState==='loading'?'Verifica sul Tool in corso…':matchState==='error'?'Verifica non riuscita: riprova prima di caricare.':matchState==='ready'?rows.filter(r=>matching(r).length).length+' possibili corrispondenze':'Seleziona un conto per il confronto.';
+    $bank('bankReviewControls').classList.toggle('hidden',!showCounters);$bank('bankCheckAgain').disabled=!acct||!hasResult||matchState==='loading'||attempted||importing;$bank('bankMatchStatus').textContent=matchState==='loading'?'Verifica sul Tool in corso…':matchState==='error'?'Verifica non riuscita: riprova prima di caricare.':matchState==='ready'?(()=>{const count=rows.filter(r=>matching(r).length).length;return count===1?'1 possibile corrispondenza':count+' possibili corrispondenze';})():'Seleziona un conto per il confronto.';
     $bank('bankStats').classList.toggle('hidden',!showCounters);
     $bank('bankReadyBox').classList.toggle('hidden',!showCounters);
     screen.classList.toggle('has-counters',showCounters);
@@ -366,9 +366,9 @@
     if(!row&&rows.some(r=>!r.booked)){statusFilter='all';$bank('bankSearch').value='';const trigger=$bank('bankFilterTrigger'),menu=$bank('bankFilterMenu');trigger?.classList.remove('bank-filter-active');menu?.querySelectorAll('[data-bank-filter]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.bankFilter==='all')));if($bank('bankFilter'))$bank('bankFilter').value='all';render();row=rowsEl.querySelector('.bank-unbooked');}
     if(!row)return;const run=++pendingHighlightRun,target=row;let pulseNumber=0;
     const pulse=()=>{if(run!==pendingHighlightRun||!target.isConnected)return;const pulseId=++pulseNumber;target.classList.remove('bank-pending-highlight');void target.offsetWidth;target.classList.add('bank-pending-highlight');setTimeout(()=>{if(run===pendingHighlightRun&&pulseId===pulseNumber)target.classList.remove('bank-pending-highlight');},2000);};
-    const rect=target.getBoundingClientRect(),screenRect=screen.getBoundingClientRect();const needsScroll=screen.scrollHeight>screen.clientHeight&&Math.abs((rect.top+rect.bottom-screenRect.top-screenRect.bottom)/2)>40;
-    let restarted=false;const restartAfterScroll=()=>{if(restarted)return;restarted=true;screen.removeEventListener('scrollend',restartAfterScroll);pulse();};
-    if(needsScroll){screen.addEventListener('scrollend',restartAfterScroll,{once:true});setTimeout(restartAfterScroll,1800);}
+    const scroller=target.closest('.bank-table-scroll'),rect=target.getBoundingClientRect(),screenRect=screen.getBoundingClientRect();const needsScroll=(screen.scrollHeight>screen.clientHeight||scroller&&scroller.scrollHeight>scroller.clientHeight)&&Math.abs((rect.top+rect.bottom-screenRect.top-screenRect.bottom)/2)>40;
+    let restarted=false;const restartAfterScroll=()=>{if(restarted)return;restarted=true;screen.removeEventListener('scrollend',restartAfterScroll);scroller?.removeEventListener('scrollend',restartAfterScroll);pulse();};
+    if(needsScroll){screen.addEventListener('scrollend',restartAfterScroll,{once:true});scroller?.addEventListener('scrollend',restartAfterScroll,{once:true});setTimeout(restartAfterScroll,1800);}
     target.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});target.focus({preventScroll:true});pulse();
   });
   const dropZone=$bank('bankDropZone');
