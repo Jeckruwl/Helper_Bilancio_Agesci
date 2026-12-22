@@ -26,7 +26,7 @@ vm.runInNewContext(fs.readFileSync('sw.js', 'utf8'), {self, caches, URL, Promise
   assert(shell.includes('./cash-flow-model.js?v=1'));
   assert(shell.includes('./cash-flow.js?v=1'));
   assert(shell.includes('./receipt.js?v=2'));
-  assert(shell.includes('./bank-import.js?v=211'));
+  assert(shell.includes('./bank-import.js?v=212'));
   assert(!shell.some(s => /(?:mapping-v\d+|bank-import-v\d+)\.js/.test(s)));
   assert(shell.includes('./vendor/roboto/Roboto-variable.ttf'));
   assert(shell.includes('./vendor/roboto/Roboto-variable-italic.ttf'));
