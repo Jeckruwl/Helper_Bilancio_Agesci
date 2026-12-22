@@ -110,13 +110,23 @@
     render();
   }
   function decision(r,value){r.matchDecision=value;render();}
+  function isTransferMatch(item){const id=item.idconto_movimento;return id!=null&&String(id)!==''&&String(id)!=='0';}
+  function transferComparison(r,item){
+    const id=item.idconto_movimento;
+    if(!isTransferMatch(item))return r.transfer?'Non è un giroconto':'';
+    const other=state.conti.find(c=>String(c.value)===String(id));
+    const accountName=other?.label||'Conto non disponibile';
+    const direction=Number(item.e_importo)>0?'Dal conto':'Verso il conto';
+    const comparison=r.transfer&&r.otherAccount?(String(id)===String(r.otherAccount)?' · Conto coincidente':' · Conto diverso'):'';
+    return direction+': '+accountName+comparison;
+  }
   function comparisonRow(r,item){
-    const comparison=document.createElement('article');comparison.className='bank-comparison-row';comparison.setAttribute('aria-label','Corrispondenza già presente nel Tool Bilancio');
-    const type=item.e_descrizionetipo||item.u_descrizionetipo||'';
+    const comparison=document.createElement('article');comparison.className='bank-comparison-row'+(r.transfer&&isTransferMatch(item)?' bank-comparison-transfer':'');comparison.setAttribute('aria-label','Corrispondenza già presente nel Tool Bilancio');
+    const type=[item.e_descrizionetipo||item.u_descrizionetipo||'',transferComparison(r,item)].filter(Boolean).join(' · ');
     const rawCategory=item.categoria||item.categoria_nome||item.descrizionecategoria||item.categoriaLabel;
     const category=typeof rawCategory==='string'?rawCategory:state.categorie.find(c=>String(c.value)===String(item.idcategoria))?.label||'';
     const incoming=Number(item.e_importo)||0,outgoing=Number(item.u_importo)||0;
-    const transfer=item.idconto_movimento!=null&&String(item.idconto_movimento)!==''&&String(item.idconto_movimento)!=='0';
+    const transfer=isTransferMatch(item);
     const values=[String(item.data_operazione||'').slice(0,10).split('-').reverse().join('/'),item.descrizione,type,category,incoming>0?fmtEUR(incoming):'—',outgoing>0?fmtEUR(outgoing):'—',transfer?'Sì':'—'];
     const names=['data','descrizione','tipologia','categoria','entrata','uscita','giroconto'];values.forEach((value,i)=>{const cell=document.createElement('span');cell.className='bank-comparison-'+names[i];cell.textContent=value||'—';cell.title=cell.textContent;comparison.append(cell);});
     const actions=document.createElement('div');actions.className='bank-match-actions';actions.setAttribute('role','group');actions.setAttribute('aria-label','Scelta per la corrispondenza');
@@ -188,14 +198,14 @@
       const typeCell=document.createElement('div');typeCell.className='bank-type-cell';row.append(typeCell);
       const transferLabel=document.createElement('label');transferLabel.className='bank-transfer-check';
       const check=document.createElement('input');check.type='checkbox';check.checked=!!r.transfer;check.disabled=attempted||importing;check.setAttribute('aria-label','Giroconto operazione '+(i+1));
-      check.addEventListener('change',()=>{r.transfer=check.checked;refreshRow(r,i,row,true);});const transferText=document.createElement('span');transferText.className='bank-transfer-text';transferText.textContent='Giroconto';transferLabel.append(check,transferText);row.insertBefore(transferLabel,typeCell);
+      check.addEventListener('change',()=>{r.transfer=check.checked;r.matchDecision=null;refreshRow(r,i,row,true);});const transferText=document.createElement('span');transferText.className='bank-transfer-text';transferText.textContent='Giroconto';transferLabel.append(check,transferText);row.insertBefore(transferLabel,typeCell);
       const label=document.createElement('label');label.htmlFor=(r.transfer?'bankRowAccount-':'bankRowType-')+i;label.textContent=r.transfer?(r.amount>0?'Dal conto *':'Verso il conto *'):'Tipologia *';typeCell.append(label);
       const dropdown=document.createElement('select');dropdown.id=label.htmlFor;dropdown.disabled=attempted||importing;
       const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=r.transfer?'— Seleziona conto —':'— Seleziona tipologia —';dropdown.append(placeholder);
       const mapped=window.TypeMapping?.apply(dir,r.mapSource,r.type,r.categoryId,validTypes(r),visibleCategories());
       const visibleTypes=(!r.transfer&&r.mapSource==='category'&&mapped?.allowed)?validTypes(r).filter(t=>mapped.allowed.includes(String(t.value))):validTypes(r);
       (r.transfer?transferAccounts().filter(c=>String(c.value)!==String(acct?.value)):visibleTypes).forEach(t=>{const option=document.createElement('option');option.value=t.value;option.textContent=t.label;dropdown.append(option);});
-      dropdown.value=(r.transfer?r.otherAccount:r.type)||'';dropdown.addEventListener('change',()=>{if(r.transfer){r.otherAccount=dropdown.value||null;refreshRow(r,i,row);}else{r.type=dropdown.value||null;r.mapSource='type';const m=window.TypeMapping?.apply(dir,'type',r.type,r.categoryId,validTypes(r),visibleCategories());if(m)r.categoryId=m.category||null;refreshRow(r,i,row);}});typeCell.append(dropdown);
+      dropdown.value=(r.transfer?r.otherAccount:r.type)||'';dropdown.addEventListener('change',()=>{if(r.transfer){const value=dropdown.value||null;if(String(r.otherAccount||'')!==String(value||''))r.matchDecision=null;r.otherAccount=value;refreshRow(r,i,row);}else{r.type=dropdown.value||null;r.mapSource='type';const m=window.TypeMapping?.apply(dir,'type',r.type,r.categoryId,validTypes(r),visibleCategories());if(m)r.categoryId=m.category||null;refreshRow(r,i,row);}});typeCell.append(dropdown);
       let catSelect=null;
       if(!r.transfer){
         const catCell=document.createElement('div');catCell.className='bank-category-cell';row.append(catCell);const cl=document.createElement('label');cl.htmlFor='bankRowCategory-'+i;cl.textContent='Categoria (facoltativa)';catCell.append(cl);
@@ -231,7 +241,7 @@
       const candidates=matching(r);
       const shell=document.createElement('div');shell.className='bank-entry'+(candidates.length?' has-match':'');
       const drawer=document.createElement('div');drawer.className='bank-drawer';row.classList.toggle('bank-chosen',r.matchDecision==='include');drawer.append(row);
-      if(candidates.length){const peer=document.createElement('article');peer.className='bank-tool-card'+(r.matchDecision==='ignore'?' bank-chosen':'');peer.tabIndex=0;peer.append(paragraph('Operazione già presente sul Tool','bank-tool-title'));for(const c of candidates)peer.append(paragraph([String(c.data_operazione||'').slice(0,10).split('-').reverse().join('/'),c.descrizione||'—',fmtEUR(r.amount),c.e_descrizionetipo||c.u_descrizionetipo||'',c.note||''].filter(Boolean).join(' · ')));const use=document.createElement('button');use.type='button';use.textContent='Già presente: non caricare';use.disabled=attempted||importing;use.onclick=()=>decision(r,'ignore');peer.append(use);drawer.append(peer);
+      if(candidates.length){const peer=document.createElement('article');peer.className='bank-tool-card'+(r.matchDecision==='ignore'?' bank-chosen':'');peer.tabIndex=0;peer.append(paragraph('Operazione già presente sul Tool','bank-tool-title'));for(const c of candidates)peer.append(paragraph([String(c.data_operazione||'').slice(0,10).split('-').reverse().join('/'),c.descrizione||'—',fmtEUR(r.amount),c.e_descrizionetipo||c.u_descrizionetipo||'',transferComparison(r,c),c.note||''].filter(Boolean).join(' · '),r.transfer&&isTransferMatch(c)?'bank-comparison-transfer':''));const use=document.createElement('button');use.type='button';use.textContent='Già presente: non caricare';use.disabled=attempted||importing;use.onclick=()=>decision(r,'ignore');peer.append(use);drawer.append(peer);
         let scrollTimer;drawer.addEventListener('scroll',()=>{if(innerWidth>700||attempted||importing)return;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{if(!drawer.isConnected)return;const side=drawer.scrollLeft>drawer.clientWidth/2?'ignore':'include';if(side!==r.matchDecision)decision(r,side);},150);},{passive:true});
       }
       shell.append(drawer);for(const candidate of candidates)shell.append(comparisonRow(r,candidate));if(previous)previous.closest('.bank-entry').replaceWith(shell);else rowsEl.append(shell);
