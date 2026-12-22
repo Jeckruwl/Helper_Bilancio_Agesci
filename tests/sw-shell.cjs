@@ -20,7 +20,7 @@ vm.runInNewContext(fs.readFileSync('sw.js', 'utf8'), {self, caches, URL, Promise
   assert(shell.includes('./assets/body-bg-inverted.png'));
   assert(shell.includes('./descriptions-store.js?v=2'));
   assert(shell.includes('./table-controls.js?v=2'));
-  assert(shell.includes('./descriptions-ui.js?v=17'));
+  assert(shell.includes('./descriptions-ui.js?v=18'));
   assert(shell.includes('./mapping.js?v=200'));
   assert(shell.includes('./ledger.js?v=104'));
   assert(shell.includes('./cash-flow-model.js?v=1'));
