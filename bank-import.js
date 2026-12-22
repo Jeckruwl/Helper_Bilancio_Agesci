@@ -4,6 +4,8 @@
   const $bank=id=>document.getElementById(id);
   const screen=$bank('bankScreen'), file=$bank('bankFile'), account=$bank('bankAccount'), rowsEl=$bank('bankRows'), summary=$bank('bankSummary'), upload=$bank('bankUpload'), reset=$bank('bankReset');
   const confirmDialog=$bank('bankConfirmDialog');
+  // Rimuove anche i controlli aggiunti nella precedente shell PWA eventualmente in cache.
+  $bank('bankAccountsRetry')?.remove();$bank('bankAccountStatus')?.remove();
   // Una pagina PWA precedente può ancora essere in cache durante un aggiornamento.
   // In quel caso creiamo i contatori mancanti prima di registrare i pulsanti.
   (function ensureCounters(){
@@ -229,16 +231,18 @@
     $bank('bankReady').textContent='Operazioni pronte: '+(included.length-missing)+'/'+included.length;
     if(errors.length) summary.textContent='Lettura non completata: '+errors.join(' ')+' Nessuna operazione può essere caricata.';
     else if(processing) summary.textContent='Analisi del PDF sul dispositivo…';
+    else if(window.bankAccountsLoadState==='error') summary.textContent='Impossibile caricare i conti.';
+    else if(window.bankAccountsLoadState==='loading') summary.textContent='Caricamento conti in corso…';
+    else if(!state.conti.length) summary.textContent='Nessun conto disponibile nel contesto selezionato.';
+    else if(pendingAccount) summary.textContent='Il conto salvato nella bozza non è disponibile: seleziona un conto.';
     else summary.textContent=outcome;
     const invalid=!acct||!state.user||!state.year||$bank('btnBankImport').disabled||!included.length||errors.length||matchState!=='ready'||rows.some(r=>matching(r).length&&!r.matchDecision)||allProblems.some(issues=>issues.length);
     upload.disabled=!!(invalid||processing||importing||attempted||draftConflict);
     if($bank('bankBack'))$bank('bankBack').disabled=importing;
-    file.disabled=processing||attempted||importing;account.disabled=attempted||importing||window.bankAccountsLoadState==='loading'||window.bankAccountsLoadState==='error'||!state.conti.length;updateAccountStatus();reset.classList.toggle('hidden',!hasResult);reset.disabled=importing;
+    file.disabled=processing||attempted||importing;account.disabled=attempted||importing||window.bankAccountsLoadState==='loading'||window.bankAccountsLoadState==='error'||!state.conti.length;reset.classList.toggle('hidden',!hasResult);reset.disabled=importing;
   }
-  function updateAccountStatus(){const status=$bank('bankAccountStatus'),retry=$bank('bankAccountsRetry');if(!status)return;const load=window.bankAccountsLoadState;let message='';if(load==='loading')message='Caricamento conti in corso…';else if(load==='error')message='Impossibile caricare i conti. Riprova.';else if(!state.conti.length)message='Nessun conto disponibile nel contesto selezionato.';else if(pendingAccount)message='Il conto salvato nella bozza non è disponibile: seleziona un conto.';status.hidden=!message;status.textContent=message;if(retry)retry.hidden=load!=='error'&&(load==='loading'||state.conti.length>0);}
   function syncBankAccounts(){const wanted=account.value||pendingAccount;fillSelect(account,state.conti,'— Seleziona conto —');if(wanted){account.value=wanted;pendingAccount=account.value?'':wanted;}account.dispatchEvent(new Event('input',{bubbles:true}));}
   window.addEventListener('aba:accounts-status',()=>{if(screen.classList.contains('hidden'))return;if(window.bankAccountsLoadState==='ready')syncBankAccounts();if(hasResult&&!attempted){checkMatches();}else render();});
-  $bank('bankAccountsRetry')?.addEventListener('click',()=>{if(!processing&&!importing&&typeof loadContextData==='function')loadContextData();});
   function prepareSourceRows(parsed){
     const counts=new Map();return parsed.map(r=>{const base=JSON.stringify([r.date,r.description,r.amount,!!r.booked,r.category||'']);const occurrence=counts.get(base)||0;counts.set(base,occurrence+1);return {...r,original:r.description,sourceKey:JSON.stringify([base,occurrence]),type:null,status:''};});
   }
