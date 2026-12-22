@@ -24,6 +24,7 @@
   })();
   let rows=[], errors=[], processing=false, attempted=false, importing=false, marker=null, generation=0, pendingAction=null, hasResult=false, outcome='';
   let draftKey=null, draftWarning='', draftNotice=null, draftRaw=null, draftConflict=false;
+  let matches=[], matchState='idle', matchRun=0, matchAccount='', selection=new Set();
   function contextKey(){
     const user=state.user?.userInfo?.codiceSocio, year=state.year?.value, i=state.incarico, u=state.unita;
     if(user==null || year==null)return null;
@@ -33,7 +34,7 @@
     if(!draftKey || processing || !hasResult || draftConflict)return false;
     try{
       if(localStorage.getItem(draftKey)!==draftRaw){draftConflict=true;draftWarning='La bozza è stata modificata in un’altra scheda. Riapri l’app prima di continuare.';return false;}
-      const clean=rows.map(r=>({date:r.date,description:r.description,amount:r.amount,booked:r.booked,category:r.category,descriptionId:r.descriptionId??null,categoryId:r.categoryId??null,mapSource:r.mapSource??null,type:r.type??null,transfer:!!r.transfer,otherAccount:r.otherAccount??null,status:r.status||''}));
+      const clean=rows.map(r=>({date:r.date,description:r.description,amount:r.amount,booked:r.booked,category:r.category,descriptionId:r.descriptionId??null,categoryId:r.categoryId??null,mapSource:r.mapSource??null,type:r.type??null,transfer:!!r.transfer,otherAccount:r.otherAccount??null,matchDecision:r.matchDecision||null,status:r.status||''}));
       const raw=JSON.stringify({version:1,account:account.value,rows:clean,errors,attempted,outcome});localStorage.setItem(draftKey,raw);draftRaw=raw;
       draftWarning='';return true;
     }catch(e){draftWarning='Impossibile salvare la bozza sul dispositivo. Non chiudere l’app: le modifiche potrebbero andare perse.';return false;}
@@ -94,6 +95,23 @@
     if(acct?.data_fine_attivita && date>acct.data_fine_attivita.slice(0,10)+'T00:00:00.000Z')issues.push('Data successiva alla chiusura del conto');
     return issues;
   }
+  function visibleRow(r){const q=norm($bank('bankSearch')?.value||''),filter=$bank('bankFilter')?.value||'all',candidate=matching(r).length>0;return (!q||norm([r.description,r.date,fmtEUR(r.amount)].join(' ')).includes(q))&&(filter==='all'||filter==='matched'&&candidate||filter==='unmatched'&&!candidate||filter==='selected'&&selection.has(r)||filter==='unbooked'&&!r.booked);}
+  function matching(r){const cents=Math.round(r.amount*100);return matches.filter(x=>String(x.data_operazione||'').slice(0,10)===r.date&&((r.amount>0&&Number(x.e_importo)>0&&Math.round(Number(x.e_importo)*100)===cents)||(r.amount<0&&Number(x.u_importo)>0&&Math.round(Number(x.u_importo)*100)===-cents)));}
+  async function checkMatches(){
+    const acct=chosenAccount(),run=++matchRun,key=contextKey();matchAccount=acct?String(acct.value):'';matches=[];rows.forEach(r=>{r.matchDecision=null;});
+    if(!acct||!hasResult){matchState='idle';render();return;}
+    matchState='loading';render();
+    try{const result=await postReq('/api/vocecassa/listbyparams',{...buildReq(Number(acct.value)),loadMovimentiGroupedRF:true});if(run!==matchRun||key!==contextKey()||String(account.value)!==matchAccount)return;if(!Array.isArray(result)||result.some(x=>!x||typeof x!=='object'))throw Error('Risposta non valida');matches=result.filter(x=>String(x.idconto)===matchAccount&&!x.is_saldoiniziale&&!x.is_saldoiniziale_manuale&&!x.is_saldo_totale);matchState='ready';}
+    catch(e){if(run!==matchRun)return;matchState='error';}
+    render();
+  }
+  function decision(r,value){r.matchDecision=value;render();}
+  function matchDetails(r){
+    const candidates=matching(r);if(!candidates.length)return null;
+    const wrap=document.createElement('div');wrap.className='bank-matches';const details=document.createElement('details');details.className='bank-match-details';const title=document.createElement('summary');title.textContent=candidates.length+' possibile'+(candidates.length===1?' corrispondenza':' corrispondenze')+' sul Tool';details.append(title);
+    for(const item of candidates){const p=paragraph([String(item.data_operazione||'').slice(0,10).split('-').reverse().join('/'),item.descrizione||'—',fmtEUR(r.amount),item.e_descrizionetipo||item.u_descrizionetipo||'',item.note||''].filter(Boolean).join(' · '));details.append(p);}wrap.append(details);
+    const actions=document.createElement('div');actions.className='bank-match-actions';for(const [value,text] of [['ignore','Già presente: non caricare'],['include','Operazione distinta: carica']]){const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',String(r.matchDecision===value));b.disabled=attempted||importing;b.onclick=()=>decision(r,value);actions.append(b);}wrap.append(actions);return wrap;
+  }
   function paragraph(text,cls){const p=document.createElement('p');p.textContent=text;if(cls)p.className=cls;return p;}
   function descriptionContext(){const i=state.incarico;return {userId:state.user?.userInfo?.codiceSocio,yearId:state.year?.value,role:i?.tipoIncarico,access:i?.accessoTipo,region:i?.dati?.creg,zone:i?.dati?.czona,group:i?.dati?.ord,roleUnit:i?.codiceUnita,unitCode:categoryUnitCode()};}
   function savedDescriptions(){
@@ -103,12 +121,13 @@
   }
   function render(){
     rowsEl.replaceChildren();const acct=chosenAccount(), descriptions=savedDescriptions();
-    rows.forEach((r,i)=>renderRow(r,i,acct,descriptions));
+    rows.forEach((r,i)=>{if(visibleRow(r))renderRow(r,i,acct,descriptions);});
     updateSummary();
   }
   function renderRow(r,i,acct,descriptions,previous){
       if(r.categoryId===undefined){r.categoryId=categoryMatch(r.category)?.value||null;if(r.categoryId && window.TypeMapping){const initial=window.TypeMapping.apply(r.amount>0?'i':'o','category',r.type,r.categoryId,validTypes(r),visibleCategories());r.type=initial.type||null;r.mapSource='category';}}
       const row=document.createElement('article');row.className='bank-row'+(r.booked?'':' bank-unbooked');row.tabIndex=-1;row.setAttribute('aria-label','Operazione '+(i+1));
+      const select=document.createElement('input');select.type='checkbox';select.className='bank-row-select';select.checked=selection.has(r);select.disabled=attempted||importing;select.setAttribute('aria-label','Seleziona operazione '+(i+1));select.addEventListener('change',()=>{if(select.checked)selection.add(r);else selection.delete(r);updateSummary();});row.append(select);
       row.append(paragraph('Data contabile: '+r.date.split('-').reverse().join('/'),'bank-date'));
       row.append(paragraph('Operazione / descrizione:'));
       const dir=r.amount>0?'i':'o';
@@ -156,7 +175,7 @@
         let timer=null,start=null,suppressClickUntil=0;
         const cancelPress=()=>{if(timer!==null)clearTimeout(timer);timer=null;start=null;};
         row.addEventListener('pointerdown',e=>{
-          if(attempted||importing||!e.isPrimary||e.button!==0||e.target.closest('.bank-description-combo,.select-wrapper,input,label'))return;
+          if(attempted||importing||!e.isPrimary||e.button!==0||e.target.closest('.bank-description-combo,.select-wrapper,input,label,button,details'))return;
           start={x:e.clientX,y:e.clientY,id:e.pointerId};
           timer=setTimeout(()=>{timer=null;start=null;suppressClickUntil=Date.now()+1000;confirmRemoval(r);},650);
         });
@@ -167,7 +186,15 @@
       }
       r.issuesNode=paragraph('', 'bank-warning');row.append(r.issuesNode);
       r.statusNode=paragraph(r.status||'', 'bank-status');row.append(r.statusNode);
-      if(previous)previous.replaceWith(row);else rowsEl.append(row);
+      const match=matchDetails(r);if(match)row.append(match);
+      const candidates=matching(r);
+      const shell=document.createElement('div');shell.className='bank-entry'+(candidates.length?' has-match':'');
+      const drawer=document.createElement('div');drawer.className='bank-drawer';row.classList.toggle('bank-chosen',r.matchDecision==='include');drawer.append(row);
+      if(candidates.length){const peer=document.createElement('article');peer.className='bank-tool-card'+(r.matchDecision==='ignore'?' bank-chosen':'');peer.tabIndex=0;peer.append(paragraph('Operazione già presente sul Tool','bank-tool-title'));for(const c of candidates)peer.append(paragraph([String(c.data_operazione||'').slice(0,10).split('-').reverse().join('/'),c.descrizione||'—',fmtEUR(r.amount),c.e_descrizionetipo||c.u_descrizionetipo||'',c.note||''].filter(Boolean).join(' · ')));const use=document.createElement('button');use.type='button';use.textContent='Già presente: non caricare';use.disabled=attempted||importing;use.onclick=()=>decision(r,'ignore');peer.append(use);drawer.append(peer);
+        let scrollTimer;drawer.addEventListener('scroll',()=>{if(innerWidth>700||attempted||importing)return;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{if(!drawer.isConnected)return;const side=drawer.scrollLeft>drawer.clientWidth/2?'ignore':'include';if(side!==r.matchDecision)decision(r,side);},150);},{passive:true});
+      }
+      shell.append(drawer);if(previous)previous.closest('.bank-entry').replaceWith(shell);else rowsEl.append(shell);
+      if(candidates.length&&r.matchDecision==='ignore'&&innerWidth<=700)requestAnimationFrame(()=>{drawer.scrollLeft=drawer.clientWidth;});
       window.registerSelectMenu?.(dropdown);if(catSelect)window.registerSelectMenu?.(catSelect);
       return row;
   }
@@ -181,22 +208,24 @@
     showDraftNotice();
     const acct=chosenAccount();
     const linksByDirection={};if(window.TypeMapping?.activeLinks){for(const dir of ['i','o'])if(rows.some(r=>!r.transfer&&r.type&&r.categoryId&&(r.amount>0?'i':'o')===dir))linksByDirection[dir]=window.TypeMapping.activeLinks(dir);}
-    const allProblems=rows.map(r=>problems(r,acct,linksByDirection));
+    const included=rows.filter(r=>r.matchDecision!=='ignore');
+    const allProblems=rows.map(r=>r.matchDecision==='ignore'?[]:problems(r,acct,linksByDirection));
     rows.forEach((r,i)=>{if(r.issuesNode)r.issuesNode.textContent=allProblems[i].filter(x=>x!=='Tipologia da assegnare').join('. ');});
-    const missing=rows.filter(r=>!ready(r,acct)).length;
+    const missing=included.filter(r=>!ready(r,acct)).length;
     const pending=rows.filter(r=>!r.booked).length;
     const showCounters=hasResult||rows.length>0;
+    $bank('bankReviewControls').classList.toggle('hidden',!showCounters);const visible=rows.filter(visibleRow);$bank('bankSelectAll').checked=visible.length>0&&visible.every(r=>selection.has(r));$bank('bankSelectAll').indeterminate=visible.some(r=>selection.has(r))&&!$bank('bankSelectAll').checked;$bank('bankDeleteSelected').disabled=!selection.size||attempted||importing;$bank('bankCheckAgain').disabled=!acct||!hasResult||matchState==='loading'||attempted||importing;$bank('bankMatchStatus').textContent=matchState==='loading'?'Verifica sul Tool in corso…':matchState==='error'?'Verifica non riuscita: riprova prima di caricare.':matchState==='ready'?rows.filter(r=>matching(r).length).length+' possibili corrispondenze':'Seleziona un conto per il confronto.';
     $bank('bankStats').classList.toggle('hidden',!showCounters);
     $bank('bankReadyBox').classList.toggle('hidden',!showCounters);
     screen.classList.toggle('has-counters',showCounters);
     $bank('bankDetected').textContent='Operazioni rilevate: '+rows.length;
     $bank('bankPending').textContent='Operazioni non contabilizzate: '+pending;
     $bank('bankPending').disabled=pending===0;
-    $bank('bankReady').textContent='Operazioni pronte: '+(rows.length-missing)+'/'+rows.length;
+    $bank('bankReady').textContent='Operazioni pronte: '+(included.length-missing)+'/'+included.length;
     if(errors.length) summary.textContent='Lettura non completata: '+errors.join(' ')+' Nessuna operazione può essere caricata.';
     else if(processing) summary.textContent='Analisi del PDF sul dispositivo…';
     else summary.textContent=outcome;
-    const invalid=!acct||!state.user||!state.year||$bank('btnBankImport').disabled||!rows.length||errors.length||allProblems.some(issues=>issues.length);
+    const invalid=!acct||!state.user||!state.year||$bank('btnBankImport').disabled||!included.length||errors.length||matchState!=='ready'||rows.some(r=>matching(r).length&&!r.matchDecision)||allProblems.some(issues=>issues.length);
     upload.disabled=!!(invalid||processing||importing||attempted||draftConflict);
     if($bank('bankBack'))$bank('bankBack').disabled=importing;
     file.disabled=processing||attempted||importing;account.disabled=attempted||importing;reset.classList.toggle('hidden',!hasResult);reset.disabled=importing;
@@ -211,14 +240,14 @@
       try{
         doc=await task.promise;if(doc.numPages>100)throw new Error('Il PDF supera 100 pagine.');
         const pages=[];for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n);pages.push((await page.getTextContent()).items);page.cleanup();}
-        const result=BankStatement.parsePages(pages);if(id!==generation)return;if(result.errors.length && hasResult){outcome='Il nuovo PDF non è stato riconosciuto. La bozza precedente è stata mantenuta.';return;}outcome='';rows=result.rows.map(r=>({...r,original:r.description,type:null,status:''}));errors=result.errors;hasResult=rows.length>0||!errors.length;
+        const result=BankStatement.parsePages(pages);if(id!==generation)return;if(result.errors.length && hasResult){outcome='Il nuovo PDF non è stato riconosciuto. La bozza precedente è stata mantenuta.';return;}outcome='';selection.clear();rows=result.rows.map(r=>({...r,original:r.description,type:null,status:''}));errors=result.errors;hasResult=rows.length>0||!errors.length;
       }finally{if(doc)await doc.destroy();else await task.destroy();}
     }catch(err){if(id!==generation)return;const message=err?.name==='PasswordException'?'PDF protetto da password: usa una copia senza password.':'PDF non leggibile o formato non supportato.';if(hasResult)outcome=message+' La bozza precedente è stata mantenuta.';else errors=[message];}
-    finally{if(id===generation){processing=false;render();}}
+    finally{if(id===generation){processing=false;render();if(hasResult&&chosenAccount())checkMatches();}}
   }
   function confirmRemoval(r){
     if(attempted||importing||confirmDialog.open||!rows.includes(r))return;
-    confirmAction('Vuoi rimuovere questa operazione non contabilizzata dall’elenco da caricare? Non verrà eliminata dalla banca.','Rimuovi',()=>{const index=rows.indexOf(r);if(index>=0)rows.splice(index,1);render();});
+    confirmAction('Vuoi rimuovere questa operazione dall’elenco da caricare? Non verrà eliminata dalla banca.','Rimuovi',()=>{const index=rows.indexOf(r);if(index>=0)rows.splice(index,1);selection.delete(r);render();});
   }
   function confirmAction(text,label,fn){$bank('bankConfirmText').textContent=text;$bank('bankConfirmAccept').textContent=label;$bank('bankConfirmAccept').classList.toggle('danger',label!=='Sì, carica');pendingAction=fn;confirmDialog.showModal();$bank(label==='Elimina bozza'||label==='Rimuovi'?'bankConfirmAccept':'bankConfirmCancel').focus();}
   $bank('bankConfirmCancel').onclick=()=>{pendingAction=null;confirmDialog.close();};
@@ -226,13 +255,13 @@
   confirmDialog.addEventListener('cancel',()=>{pendingAction=null;});
   upload.onclick=()=>{
     render();if(upload.disabled)return;
-    const pending=rows.filter(r=>!r.booked).length;
-    confirmAction('Hai verificato tutte le '+rows.length+' operazioni, le date, i segni, le tipologie e i conti dei giroconti? '+(pending?pending+' operazioni risultano non contabilizzate dalla banca. ':'')+'Verifica anche che non siano già presenti: il caricamento può creare duplicati.','Sì, carica',send);
+    const toSend=rows.filter(r=>r.matchDecision!=='ignore'),pending=toSend.filter(r=>!r.booked).length;
+    confirmAction('Hai verificato tutte le '+toSend.length+' operazioni, le date, i segni, le tipologie e i conti dei giroconti? '+(pending?pending+' operazioni risultano non contabilizzate dalla banca. ':'')+'Verifica anche che non siano già presenti: il caricamento può creare duplicati.','Sì, carica',send);
   };
   async function send(){
     render();if(upload.disabled)return;const acct=chosenAccount();attempted=true;outcome='Caricamento in corso…';if(!persistDraft()){attempted=false;outcome='Caricamento bloccato: impossibile salvare lo stato di sicurezza sul dispositivo.';updateSummary();return;}importing=true;render();
     for(let i=0;i<rows.length;i++){
-      const r=rows[i],typ=validTypes(r).find(t=>String(t.value)===String(r.type)),category=visibleCategories().find(c=>String(c.value)===String(r.categoryId)),inc=r.amount>0;
+      const r=rows[i];if(r.matchDecision==='ignore')continue;const typ=validTypes(r).find(t=>String(t.value)===String(r.type)),category=visibleCategories().find(c=>String(c.value)===String(r.categoryId)),inc=r.amount>0;
       if(!state.user||!acct||problems(r,acct).length){r.status='Interrotta: contesto non più disponibile.';break;}
       const unit=state.unita,voce=r.transfer?null:{idconto:Number(acct.value),data_operazione:r.date+'T00:00:00.000Z',descrizione:r.description,e_importo:inc?r.amount:null,u_importo:inc?null:Math.abs(r.amount),e_idtipo:inc?Number(typ.value):null,u_idtipo:inc?null:Number(typ.value),e_descrizionetipo:inc?typ.label:null,u_descrizionetipo:inc?null:typ.label,conto:acct.label,idcategoria:category?Number(category.value):null,note:'HelperBA',unita_codice:unit?unit.cun+unit.prog:null,unita_nome:unit?.nome||null};
       r.status='Caricamento…';r.statusNode.textContent=r.status;if(!persistDraft()){r.status='Interrotta: impossibile salvare lo stato sul dispositivo.';break;}
@@ -245,24 +274,27 @@
       }catch(err){r.status='Esito non confermato: verifica sul Tool Bilancio prima di riprovare.';break;}
     }
     importing=false;render();
-    const done=rows.filter(r=>r.status==='Caricata').length;
-    outcome=done+' di '+rows.length+' operazioni confermate. '+(done<rows.length?'Caricamento interrotto: verifica la riga non confermata e le operazioni rimanenti nel Tool Bilancio prima di ripetere.':'Caricamento completato.');updateSummary();
+    const done=rows.filter(r=>r.status==='Caricata').length,total=rows.filter(r=>r.matchDecision!=='ignore').length;
+    outcome=done+' di '+total+' operazioni confermate. '+(done<total?'Caricamento interrotto: verifica la riga non confermata e le operazioni rimanenti nel Tool Bilancio prima di ripetere.':'Caricamento completato.');updateSummary();
   }
   reset.onclick=()=>confirmAction('Eliminare la bozza salvata su questo dispositivo? Se il caricamento era iniziato, verifica prima le operazioni nel Tool Bilancio per evitare duplicati.','Elimina bozza',()=>{
     try{if(draftKey){if(draftConflict || localStorage.getItem(draftKey)!==draftRaw){draftConflict=true;draftWarning='La bozza è stata modificata in un’altra scheda. Riapri l’app prima di continuare.';showDraftNotice();return;}localStorage.removeItem(draftKey);draftRaw=null;}}catch(e){draftWarning='Impossibile eliminare la bozza dal dispositivo.';showDraftNotice();return;}
-    ++generation;rows=[];errors=[];attempted=false;hasResult=false;outcome='';draftWarning='';file.value='';render();
+    ++generation;++matchRun;matches=[];matchState='idle';selection.clear();rows=[];errors=[];attempted=false;hasResult=false;outcome='';draftWarning='';file.value='';render();
   });
   $bank('bankPending').addEventListener('click',()=>{const row=rowsEl.querySelector('.bank-unbooked');if(row){row.scrollIntoView({behavior:'smooth',block:'center'});row.focus({preventScroll:true});}});
   file.addEventListener('change',()=>{
     const f=file.files?.[0];if(!f)return;
     if(hasResult){file.value='';confirmAction('Sostituire la bozza corrente con questo estratto? Le modifiche alla bozza andranno perse se il nuovo PDF viene letto correttamente.','Sostituisci bozza',()=>readPdf(f));}
     else readPdf(f);
-  });account.addEventListener('change',render);
+  });account.addEventListener('change',()=>checkMatches());
+  $bank('bankSearch').addEventListener('input',render);$bank('bankFilter').addEventListener('change',render);$bank('bankCheckAgain').addEventListener('click',checkMatches);
+  $bank('bankSelectAll').addEventListener('change',e=>{for(const r of rows.filter(visibleRow)){if(e.target.checked)selection.add(r);else selection.delete(r);}render();});
+  $bank('bankDeleteSelected').addEventListener('click',()=>{if(!selection.size||attempted||importing)return;confirmAction('Rimuovere '+selection.size+' operazioni selezionate dalla bozza? Nessuna operazione verrà eliminata dalla banca o dal Tool.','Rimuovi',()=>{rows=rows.filter(r=>!selection.has(r));selection.clear();render();});});
   $bank('btnBankImport').onclick=()=>{
     if(!state.user||$bank('btnBankImport').disabled)return;
     const old=account.value;fillSelect(account,state.conti,'— Seleziona conto —');if(old)account.value=old;
     const key=contextKey();if(key!==draftKey || !hasResult){draftKey=key;loadDraft();}
-    marker=Date.now().toString(36)+Math.random().toString(36).slice(2);history.pushState({...history.state,abaBank:marker},'');document.querySelector('.wrap').inert=true;screen.classList.remove('hidden');screen.focus({preventScroll:true});render();
+    marker=Date.now().toString(36)+Math.random().toString(36).slice(2);history.pushState({...history.state,abaBank:marker},'');document.querySelector('.wrap').inert=true;screen.classList.remove('hidden');screen.focus({preventScroll:true});render();if(hasResult&&chosenAccount()&&!attempted)checkMatches();
   };
   function closeBank(){if(confirmDialog.open)confirmDialog.close();screen.classList.add('hidden');document.querySelector('.wrap').inert=false;$bank('btnBankImport').focus({preventScroll:true});}
   function navigateBankBack(){if(importing)return;if(history.state?.abaBank===marker)history.back();else closeBank();}
@@ -274,7 +306,7 @@
     }
   });
   screen.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='ArrowLeft'&&e.altKey)){e.preventDefault();navigateBankBack();return;}if(e.key==='Tab'){const items=[...screen.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled)')].filter(el=>el.tabIndex>=0 && el.getClientRects().length);if(items.length&&e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items[items.length-1].focus();}else if(items.length&&!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();items[0].focus();}}});
-  screen.addEventListener('touchstart',e=>{const t=e.touches[0];screen._swipe=e.touches.length===1&&t.clientX<=24?{x:t.clientX,y:t.clientY}:null;},{passive:true});
+  screen.addEventListener('touchstart',e=>{const t=e.touches[0];screen._swipe=!e.target.closest('.bank-drawer')&&e.touches.length===1&&t.clientX<=24?{x:t.clientX,y:t.clientY}:null;},{passive:true});
   screen.addEventListener('touchend',e=>{const p=screen._swipe;screen._swipe=null;if(!p||importing)return;const t=e.changedTouches[0],dx=t.clientX-p.x,dy=t.clientY-p.y;if(dx>70&&dx>Math.abs(dy)*1.5)navigateBankBack();},{passive:true});
   window.bankSessionLost=()=>{screen.classList.add('hidden');document.querySelector('.wrap').inert=false;if(confirmDialog.open)confirmDialog.close();};
   window.addEventListener('beforeunload',e=>{if(importing){e.preventDefault();e.returnValue='';}});

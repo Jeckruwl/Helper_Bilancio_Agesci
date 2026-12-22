@@ -510,3 +510,42 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
 .shared-description-picker:focus-within{z-index:30}
 .shared-description-status:empty{display:none}.shared-description-status{color:var(--err);font-size:12px;margin:3px 0}
 @media(max-width:700px){.shared-description-picker{height:42px;min-height:42px}}
+/* Revisione estratto conto: elenco su desktop, cassetti indipendenti su mobile. */
+.bank-inner{max-width:1400px}
+.bank-review-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.bank-review-controls input[type=search]{width:min(280px,100%);min-width:120px}
+.bank-review-controls select{width:auto;min-width:180px}
+.bank-review-controls .select-wrapper{min-width:180px}
+.bank-review-controls .bank-select-all{display:flex;align-items:center;gap:6px}
+.bank-review-controls input[type=checkbox]{width:auto}
+#bankMatchStatus{flex-basis:100%;font-size:13px}
+.bank-table-head{display:grid;grid-template-columns:40px 135px minmax(180px,1fr) 135px minmax(260px,1.4fr);gap:12px;padding:10px;font-weight:700;border-bottom:1px solid var(--border)}
+.bank-entry{min-width:0}.bank-drawer{min-width:0}
+@media(min-width:701px){
+ .bank-entry .bank-row{display:grid;grid-template-columns:40px 135px minmax(180px,1fr) 135px minmax(260px,1.4fr);gap:8px 12px;align-items:start;margin:0;border-radius:0;border:0;border-bottom:1px solid var(--border);box-shadow:none;background:transparent;padding:12px 10px}
+ .bank-entry .bank-row>.bank-row-select{grid-column:1;grid-row:1;width:auto;align-self:center}
+ .bank-entry .bank-row>.bank-date{grid-column:2;grid-row:1;align-self:center}
+ .bank-entry .bank-row>p:nth-child(3){display:none}
+ .bank-entry .bank-description-combo{grid-column:3;grid-row:1}
+ .bank-entry .bank-amount{grid-column:4;grid-row:1;align-self:center}
+ .bank-entry .bank-transfer-check{grid-column:5;grid-row:1;margin:0}
+ .bank-entry .bank-row>label:not(.bank-transfer-check){grid-column:5}
+ .bank-entry .bank-row>.select-wrapper{grid-column:5;width:100%}
+ .bank-entry .bank-row>.bank-warning,.bank-entry .bank-row>.bank-status,.bank-entry .bank-row>.bank-remove,.bank-entry .bank-matches{grid-column:2/-1}
+ .bank-tool-card{display:none}
+}
+.bank-match-details{padding:8px;border:1px solid var(--border);border-radius:8px}
+.bank-match-details summary{cursor:pointer;font-weight:700;color:var(--viola)}
+.bank-match-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.bank-match-actions button,.bank-tool-card button{border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--surface);color:var(--txt);font:inherit}
+.bank-match-actions button[aria-pressed=true]{border:2px solid #92b3d7}
+@media(max-width:700px){
+ .bank-table-head{display:none}.bank-review-controls{display:flex}.bank-review-controls label:not(.bank-select-all){width:100%}
+ .bank-drawer{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;align-items:flex-start;gap:0;touch-action:pan-x pan-y}
+ .bank-drawer>.bank-row,.bank-drawer>.bank-tool-card{box-sizing:border-box;flex:0 0 100%;width:100%;scroll-snap-align:start;margin:10px 0}
+ .bank-tool-card{background:var(--card);color:var(--txt);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:14px;padding:16px;overflow-wrap:anywhere}
+ .bank-tool-title{font-weight:700}.bank-drawer>.bank-chosen{border:2px solid #92b3d7}
+ .bank-matches .bank-match-details{display:none}
+}
+
+@media(max-width:700px){.bank-entry.has-match .bank-row.bank-unbooked:not(.bank-chosen){border:1px solid var(--border)}}
