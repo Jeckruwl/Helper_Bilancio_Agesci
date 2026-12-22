@@ -371,6 +371,12 @@
     if(needsScroll){screen.addEventListener('scrollend',restartAfterScroll,{once:true});setTimeout(restartAfterScroll,1800);}
     target.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});target.focus({preventScroll:true});pulse();
   });
+  const dropZone=$bank('bankDropZone');
+  if(dropZone){
+    for(const name of ['dragenter','dragover'])dropZone.addEventListener(name,e=>{e.preventDefault();if(!file.disabled){e.dataTransfer.dropEffect='copy';dropZone.classList.add('bank-drop-active');}});
+    dropZone.addEventListener('dragleave',e=>{if(!dropZone.contains(e.relatedTarget))dropZone.classList.remove('bank-drop-active');});
+    dropZone.addEventListener('drop',e=>{e.preventDefault();dropZone.classList.remove('bank-drop-active');if(file.disabled)return;const f=e.dataTransfer?.files?.[0];if(f)readPdf(f);});
+  }
   file.addEventListener('change',()=>{
     const f=file.files?.[0];if(!f)return;
     file.value='';readPdf(f);

@@ -622,3 +622,25 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
  .bank-comparison-row .bank-match-actions button:focus-visible{outline:2px solid #fdc500;outline-offset:1px}
  .bank-comparison-row .bank-match-actions button:disabled{opacity:.5;cursor:not-allowed}
 }
+
+/* Import PDF: pannelli coerenti con il riepilogo e l'elenco della prima nota. */
+.bank-meta-fields{padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--card);align-items:stretch}
+.bank-screen .bank-meta-fields>.field{padding:0;border:0;border-radius:0;background:transparent}
+.bank-meta-fields>.bank-stats{padding:0;border:0;border-radius:0;background:transparent}
+.bank-drop-zone{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border:1px dashed var(--border);border-radius:9px;color:var(--viola);background:var(--surface)}
+.bank-drop-zone.bank-drop-active{border-color:var(--viola);outline:2px solid var(--viola)}
+.bank-drop-hint{min-width:0;flex:1;color:var(--muted);font-size:13px}
+.bank-screen .bank-file-choose{flex:none;margin:0;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--elev);color:var(--txt);font-size:13px;letter-spacing:0;text-transform:none;cursor:pointer;box-shadow:var(--shadow)}
+.bank-screen .bank-file-input{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bank-drop-zone:focus-within .bank-file-choose{outline:2px solid var(--viola);outline-offset:2px}
+.bank-drop-zone:has(.bank-file-input:disabled){opacity:.5}.bank-drop-zone:has(.bank-file-input:disabled) .bank-file-choose{cursor:not-allowed}
+.bank-entries-card{margin-top:12px;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.bank-entries-card .bank-review-controls{margin:0;padding:10px}
+.bank-entries-card .bank-table-scroll{border-radius:0 0 12px 12px}
+@media(max-width:700px){.bank-meta-fields{padding:12px}.bank-drop-hint{display:none}.bank-entries-card #bankActionsMobile{padding:0 10px 10px}}
+@media(min-width:701px){
+ .bank-screen.has-counters{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+ .bank-inner{display:flex;flex-direction:column;min-height:calc(100dvh - 52px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ .bank-entries-card{flex:1 0 auto}
+}
+@media(max-width:700px){.bank-drop-zone{gap:6px;padding:6px}.bank-drop-zone .file-action-icon{width:20px;height:20px}.bank-screen .bank-file-choose{padding:7px 6px;font-size:12px}}
