@@ -151,7 +151,7 @@
       const typeCell=document.createElement('div');typeCell.className='bank-type-cell';row.append(typeCell);
       const transferLabel=document.createElement('label');transferLabel.className='bank-transfer-check';
       const check=document.createElement('input');check.type='checkbox';check.checked=!!r.transfer;check.disabled=attempted||importing;check.setAttribute('aria-label','Giroconto operazione '+(i+1));
-      check.addEventListener('change',()=>{r.transfer=check.checked;refreshRow(r,i,row,true);});transferLabel.append(check,document.createTextNode(' Giroconto'));typeCell.append(transferLabel);
+      check.addEventListener('change',()=>{r.transfer=check.checked;refreshRow(r,i,row,true);});const transferText=document.createElement('span');transferText.className='bank-transfer-text';transferText.textContent='Giroconto';transferLabel.append(check,transferText);row.insertBefore(transferLabel,typeCell);
       const label=document.createElement('label');label.htmlFor=(r.transfer?'bankRowAccount-':'bankRowType-')+i;label.textContent=r.transfer?(r.amount>0?'Dal conto *':'Verso il conto *'):'Tipologia *';typeCell.append(label);
       const dropdown=document.createElement('select');dropdown.id=label.htmlFor;dropdown.disabled=attempted||importing;
       const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=r.transfer?'— Seleziona conto —':'— Seleziona tipologia —';dropdown.append(placeholder);

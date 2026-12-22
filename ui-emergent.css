@@ -530,7 +530,7 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
 .bank-state{font-weight:700}.bank-state-suspended{color:#a06500}.dark-mode .bank-state-suspended{color:#f4c35a}.bank-state-verified{color:var(--ok)}.bank-state-unbooked{color:var(--err)}.bank-state-note{font-size:12px}
 .bank-status-cell p:empty{display:none}
 @media(min-width:701px){
- .bank-table-scroll{overflow-x:auto}.bank-table-head,.bank-entry .bank-row{--bank-columns:28px 92px minmax(190px,1.4fr) minmax(220px,1.3fr) minmax(150px,1fr) 92px 92px minmax(180px,1fr);min-width:1170px;display:grid;grid-template-columns:var(--bank-columns);column-gap:8px;align-items:center}
+ .bank-table-scroll{overflow-x:auto}.bank-table-head,.bank-entry .bank-row{--bank-columns:28px 92px minmax(152px,1.23fr) minmax(220px,1.55fr) minmax(90px,.66fr) 92px 92px 90px minmax(180px,1.28fr);min-width:1150px;display:grid;grid-template-columns:var(--bank-columns);column-gap:8px;align-items:center}
  .bank-table-head{padding:10px;font-weight:700;border-bottom:1px solid var(--border)}
  .bank-entry .bank-row{grid-template-rows:auto;row-gap:0;margin:0;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;background:transparent;padding:8px 10px}
  .bank-entry .bank-row>.bank-row-select{grid-column:1;grid-row:1;width:auto}
@@ -538,13 +538,14 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
  .bank-entry .bank-row>p:nth-child(3){display:none}
  .bank-entry .bank-description-combo{grid-column:3;grid-row:1;min-width:0}
  .bank-entry .bank-type-cell{grid-column:4;grid-row:1;display:flex;align-items:center;gap:6px;min-width:0}
- .bank-entry .bank-type-cell>.bank-transfer-check{flex:none;margin:0;font-size:11px;white-space:nowrap}
+ .bank-entry .bank-row>.bank-transfer-check{grid-column:8;grid-row:1;justify-self:center;margin:0}.bank-entry .bank-row>.bank-transfer-check .bank-transfer-text{display:none}
+ .bank-table-head>span:nth-child(6),.bank-table-head>span:nth-child(7){text-align:right}.bank-table-head>span:nth-child(8){text-align:center}
  .bank-entry .bank-type-cell>label:not(.bank-transfer-check),.bank-entry .bank-category-cell>label{display:none}
  .bank-entry .bank-type-cell>.select-wrapper,.bank-entry .bank-category-cell>.select-wrapper{flex:1;min-width:0;width:100%}
  .bank-entry .bank-category-cell{grid-column:5;grid-row:1;min-width:0}
  .bank-entry .bank-income{grid-column:6;grid-row:1;text-align:right}
  .bank-entry .bank-expense{grid-column:7;grid-row:1;text-align:right}
- .bank-entry .bank-status-cell{grid-column:8;grid-row:1;display:flex;align-items:center;flex-wrap:nowrap;gap:3px 8px;min-width:0;font-size:12px}
+ .bank-entry .bank-status-cell{grid-column:9;grid-row:1;display:flex;align-items:center;flex-wrap:nowrap;gap:3px 8px;min-width:0;font-size:12px}
  .bank-entry .bank-status-cell:has(details[open]){flex-wrap:wrap}.bank-entry .bank-status-cell>p{margin:0;flex:0 1 auto;min-width:0}.bank-entry .bank-status-cell>.bank-state{white-space:nowrap}.bank-entry .bank-status-cell>.bank-warning{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
  .bank-entry .bank-status-cell>.bank-warning:not([title]){display:none}
  .bank-entry .bank-match-details{padding:0;border:0}.bank-entry .bank-match-details summary{white-space:nowrap}
