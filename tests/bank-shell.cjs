@@ -9,7 +9,7 @@ for(const script of ['bank-import.js']){
     set id(value){this._id=value;ids.set(value,this);} get id(){return this._id;}
     setAttribute(){} dispatchEvent(){} addEventListener(name,fn){this.listeners[name]=fn;} append(...items){this.children.push(...items);} before(...items){this.children.push(...items);} replaceChildren(...items){this.children=items;} focus(){} after(){} querySelector(){return null;}
   }
-  for(const id of ['bankScreen','bankFile','bankAccount','bankRows','bankSummary','bankUpload','bankReset','bankConfirmDialog','bankConfirmCancel','bankConfirmAccept','bankConfirmText','btnBankImport','bankSearch','bankFilter','bankDeleteSelected','bankCheckAgain','bankReviewControls','bankMatchStatus']){const el=new Element();el.id=id;}
+  for(const id of ['bankRestoreDialog','bankRestoreChoices','bankRestoreCancel','bankRestoreSelected','bankRestoreAll','bankScreen','bankFile','bankAccount','bankRows','bankSummary','bankUpload','bankReset','bankConfirmDialog','bankConfirmCancel','bankConfirmAccept','bankConfirmText','btnBankImport','bankSearch','bankFilter','bankDeleteSelected','bankCheckAgain','bankReviewControls','bankMatchStatus']){const el=new Element();el.id=id;}
   ids.get('bankScreen').classList.add('hidden');
   const wrap=new Element();const document={getElementById:id=>ids.get(id)||null,createElement:()=>new Element(),querySelector:()=>wrap,head:new Element(),addEventListener(){}};
   const history={state:{},pushState(s){this.state=s;}};
