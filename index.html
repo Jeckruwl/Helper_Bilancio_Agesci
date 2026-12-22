@@ -262,7 +262,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 /* Tutti i controlli e le finestre, comprese le parti generate dinamicamente. */
 *,*::before,*::after{font-family:Roboto,sans-serif}
 </style>
-<link rel="stylesheet" href="ui-emergent.css?v=140">
+<link rel="stylesheet" href="ui-emergent.css?v=141">
 </head>
 <body>
 <div id="notifications" class="notifications" aria-label="Notifiche"></div>
@@ -366,15 +366,14 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fdc500;outline-off
 <section class="bank-screen hidden" id="bankScreen" role="dialog" aria-modal="true" aria-labelledby="bankTitle" tabindex="-1">
  <div class="bank-inner"><header class="bank-header"><button type="button" class="desktop-back" id="bankBack" aria-label="Torna alla dashboard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="bankTitle">Carica operazioni da estratto conto</h2></header>
  <p>Il PDF viene letto sul dispositivo. Controlla ogni movimento e assegna una tipologia prima del caricamento.</p>
- <div class="field"><label for="bankFile">Estratto conto PDF</label><input id="bankFile" type="file" accept="application/pdf,.pdf"></div>
- <div class="field"><label for="bankAccount">Conto di destinazione</label><select id="bankAccount"><option value="">— Seleziona conto —</option></select></div>
+ <div class="bank-meta-fields"><div class="field"><label for="bankFile">Estratto conto PDF</label><input id="bankFile" type="file" accept="application/pdf,.pdf"></div><div class="field"><label for="bankAccount">Conto di destinazione</label><select id="bankAccount"><option value="">— Seleziona conto —</option></select></div><div class="field"><label for="bankCompareAccount">Conto di confronto</label><select id="bankCompareAccount"><option value="">— Seleziona conto —</option></select></div></div>
  <p id="bankSummary" role="status"></p>
  <div id="bankStats" class="bank-stats hidden" aria-label="Riepilogo operazioni">
   <p id="bankDetected"></p>
   <button type="button" id="bankPending" class="bank-pending-link"></button>
  </div>
- <div id="bankReviewControls" class="bank-review-controls hidden"><label for="bankSearch">Cerca operazioni</label><input id="bankSearch" type="search" placeholder="Cerca per descrizione, data o importo"><label for="bankFilter">Mostra</label><select id="bankFilter"><option value="all">Tutte</option><option value="matched">Possibili corrispondenze</option><option value="unmatched">Senza corrispondenze</option><option value="selected">Selezionate</option><option value="unbooked">Non contabilizzate</option></select><label class="bank-select-all"><input type="checkbox" id="bankSelectAll"> Seleziona visibili</label><button type="button" id="bankDeleteSelected" class="btn">Elimina selezionate</button><button type="button" id="bankCheckAgain" class="btn">Ricontrolla sul Tool</button><span id="bankMatchStatus" role="status"></span></div>
- <div class="bank-table-head" aria-hidden="true"><span>Seleziona</span><span>Data</span><span>Descrizione</span><span>Importo</span><span>Tipologia e categoria</span></div><div id="bankRows"></div>
+ <div id="bankReviewControls" class="bank-review-controls hidden"><div class="bank-review-search app-search-wrap"><label class="ledger-visually-hidden" for="bankSearch">Cerca operazioni</label><input id="bankSearch" type="search" placeholder="Cerca operazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></div><label class="ledger-visually-hidden" for="bankFilter">Filtra operazioni</label><select id="bankFilter"><option value="all">Tutte</option><option value="matched">Sospese</option><option value="unmatched">Verificate</option><option value="selected">Selezionate</option><option value="unbooked">Non contabilizzate</option></select><label class="bank-select-all"><input type="checkbox" id="bankSelectAll"> Seleziona visibili</label><button type="button" id="bankDeleteSelected" class="btn">Elimina selezionate</button><button type="button" id="bankCheckAgain" class="btn">Ricontrolla sul Tool</button><span id="bankMatchStatus" role="status"></span></div>
+ <div class="bank-table-scroll" role="region" aria-label="Operazioni estratto conto"><div class="bank-table-head" aria-hidden="true"><span></span><span>Data</span><span>Descrizione</span><span>Tipologia</span><span>Categoria</span><span>Entrata</span><span>Uscita</span><span>Stato</span></div><div id="bankRows"></div></div>
  <aside id="bankReadyBox" class="bank-ready-box hidden" aria-live="polite"><span id="bankReady"></span></aside>
  <div class="bank-actions"><button type="button" id="bankReset" class="btn hidden">Elimina bozza</button><button type="button" id="bankUpload" class="btn" disabled>Carica estratto conto</button></div>
  <p class="bank-back-help">Per tornare alla dashboard usa il tasto o il gesto indietro.</p></div>
@@ -1494,7 +1493,7 @@ window.addEventListener("storage", (e)=>{
 <script src="table-controls.js?v=2"></script>
 <script src="descriptions-ui.js?v=16"></script>
 <script src="mapping.js?v=200"></script>
-<script src="bank-import.js?v=201"></script>
+<script src="bank-import.js?v=202"></script>
 
 <script src="ledger.js?v=104"></script>
 <script src="receipt.js?v=2"></script>

@@ -510,42 +510,55 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
 .shared-description-picker:focus-within{z-index:30}
 .shared-description-status:empty{display:none}.shared-description-status{color:var(--err);font-size:12px;margin:3px 0}
 @media(max-width:700px){.shared-description-picker{height:42px;min-height:42px}}
-/* Revisione estratto conto: elenco su desktop, cassetti indipendenti su mobile. */
-.bank-inner{max-width:1400px}
+/* Revisione estratto conto: colonne della Prima nota e card mobili. */
+.bank-inner{max-width:1600px}
+.bank-meta-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+.bank-meta-fields .field{min-width:0;margin:0}.bank-meta-fields .select-wrapper{width:100%}
 .bank-review-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
-.bank-review-controls input[type=search]{width:min(280px,100%);min-width:120px}
-.bank-review-controls select{width:auto;min-width:180px}
-.bank-review-controls .select-wrapper{min-width:180px}
-.bank-review-controls .bank-select-all{display:flex;align-items:center;gap:6px}
+.bank-review-controls .bank-review-search{flex:1 1 220px;min-width:160px;max-width:380px}
+.bank-review-controls .bank-review-search input{width:100%;padding-right:40px}
+.bank-review-controls>.select-wrapper{flex:0 1 190px;min-width:145px;width:auto}
+.bank-review-controls .bank-select-all{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .bank-review-controls input[type=checkbox]{width:auto}
-#bankMatchStatus{flex-basis:100%;font-size:13px}
-.bank-table-head{display:grid;grid-template-columns:40px 135px minmax(180px,1fr) 135px minmax(260px,1.4fr);gap:12px;padding:10px;font-weight:700;border-bottom:1px solid var(--border)}
-.bank-entry{min-width:0}.bank-drawer{min-width:0}
-@media(min-width:701px){
- .bank-entry .bank-row{display:grid;grid-template-columns:40px 135px minmax(180px,1fr) 135px minmax(260px,1.4fr);gap:8px 12px;align-items:start;margin:0;border-radius:0;border:0;border-bottom:1px solid var(--border);box-shadow:none;background:transparent;padding:12px 10px}
- .bank-entry .bank-row>.bank-row-select{grid-column:1;grid-row:1;width:auto;align-self:center}
- .bank-entry .bank-row>.bank-date{grid-column:2;grid-row:1;align-self:center}
- .bank-entry .bank-row>p:nth-child(3){display:none}
- .bank-entry .bank-description-combo{grid-column:3;grid-row:1}
- .bank-entry .bank-amount{grid-column:4;grid-row:1;align-self:center}
- .bank-entry .bank-transfer-check{grid-column:5;grid-row:1;margin:0}
- .bank-entry .bank-row>label:not(.bank-transfer-check){grid-column:5}
- .bank-entry .bank-row>.select-wrapper{grid-column:5;width:100%}
- .bank-entry .bank-row>.bank-warning,.bank-entry .bank-row>.bank-status,.bank-entry .bank-row>.bank-remove,.bank-entry .bank-matches{grid-column:2/-1}
- .bank-tool-card{display:none}
-}
+#bankMatchStatus{font-size:13px}
+.bank-table-head{display:none}.bank-entry,.bank-drawer{min-width:0}
 .bank-match-details{padding:8px;border:1px solid var(--border);border-radius:8px}
 .bank-match-details summary{cursor:pointer;font-weight:700;color:var(--viola)}
 .bank-match-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .bank-match-actions button,.bank-tool-card button{border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--surface);color:var(--txt);font:inherit}
 .bank-match-actions button[aria-pressed=true]{border:2px solid #92b3d7}
+.bank-state{font-weight:700}.bank-state-suspended{color:#a06500}.dark-mode .bank-state-suspended{color:#f4c35a}.bank-state-verified{color:var(--ok)}.bank-state-unbooked{color:var(--err)}.bank-state-note{font-size:12px}
+.bank-status-cell p:empty{display:none}
+@media(min-width:701px){
+ .bank-table-scroll{overflow-x:auto}.bank-table-head,.bank-entry .bank-row{--bank-columns:28px 92px minmax(190px,1.4fr) minmax(220px,1.3fr) minmax(150px,1fr) 92px 92px minmax(180px,1fr);min-width:1170px;display:grid;grid-template-columns:var(--bank-columns);column-gap:8px;align-items:center}
+ .bank-table-head{padding:10px;font-weight:700;border-bottom:1px solid var(--border)}
+ .bank-entry .bank-row{grid-template-rows:auto;row-gap:0;margin:0;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;background:transparent;padding:8px 10px}
+ .bank-entry .bank-row>.bank-row-select{grid-column:1;grid-row:1;width:auto}
+ .bank-entry .bank-row>.bank-date{grid-column:2;grid-row:1}
+ .bank-entry .bank-row>p:nth-child(3){display:none}
+ .bank-entry .bank-description-combo{grid-column:3;grid-row:1;min-width:0}
+ .bank-entry .bank-type-cell{grid-column:4;grid-row:1;display:flex;align-items:center;gap:6px;min-width:0}
+ .bank-entry .bank-type-cell>.bank-transfer-check{flex:none;margin:0;font-size:11px;white-space:nowrap}
+ .bank-entry .bank-type-cell>label:not(.bank-transfer-check),.bank-entry .bank-category-cell>label{display:none}
+ .bank-entry .bank-type-cell>.select-wrapper,.bank-entry .bank-category-cell>.select-wrapper{flex:1;min-width:0;width:100%}
+ .bank-entry .bank-category-cell{grid-column:5;grid-row:1;min-width:0}
+ .bank-entry .bank-income{grid-column:6;grid-row:1;text-align:right}
+ .bank-entry .bank-expense{grid-column:7;grid-row:1;text-align:right}
+ .bank-entry .bank-status-cell{grid-column:8;grid-row:1;display:flex;align-items:center;flex-wrap:nowrap;gap:3px 8px;min-width:0;font-size:12px}
+ .bank-entry .bank-status-cell:has(details[open]){flex-wrap:wrap}.bank-entry .bank-status-cell>p{margin:0;flex:0 1 auto;min-width:0}.bank-entry .bank-status-cell>.bank-state{white-space:nowrap}.bank-entry .bank-status-cell>.bank-warning{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+ .bank-entry .bank-status-cell>.bank-warning:not([title]){display:none}
+ .bank-entry .bank-match-details{padding:0;border:0}.bank-entry .bank-match-details summary{white-space:nowrap}
+ .bank-entry .bank-matches:not(:has(details[open])) .bank-match-actions{display:none}
+ .bank-entry .bank-matches:has(details[open]){flex-basis:100%}.bank-entry .bank-tool-card{display:none}
+ .bank-row .bank-description{font-weight:400}
+}
 @media(max-width:700px){
- .bank-table-head{display:none}.bank-review-controls{display:flex}.bank-review-controls label:not(.bank-select-all){width:100%}
+ .bank-meta-fields{display:flex;overflow-x:auto;scroll-snap-type:x proximity}.bank-meta-fields>.field{flex:1 0 160px;scroll-snap-align:start}
+ .bank-table-head{display:none}.bank-review-controls .bank-review-search{max-width:none}.bank-review-controls>.select-wrapper{flex:1 1 140px}
  .bank-drawer{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;align-items:flex-start;gap:0;touch-action:pan-x pan-y}
  .bank-drawer>.bank-row,.bank-drawer>.bank-tool-card{box-sizing:border-box;flex:0 0 100%;width:100%;scroll-snap-align:start;margin:10px 0}
  .bank-tool-card{background:var(--card);color:var(--txt);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:14px;padding:16px;overflow-wrap:anywhere}
  .bank-tool-title{font-weight:700}.bank-drawer>.bank-chosen{border:2px solid #92b3d7}
- .bank-matches .bank-match-details{display:none}
+ .bank-matches .bank-match-details{display:none}.bank-entry.has-match .bank-row.bank-unbooked:not(.bank-chosen){border:1px solid var(--border)}
+ .bank-amount-empty{display:none}.bank-date:before{content:'Data contabile: '}.bank-income:not(:empty):before{content:'Entrata: '}.bank-expense:not(:empty):before{content:'Uscita: '}
 }
-
-@media(max-width:700px){.bank-entry.has-match .bank-row.bank-unbooked:not(.bank-chosen){border:1px solid var(--border)}}

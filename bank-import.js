@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const $bank=id=>document.getElementById(id);
-  const screen=$bank('bankScreen'), file=$bank('bankFile'), account=$bank('bankAccount'), rowsEl=$bank('bankRows'), summary=$bank('bankSummary'), upload=$bank('bankUpload'), reset=$bank('bankReset');
+  const screen=$bank('bankScreen'), file=$bank('bankFile'), account=$bank('bankAccount'), compare=$bank('bankCompareAccount'), rowsEl=$bank('bankRows'), summary=$bank('bankSummary'), upload=$bank('bankUpload'), reset=$bank('bankReset');
   const confirmDialog=$bank('bankConfirmDialog');
   // Una pagina PWA precedente può ancora essere in cache durante un aggiornamento.
   // In quel caso creiamo i contatori mancanti prima di registrare i pulsanti.
@@ -24,7 +24,7 @@
   })();
   let rows=[], errors=[], processing=false, attempted=false, importing=false, marker=null, generation=0, pendingAction=null, hasResult=false, outcome='';
   let draftKey=null, draftWarning='', draftNotice=null, draftRaw=null, draftConflict=false;
-  let matches=[], matchState='idle', matchRun=0, matchAccount='', selection=new Set();
+  let matches=[], matchState='idle', matchRun=0, matchAccount='', compareTouched=false, selection=new Set();
   function contextKey(){
     const user=state.user?.userInfo?.codiceSocio, year=state.year?.value, i=state.incarico, u=state.unita;
     if(user==null || year==null)return null;
@@ -35,24 +35,24 @@
     try{
       if(localStorage.getItem(draftKey)!==draftRaw){draftConflict=true;draftWarning='La bozza è stata modificata in un’altra scheda. Riapri l’app prima di continuare.';return false;}
       const clean=rows.map(r=>({date:r.date,description:r.description,amount:r.amount,booked:r.booked,category:r.category,descriptionId:r.descriptionId??null,categoryId:r.categoryId??null,mapSource:r.mapSource??null,type:r.type??null,transfer:!!r.transfer,otherAccount:r.otherAccount??null,matchDecision:r.matchDecision||null,status:r.status||''}));
-      const raw=JSON.stringify({version:1,account:account.value,rows:clean,errors,attempted,outcome});localStorage.setItem(draftKey,raw);draftRaw=raw;
+      const raw=JSON.stringify({version:1,account:account.value,compareAccount:compare.value,compareTouched,rows:clean,errors,attempted,outcome});localStorage.setItem(draftKey,raw);draftRaw=raw;
       draftWarning='';return true;
     }catch(e){draftWarning='Impossibile salvare la bozza sul dispositivo. Non chiudere l’app: le modifiche potrebbero andare perse.';return false;}
   }
   function loadDraft(){
-    rows=[];errors=[];attempted=false;hasResult=false;outcome='';file.value='';account.value='';draftWarning='';draftRaw=null;draftConflict=false;
+    rows=[];errors=[];attempted=false;hasResult=false;outcome='';file.value='';account.value='';compare.value='';compareTouched=false;draftWarning='';draftRaw=null;draftConflict=false;
     if(!draftKey){draftWarning='Salvataggio locale non disponibile per questo account o anno.';return;}
     try{
       const raw=localStorage.getItem(draftKey);draftRaw=raw;if(!raw)return;
       const d=JSON.parse(raw);
       if(d.version!==1 || !Array.isArray(d.rows) || !Array.isArray(d.errors) || d.rows.some(r=>typeof r.description!=='string'||typeof r.date!=='string'||!Number.isFinite(r.amount)))throw new Error('Bozza non valida');
-      rows=d.rows;errors=d.errors;attempted=!!d.attempted;hasResult=true;account.value=d.account||'';
-      outcome=attempted?'Bozza ripristinata dopo un caricamento già avviato. Verifica tutte le operazioni nel Tool Bilancio prima di iniziare un nuovo estratto, per evitare duplicati.': 'Bozza ripristinata dal dispositivo.';
+      rows=d.rows;errors=d.errors;attempted=!!d.attempted;hasResult=true;account.value=d.account||'';compare.value=d.compareAccount||d.account||'';compareTouched=!!d.compareTouched;
+      outcome=attempted?'Bozza ripristinata dopo un caricamento già avviato. Verifica tutte le operazioni nel Tool Bilancio prima di iniziare un nuovo estratto, per evitare duplicati.': '';
     }catch(e){draftWarning='Impossibile leggere la bozza salvata su questo dispositivo.';}
   }
   function showDraftNotice(){
     if(!draftNotice){draftNotice=document.createElement('p');draftNotice.id='bankDraftNotice';draftNotice.setAttribute('aria-live','polite');summary.after(draftNotice);}
-    draftNotice.textContent=draftWarning || (hasResult?'Bozza salvata su questo dispositivo.':'');
+    draftNotice.textContent=draftWarning;
   }
   const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
   function categoryMatch(name){const matches=visibleCategories().filter(c=>Number.isInteger(Number(c.value)) && Number(c.value)>0 && norm(c.label)===norm(name));return matches.length===1?matches[0]:null;}
@@ -95,20 +95,20 @@
     if(acct?.data_fine_attivita && date>acct.data_fine_attivita.slice(0,10)+'T00:00:00.000Z')issues.push('Data successiva alla chiusura del conto');
     return issues;
   }
-  function visibleRow(r){const q=norm($bank('bankSearch')?.value||''),filter=$bank('bankFilter')?.value||'all',candidate=matching(r).length>0;return (!q||norm([r.description,r.date,fmtEUR(r.amount)].join(' ')).includes(q))&&(filter==='all'||filter==='matched'&&candidate||filter==='unmatched'&&!candidate||filter==='selected'&&selection.has(r)||filter==='unbooked'&&!r.booked);}
+  function visibleRow(r){const q=norm($bank('bankSearch')?.value||''),filter=$bank('bankFilter')?.value||'all',candidate=matching(r).length>0;return (!q||norm([r.description,r.date,fmtEUR(r.amount)].join(' ')).includes(q))&&(filter==='all'||filter==='matched'&&candidate&&r.matchDecision!=='include'||filter==='unmatched'&&matchState==='ready'&&(!candidate||r.matchDecision==='include')||filter==='selected'&&selection.has(r)||filter==='unbooked'&&!r.booked);}
   function matching(r){const cents=Math.round(r.amount*100);return matches.filter(x=>String(x.data_operazione||'').slice(0,10)===r.date&&((r.amount>0&&Number(x.e_importo)>0&&Math.round(Number(x.e_importo)*100)===cents)||(r.amount<0&&Number(x.u_importo)>0&&Math.round(Number(x.u_importo)*100)===-cents)));}
   async function checkMatches(){
-    const acct=chosenAccount(),run=++matchRun,key=contextKey();matchAccount=acct?String(acct.value):'';matches=[];rows.forEach(r=>{r.matchDecision=null;});
+    const acct=state.conti.find(c=>Number(c.value)>0&&String(c.value)===compare.value),run=++matchRun,key=contextKey();matchAccount=acct?String(acct.value):'';matches=[];rows.forEach(r=>{r.matchDecision=null;});
     if(!acct||!hasResult){matchState='idle';render();return;}
     matchState='loading';render();
-    try{const result=await postReq('/api/vocecassa/listbyparams',{...buildReq(Number(acct.value)),loadMovimentiGroupedRF:true});if(run!==matchRun||key!==contextKey()||String(account.value)!==matchAccount)return;if(!Array.isArray(result)||result.some(x=>!x||typeof x!=='object'))throw Error('Risposta non valida');matches=result.filter(x=>String(x.idconto)===matchAccount&&!x.is_saldoiniziale&&!x.is_saldoiniziale_manuale&&!x.is_saldo_totale);matchState='ready';}
+    try{const result=await postReq('/api/vocecassa/listbyparams',{...buildReq(Number(acct.value)),loadMovimentiGroupedRF:true});if(run!==matchRun||key!==contextKey()||String(compare.value)!==matchAccount)return;if(!Array.isArray(result)||result.some(x=>!x||typeof x!=='object'))throw Error('Risposta non valida');matches=result.filter(x=>String(x.idconto)===matchAccount&&!x.is_saldoiniziale&&!x.is_saldoiniziale_manuale&&!x.is_saldo_totale);matchState='ready';}
     catch(e){if(run!==matchRun)return;matchState='error';}
     render();
   }
   function decision(r,value){r.matchDecision=value;render();}
   function matchDetails(r){
     const candidates=matching(r);if(!candidates.length)return null;
-    const wrap=document.createElement('div');wrap.className='bank-matches';const details=document.createElement('details');details.className='bank-match-details';const title=document.createElement('summary');title.textContent=candidates.length+' possibile'+(candidates.length===1?' corrispondenza':' corrispondenze')+' sul Tool';details.append(title);
+    const wrap=document.createElement('div');wrap.className='bank-matches';const details=document.createElement('details');details.className='bank-match-details';const title=document.createElement('summary');title.textContent='Confronta ('+candidates.length+')';details.append(title);
     for(const item of candidates){const p=paragraph([String(item.data_operazione||'').slice(0,10).split('-').reverse().join('/'),item.descrizione||'—',fmtEUR(r.amount),item.e_descrizionetipo||item.u_descrizionetipo||'',item.note||''].filter(Boolean).join(' · '));details.append(p);}wrap.append(details);
     const actions=document.createElement('div');actions.className='bank-match-actions';for(const [value,text] of [['ignore','Già presente: non caricare'],['include','Operazione distinta: carica']]){const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',String(r.matchDecision===value));b.disabled=attempted||importing;b.onclick=()=>decision(r,value);actions.append(b);}wrap.append(actions);return wrap;
   }
@@ -128,7 +128,7 @@
       if(r.categoryId===undefined){r.categoryId=categoryMatch(r.category)?.value||null;if(r.categoryId && window.TypeMapping){const initial=window.TypeMapping.apply(r.amount>0?'i':'o','category',r.type,r.categoryId,validTypes(r),visibleCategories());r.type=initial.type||null;r.mapSource='category';}}
       const row=document.createElement('article');row.className='bank-row'+(r.booked?'':' bank-unbooked');row.tabIndex=-1;row.setAttribute('aria-label','Operazione '+(i+1));
       const select=document.createElement('input');select.type='checkbox';select.className='bank-row-select';select.checked=selection.has(r);select.disabled=attempted||importing;select.setAttribute('aria-label','Seleziona operazione '+(i+1));select.addEventListener('change',()=>{if(select.checked)selection.add(r);else selection.delete(r);updateSummary();});row.append(select);
-      row.append(paragraph('Data contabile: '+r.date.split('-').reverse().join('/'),'bank-date'));
+      row.append(paragraph(r.date.split('-').reverse().join('/'),'bank-date'));
       row.append(paragraph('Operazione / descrizione:'));
       const dir=r.amount>0?'i':'o';
       const combo=document.querySelector('#fDesc').parentElement.cloneNode(true);combo.classList.add('bank-description-combo');
@@ -147,25 +147,26 @@
       input.addEventListener('input',()=>{r.description=input.value;r.descriptionId=null;input.setAttribute('aria-invalid',String(!r.description.trim()));window.updateDescriptionSaveState?.();updateSummary();});
       combo.append(status);row.append(combo);window.attachDescriptionPicker?.(input,list,toggle,save,picker);
       if(descriptions.error)row.append(paragraph(descriptions.error,'bank-warning'));
-      row.append(paragraph((r.amount>0?'Entrata: ':'Uscita: ')+fmtEUR(r.amount),'bank-amount '+(r.amount>0?'bank-income':'bank-expense')));
+      row.append(paragraph(r.amount>0?fmtEUR(r.amount):'—','bank-amount bank-income'+(r.amount>0?'':' bank-amount-empty')));row.append(paragraph(r.amount<0?fmtEUR(Math.abs(r.amount)):'—','bank-amount bank-expense'+(r.amount<0?'':' bank-amount-empty')));
+      const typeCell=document.createElement('div');typeCell.className='bank-type-cell';row.append(typeCell);
       const transferLabel=document.createElement('label');transferLabel.className='bank-transfer-check';
       const check=document.createElement('input');check.type='checkbox';check.checked=!!r.transfer;check.disabled=attempted||importing;check.setAttribute('aria-label','Giroconto operazione '+(i+1));
-      check.addEventListener('change',()=>{r.transfer=check.checked;refreshRow(r,i,row,true);});transferLabel.append(check,document.createTextNode(' Giroconto'));row.append(transferLabel);
-      const label=document.createElement('label');label.htmlFor=(r.transfer?'bankRowAccount-':'bankRowType-')+i;label.textContent=r.transfer?(r.amount>0?'Dal conto *':'Verso il conto *'):'Tipologia *';row.append(label);
+      check.addEventListener('change',()=>{r.transfer=check.checked;refreshRow(r,i,row,true);});transferLabel.append(check,document.createTextNode(' Giroconto'));typeCell.append(transferLabel);
+      const label=document.createElement('label');label.htmlFor=(r.transfer?'bankRowAccount-':'bankRowType-')+i;label.textContent=r.transfer?(r.amount>0?'Dal conto *':'Verso il conto *'):'Tipologia *';typeCell.append(label);
       const dropdown=document.createElement('select');dropdown.id=label.htmlFor;dropdown.disabled=attempted||importing;
       const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=r.transfer?'— Seleziona conto —':'— Seleziona tipologia —';dropdown.append(placeholder);
       const mapped=window.TypeMapping?.apply(dir,r.mapSource,r.type,r.categoryId,validTypes(r),visibleCategories());
       const visibleTypes=(!r.transfer&&r.mapSource==='category'&&mapped?.allowed)?validTypes(r).filter(t=>mapped.allowed.includes(String(t.value))):validTypes(r);
       (r.transfer?transferAccounts().filter(c=>String(c.value)!==String(acct?.value)):visibleTypes).forEach(t=>{const option=document.createElement('option');option.value=t.value;option.textContent=t.label;dropdown.append(option);});
-      dropdown.value=(r.transfer?r.otherAccount:r.type)||'';dropdown.addEventListener('change',()=>{if(r.transfer){r.otherAccount=dropdown.value||null;refreshRow(r,i,row);}else{r.type=dropdown.value||null;r.mapSource='type';const m=window.TypeMapping?.apply(dir,'type',r.type,r.categoryId,validTypes(r),visibleCategories());if(m)r.categoryId=m.category||null;refreshRow(r,i,row);}});row.append(dropdown);
+      dropdown.value=(r.transfer?r.otherAccount:r.type)||'';dropdown.addEventListener('change',()=>{if(r.transfer){r.otherAccount=dropdown.value||null;refreshRow(r,i,row);}else{r.type=dropdown.value||null;r.mapSource='type';const m=window.TypeMapping?.apply(dir,'type',r.type,r.categoryId,validTypes(r),visibleCategories());if(m)r.categoryId=m.category||null;refreshRow(r,i,row);}});typeCell.append(dropdown);
       let catSelect=null;
       if(!r.transfer){
-        const cl=document.createElement('label');cl.htmlFor='bankRowCategory-'+i;cl.textContent='Categoria (facoltativa)';row.append(cl);
+        const catCell=document.createElement('div');catCell.className='bank-category-cell';row.append(catCell);const cl=document.createElement('label');cl.htmlFor='bankRowCategory-'+i;cl.textContent='Categoria (facoltativa)';catCell.append(cl);
         catSelect=document.createElement('select');catSelect.id=cl.htmlFor;catSelect.disabled=attempted||importing;
         const empty=document.createElement('option');empty.value='';empty.textContent='— Nessuna —';catSelect.append(empty);
         const cats=(r.mapSource==='type'&&mapped?.allowed)?visibleCategories().filter(c=>mapped.allowed.includes(String(c.value))):visibleCategories();
         cats.forEach(c=>{const option=document.createElement('option');option.value=c.value;option.textContent=c.label;catSelect.append(option);});
-        catSelect.value=r.categoryId||'';catSelect.addEventListener('change',()=>{r.categoryId=catSelect.value||null;r.mapSource='category';const m=window.TypeMapping?.apply(dir,'category',r.type,r.categoryId,validTypes(r),visibleCategories());if(m)r.type=m.type||null;refreshRow(r,i,row);});row.append(catSelect);
+        catSelect.value=r.categoryId||'';catSelect.addEventListener('change',()=>{r.categoryId=catSelect.value||null;r.mapSource='category';const m=window.TypeMapping?.apply(dir,'category',r.type,r.categoryId,validTypes(r),visibleCategories());if(m)r.type=m.type||null;refreshRow(r,i,row);});catCell.append(catSelect);
       }
       if(!r.booked){
         row.append(paragraph('Operazione non contabilizzata: tieni premuto per rimuoverla dalla lista.','bank-warning'));
@@ -184,9 +185,13 @@
         row.addEventListener('contextmenu',e=>{if(!attempted&&!importing)e.preventDefault();});
         row.addEventListener('click',e=>{if(Date.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();suppressClickUntil=0;}},true);
       }
-      r.issuesNode=paragraph('', 'bank-warning');row.append(r.issuesNode);
-      r.statusNode=paragraph(r.status||'', 'bank-status');row.append(r.statusNode);
-      const match=matchDetails(r);if(match)row.append(match);
+      const statusCell=document.createElement('div');statusCell.className='bank-status-cell';
+      if(!r.booked)statusCell.append(paragraph('Non contabilizzata','bank-state bank-state-unbooked'));
+      const reviewState=matchState!=='ready'?'Da verificare':matching(r).length&&r.matchDecision!=='include'?'Sospesa':'Verificata';statusCell.append(paragraph(reviewState,'bank-state bank-state-'+(reviewState==='Sospesa'?'suspended':reviewState==='Verificata'?'verified':'pending')));
+      if(r.matchDecision==='ignore')statusCell.append(paragraph('Non verrà caricata','bank-state-note'));
+      r.issuesNode=paragraph('', 'bank-warning');statusCell.append(r.issuesNode);
+      r.statusNode=paragraph(r.status||'', 'bank-status');statusCell.append(r.statusNode);
+      const match=matchDetails(r);if(match)statusCell.append(match);const unbookedWarning=row.querySelector(':scope > .bank-warning'),removeButton=row.querySelector(':scope > .bank-remove');if(unbookedWarning)statusCell.append(unbookedWarning);if(removeButton)statusCell.append(removeButton);row.append(statusCell);
       const candidates=matching(r);
       const shell=document.createElement('div');shell.className='bank-entry'+(candidates.length?' has-match':'');
       const drawer=document.createElement('div');drawer.className='bank-drawer';row.classList.toggle('bank-chosen',r.matchDecision==='include');drawer.append(row);
@@ -210,11 +215,11 @@
     const linksByDirection={};if(window.TypeMapping?.activeLinks){for(const dir of ['i','o'])if(rows.some(r=>!r.transfer&&r.type&&r.categoryId&&(r.amount>0?'i':'o')===dir))linksByDirection[dir]=window.TypeMapping.activeLinks(dir);}
     const included=rows.filter(r=>r.matchDecision!=='ignore');
     const allProblems=rows.map(r=>r.matchDecision==='ignore'?[]:problems(r,acct,linksByDirection));
-    rows.forEach((r,i)=>{if(r.issuesNode)r.issuesNode.textContent=allProblems[i].filter(x=>x!=='Tipologia da assegnare').join('. ');});
+    rows.forEach((r,i)=>{if(r.issuesNode){r.issuesNode.textContent=allProblems[i].filter(x=>x!=='Tipologia da assegnare').join('. ');r.issuesNode.title=r.issuesNode.textContent;}});
     const missing=included.filter(r=>!ready(r,acct)).length;
     const pending=rows.filter(r=>!r.booked).length;
     const showCounters=hasResult||rows.length>0;
-    $bank('bankReviewControls').classList.toggle('hidden',!showCounters);const visible=rows.filter(visibleRow);$bank('bankSelectAll').checked=visible.length>0&&visible.every(r=>selection.has(r));$bank('bankSelectAll').indeterminate=visible.some(r=>selection.has(r))&&!$bank('bankSelectAll').checked;$bank('bankDeleteSelected').disabled=!selection.size||attempted||importing;$bank('bankCheckAgain').disabled=!acct||!hasResult||matchState==='loading'||attempted||importing;$bank('bankMatchStatus').textContent=matchState==='loading'?'Verifica sul Tool in corso…':matchState==='error'?'Verifica non riuscita: riprova prima di caricare.':matchState==='ready'?rows.filter(r=>matching(r).length).length+' possibili corrispondenze':'Seleziona un conto per il confronto.';
+    $bank('bankReviewControls').classList.toggle('hidden',!showCounters);const visible=rows.filter(visibleRow);$bank('bankSelectAll').checked=visible.length>0&&visible.every(r=>selection.has(r));$bank('bankSelectAll').indeterminate=visible.some(r=>selection.has(r))&&!$bank('bankSelectAll').checked;$bank('bankDeleteSelected').disabled=!selection.size||attempted||importing;$bank('bankCheckAgain').disabled=!compare.value||!hasResult||matchState==='loading'||attempted||importing;$bank('bankMatchStatus').textContent=matchState==='loading'?'Verifica sul Tool in corso…':matchState==='error'?'Verifica non riuscita: riprova prima di caricare.':matchState==='ready'?rows.filter(r=>matching(r).length).length+' possibili corrispondenze':'Seleziona un conto per il confronto.';
     $bank('bankStats').classList.toggle('hidden',!showCounters);
     $bank('bankReadyBox').classList.toggle('hidden',!showCounters);
     screen.classList.toggle('has-counters',showCounters);
@@ -228,7 +233,7 @@
     const invalid=!acct||!state.user||!state.year||$bank('btnBankImport').disabled||!included.length||errors.length||matchState!=='ready'||rows.some(r=>matching(r).length&&!r.matchDecision)||allProblems.some(issues=>issues.length);
     upload.disabled=!!(invalid||processing||importing||attempted||draftConflict);
     if($bank('bankBack'))$bank('bankBack').disabled=importing;
-    file.disabled=processing||attempted||importing;account.disabled=attempted||importing;reset.classList.toggle('hidden',!hasResult);reset.disabled=importing;
+    file.disabled=processing||attempted||importing;account.disabled=attempted||importing;compare.disabled=attempted||importing;reset.classList.toggle('hidden',!hasResult);reset.disabled=importing;
   }
   async function readPdf(f){
     if(!f || attempted||importing)return; const id=++generation;processing=true;summary.textContent='Analisi del PDF sul dispositivo…';render();
@@ -243,7 +248,7 @@
         const result=BankStatement.parsePages(pages);if(id!==generation)return;if(result.errors.length && hasResult){outcome='Il nuovo PDF non è stato riconosciuto. La bozza precedente è stata mantenuta.';return;}outcome='';selection.clear();rows=result.rows.map(r=>({...r,original:r.description,type:null,status:''}));errors=result.errors;hasResult=rows.length>0||!errors.length;
       }finally{if(doc)await doc.destroy();else await task.destroy();}
     }catch(err){if(id!==generation)return;const message=err?.name==='PasswordException'?'PDF protetto da password: usa una copia senza password.':'PDF non leggibile o formato non supportato.';if(hasResult)outcome=message+' La bozza precedente è stata mantenuta.';else errors=[message];}
-    finally{if(id===generation){processing=false;render();if(hasResult&&chosenAccount())checkMatches();}}
+    finally{if(id===generation){processing=false;render();if(hasResult&&compare.value)checkMatches();}}
   }
   function confirmRemoval(r){
     if(attempted||importing||confirmDialog.open||!rows.includes(r))return;
@@ -286,15 +291,15 @@
     const f=file.files?.[0];if(!f)return;
     if(hasResult){file.value='';confirmAction('Sostituire la bozza corrente con questo estratto? Le modifiche alla bozza andranno perse se il nuovo PDF viene letto correttamente.','Sostituisci bozza',()=>readPdf(f));}
     else readPdf(f);
-  });account.addEventListener('change',()=>checkMatches());
+  });account.addEventListener('change',()=>{if(!compareTouched){compare.value=account.value;compare.dispatchEvent(new Event('input',{bubbles:true}));}checkMatches();});compare.addEventListener('change',()=>{compareTouched=true;checkMatches();});
   $bank('bankSearch').addEventListener('input',render);$bank('bankFilter').addEventListener('change',render);$bank('bankCheckAgain').addEventListener('click',checkMatches);
   $bank('bankSelectAll').addEventListener('change',e=>{for(const r of rows.filter(visibleRow)){if(e.target.checked)selection.add(r);else selection.delete(r);}render();});
   $bank('bankDeleteSelected').addEventListener('click',()=>{if(!selection.size||attempted||importing)return;confirmAction('Rimuovere '+selection.size+' operazioni selezionate dalla bozza? Nessuna operazione verrà eliminata dalla banca o dal Tool.','Rimuovi',()=>{rows=rows.filter(r=>!selection.has(r));selection.clear();render();});});
   $bank('btnBankImport').onclick=()=>{
     if(!state.user||$bank('btnBankImport').disabled)return;
-    const old=account.value;fillSelect(account,state.conti,'— Seleziona conto —');if(old)account.value=old;
+    const old=account.value,oldCompare=compare.value;fillSelect(account,state.conti,'— Seleziona conto —');fillSelect(compare,state.conti,'— Seleziona conto —');if(old)account.value=old;if(oldCompare)compare.value=oldCompare;compare.dispatchEvent(new Event('input',{bubbles:true}));
     const key=contextKey();if(key!==draftKey || !hasResult){draftKey=key;loadDraft();}
-    marker=Date.now().toString(36)+Math.random().toString(36).slice(2);history.pushState({...history.state,abaBank:marker},'');document.querySelector('.wrap').inert=true;screen.classList.remove('hidden');screen.focus({preventScroll:true});render();if(hasResult&&chosenAccount()&&!attempted)checkMatches();
+    marker=Date.now().toString(36)+Math.random().toString(36).slice(2);history.pushState({...history.state,abaBank:marker},'');document.querySelector('.wrap').inert=true;screen.classList.remove('hidden');screen.focus({preventScroll:true});render();if(hasResult&&compare.value&&!attempted)checkMatches();
   };
   function closeBank(){if(confirmDialog.open)confirmDialog.close();screen.classList.add('hidden');document.querySelector('.wrap').inert=false;$bank('btnBankImport').focus({preventScroll:true});}
   function navigateBankBack(){if(importing)return;if(history.state?.abaBank===marker)history.back();else closeBank();}
