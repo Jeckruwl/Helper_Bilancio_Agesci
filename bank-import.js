@@ -110,11 +110,17 @@
     render();
   }
   function decision(r,value){r.matchDecision=value;render();}
-  function matchDetails(r){
-    const candidates=matching(r);if(!candidates.length)return null;
-    const wrap=document.createElement('div');wrap.className='bank-matches';const details=document.createElement('details');details.className='bank-match-details';const title=document.createElement('summary');title.textContent='Confronta ('+candidates.length+')';details.append(title);
-    for(const item of candidates){const p=paragraph([String(item.data_operazione||'').slice(0,10).split('-').reverse().join('/'),item.descrizione||'—',fmtEUR(r.amount),item.e_descrizionetipo||item.u_descrizionetipo||'',item.note||''].filter(Boolean).join(' · '));details.append(p);}wrap.append(details);
-    const actions=document.createElement('div');actions.className='bank-match-actions';for(const [value,text] of [['ignore','Già presente: non caricare'],['include','Operazione distinta: carica']]){const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',String(r.matchDecision===value));b.disabled=attempted||importing;b.onclick=()=>decision(r,value);actions.append(b);}wrap.append(actions);return wrap;
+  function comparisonRow(r,item){
+    const comparison=document.createElement('article');comparison.className='bank-comparison-row';comparison.setAttribute('aria-label','Corrispondenza già presente nel Tool Bilancio');
+    const type=item.e_descrizionetipo||item.u_descrizionetipo||'';
+    const rawCategory=item.categoria||item.categoria_nome||item.descrizionecategoria||item.categoriaLabel;
+    const category=typeof rawCategory==='string'?rawCategory:state.categorie.find(c=>String(c.value)===String(item.idcategoria))?.label||'';
+    const incoming=Number(item.e_importo)||0,outgoing=Number(item.u_importo)||0;
+    const transfer=item.idconto_movimento!=null&&String(item.idconto_movimento)!==''&&String(item.idconto_movimento)!=='0';
+    const values=[String(item.data_operazione||'').slice(0,10).split('-').reverse().join('/'),item.descrizione,type,category,incoming>0?fmtEUR(incoming):'—',outgoing>0?fmtEUR(outgoing):'—',transfer?'Sì':'—'];
+    const names=['data','descrizione','tipologia','categoria','entrata','uscita','giroconto'];values.forEach((value,i)=>{const cell=document.createElement('span');cell.className='bank-comparison-'+names[i];cell.textContent=value||'—';cell.title=cell.textContent;comparison.append(cell);});
+    const actions=document.createElement('div');actions.className='bank-match-actions';actions.setAttribute('role','group');actions.setAttribute('aria-label','Scelta per la corrispondenza');
+    for(const [value,text,label] of [['ignore','Non caricare','Già presente: non caricare questa operazione'],['include','Carica distinta','Operazione distinta: includi nel caricamento']]){const button=document.createElement('button');button.type='button';button.textContent=text;button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(r.matchDecision===value));button.disabled=attempted||importing;button.onclick=()=>decision(r,value);actions.append(button);}comparison.append(actions);return comparison;
   }
   function paragraph(text,cls){const p=document.createElement('p');p.textContent=text;if(cls)p.className=cls;return p;}
   function descriptionContext(){const i=state.incarico;return {userId:state.user?.userInfo?.codiceSocio,yearId:state.year?.value,role:i?.tipoIncarico,access:i?.accessoTipo,region:i?.dati?.creg,zone:i?.dati?.czona,group:i?.dati?.ord,roleUnit:i?.codiceUnita,unitCode:categoryUnitCode()};}
@@ -216,7 +222,7 @@
       const stateLine=document.createElement('div');stateLine.className='bank-state-line';
       if(!r.booked)stateLine.append(paragraph('Non contabilizzata','bank-state bank-state-unbooked'));
       else{const reviewState=matchState!=='ready'?'Da verificare':matching(r).length&&r.matchDecision!=='include'?'Sospesa':'Verificata';stateLine.append(paragraph(reviewState,'bank-state bank-state-'+(reviewState==='Sospesa'?'suspended':reviewState==='Verificata'?'verified':'pending')));}
-      const match=matchDetails(r);if(match)stateLine.append(match);statusCell.append(stateLine);
+      statusCell.append(stateLine);
       const messageLine=document.createElement('div');messageLine.className='bank-message-line';
       if(r.matchDecision==='ignore')messageLine.append(paragraph('Non verrà caricata','bank-state-note'));
       r.issuesNode=paragraph('', 'bank-warning');messageLine.append(r.issuesNode);
@@ -228,7 +234,7 @@
       if(candidates.length){const peer=document.createElement('article');peer.className='bank-tool-card'+(r.matchDecision==='ignore'?' bank-chosen':'');peer.tabIndex=0;peer.append(paragraph('Operazione già presente sul Tool','bank-tool-title'));for(const c of candidates)peer.append(paragraph([String(c.data_operazione||'').slice(0,10).split('-').reverse().join('/'),c.descrizione||'—',fmtEUR(r.amount),c.e_descrizionetipo||c.u_descrizionetipo||'',c.note||''].filter(Boolean).join(' · ')));const use=document.createElement('button');use.type='button';use.textContent='Già presente: non caricare';use.disabled=attempted||importing;use.onclick=()=>decision(r,'ignore');peer.append(use);drawer.append(peer);
         let scrollTimer;drawer.addEventListener('scroll',()=>{if(innerWidth>700||attempted||importing)return;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{if(!drawer.isConnected)return;const side=drawer.scrollLeft>drawer.clientWidth/2?'ignore':'include';if(side!==r.matchDecision)decision(r,side);},150);},{passive:true});
       }
-      shell.append(drawer);if(previous)previous.closest('.bank-entry').replaceWith(shell);else rowsEl.append(shell);
+      shell.append(drawer);for(const candidate of candidates)shell.append(comparisonRow(r,candidate));if(previous)previous.closest('.bank-entry').replaceWith(shell);else rowsEl.append(shell);
       if(candidates.length&&r.matchDecision==='ignore'&&innerWidth<=700)requestAnimationFrame(()=>{drawer.scrollLeft=drawer.clientWidth;});
       window.registerSelectMenu?.(dropdown);installInlineDropdown(dropdown);if(catSelect){window.registerSelectMenu?.(catSelect);installInlineDropdown(catSelect);}
       return row;
