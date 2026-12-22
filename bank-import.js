@@ -124,10 +124,37 @@
     }catch(e){return {items:[],error:e.message||'Impossibile leggere le descrizioni salvate.'};}
   }
   function render(){
-    rowsEl.replaceChildren();const acct=chosenAccount(), descriptions=savedDescriptions();
+    closeInlineDropdown();rowsEl.replaceChildren();const acct=chosenAccount(), descriptions=savedDescriptions();
     const display=rows.map((r,i)=>({r,i}));if(sortKey){const value=r=>sortKey==='date'?r.date:sortKey==='income'?(r.amount>0?r.amount:null):(r.amount<0?-r.amount:null);display.sort((a,b)=>{const x=value(a.r),y=value(b.r);if(x==null||y==null)return x==null&&y==null?a.i-b.i:x==null?1:-1;return (sortKey==='date'?String(x).localeCompare(String(y)):x-y)*(sortDirection==='ascending'?1:-1)||a.i-b.i;});}display.forEach(({r,i})=>{if(visibleRow(r))renderRow(r,i,acct,descriptions);});
     updateSummary();
   }
+  // Stesso pannello delle descrizioni, solo per i campi di revisione desktop.
+  let inlineDropdown=null;
+  function closeInlineDropdown(restoreFocus=false){if(!inlineDropdown)return;const {panel,trigger}=inlineDropdown;inlineDropdown=null;panel.remove();trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-haspopup',window.matchMedia('(min-width: 701px)').matches?'listbox':'dialog');trigger.removeAttribute('aria-controls');if(restoreFocus&&trigger.isConnected)trigger.focus({preventScroll:true});}
+  function installInlineDropdown(select){
+    const trigger=select.nextElementSibling;if(!trigger)return;
+    const desktop=()=>window.matchMedia('(min-width: 701px)').matches;
+    function open(){
+      if(select.disabled)return;if(inlineDropdown?.select===select){closeInlineDropdown(true);return;}closeInlineDropdown();
+      const panel=document.createElement('div');panel.className='description-choices bank-inline-choices';panel.id='bankInlineChoices';panel.setAttribute('role','group');panel.setAttribute('aria-label',select.id.startsWith('bankRowType-')?'Seleziona tipologia':'Seleziona categoria');
+      const search=document.createElement('input');search.type='search';search.className='bank-inline-search';search.placeholder='Cerca una voce';search.setAttribute('aria-label',panel.getAttribute('aria-label'));search.setAttribute('aria-controls','bankInlineOptions');search.setAttribute('role','combobox');search.setAttribute('aria-expanded','true');search.setAttribute('aria-autocomplete','list');
+      const options=document.createElement('div');options.id='bankInlineOptions';options.setAttribute('role','listbox');options.setAttribute('aria-label',panel.getAttribute('aria-label'));panel.append(search,options);screen.append(panel);
+      trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','true');trigger.setAttribute('aria-controls',panel.id);inlineDropdown={select,trigger,panel};
+      const anchor=trigger.getBoundingClientRect(),width=Math.min(Math.max(anchor.width*2,600),innerWidth-16);panel.style.width=width+'px';panel.style.left=Math.max(8,Math.min(anchor.left,innerWidth-width-8))+'px';
+      const below=innerHeight-anchor.bottom-8,above=anchor.top-8,desired=260,placeAbove=below<desired&&above>below;panel.style.maxHeight=Math.max(80,Math.min(desired,placeAbove?above:below))+'px';panel.style.top=(anchor.bottom+4)+'px';
+      const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it');
+      function listOptions(){options.replaceChildren();const query=normalize(search.value.trim());for(const option of select.options){if(option.hidden||!normalize(option.textContent).includes(query))continue;const button=document.createElement('button');button.type='button';button.className='description-choice bank-inline-option';button.textContent=option.textContent;button.setAttribute('role','option');button.setAttribute('aria-selected',String(option.selected));button.disabled=option.disabled||!!option.closest('optgroup:disabled');button.addEventListener('click',()=>{const changed=select.selectedIndex!==option.index,id=select.id;select.selectedIndex=option.index;closeInlineDropdown();if(changed){select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));}const next=$bank(id)?.nextElementSibling;if(next&&!next.disabled)next.focus({preventScroll:true});});options.append(button);}if(!options.children.length){const empty=document.createElement('div');empty.className='description-choice-empty';empty.textContent='Nessuna voce trovata.';options.append(empty);}}
+      search.addEventListener('input',listOptions);panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeInlineDropdown(true);return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){const items=[...options.querySelectorAll('button:not(:disabled)')];if(!items.length)return;e.preventDefault();const index=items.indexOf(document.activeElement);items[index<0?0:Math.max(0,Math.min(items.length-1,index+(e.key==='ArrowDown'?1:-1)))].focus();}else if(e.key==='Enter'&&document.activeElement===search){const first=options.querySelector('button:not(:disabled)');if(first){e.preventDefault();first.click();}}});listOptions();if(placeAbove)panel.style.top=Math.max(8,anchor.top-panel.getBoundingClientRect().height-4)+'px';search.focus({preventScroll:true});
+    }
+    trigger.setAttribute('aria-haspopup',desktop()?'listbox':'dialog');trigger.setAttribute('aria-expanded','false');
+    trigger.addEventListener('focus',()=>trigger.setAttribute('aria-haspopup',desktop()?'listbox':'dialog'));
+    trigger.addEventListener('click',e=>{if(!desktop())return;e.preventDefault();e.stopImmediatePropagation();open();},true);
+    trigger.addEventListener('keydown',e=>{if(e.key==='Escape'&&inlineDropdown?.select===select){e.preventDefault();e.stopPropagation();closeInlineDropdown(true);}else if(desktop()&&e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();if(!inlineDropdown||inlineDropdown.select!==select)open();}});
+  }
+  document.addEventListener('pointerdown',e=>{if(inlineDropdown&&!inlineDropdown.panel.contains(e.target)&&!inlineDropdown.trigger.contains(e.target))closeInlineDropdown();});
+  document.addEventListener('focusin',e=>{if(inlineDropdown&&!inlineDropdown.panel.contains(e.target)&&!inlineDropdown.trigger.contains(e.target))closeInlineDropdown();});
+  document.addEventListener('scroll',e=>{if(inlineDropdown&&!inlineDropdown.panel.contains(e.target))closeInlineDropdown();},true);
+  window.addEventListener('resize',()=>closeInlineDropdown());
   function renderRow(r,i,acct,descriptions,previous){
       if(r.categoryId===undefined){r.categoryId=categoryMatch(r.category)?.value||null;if(r.categoryId && window.TypeMapping){const initial=window.TypeMapping.apply(r.amount>0?'i':'o','category',r.type,r.categoryId,validTypes(r),visibleCategories());r.type=initial.type||null;r.mapSource='category';}}
       const row=document.createElement('article');row.className='bank-row'+(r.booked?'':' bank-unbooked');row.tabIndex=-1;row.setAttribute('aria-label','Operazione '+(i+1));
@@ -202,10 +229,11 @@
       }
       shell.append(drawer);if(previous)previous.closest('.bank-entry').replaceWith(shell);else rowsEl.append(shell);
       if(candidates.length&&r.matchDecision==='ignore'&&innerWidth<=700)requestAnimationFrame(()=>{drawer.scrollLeft=drawer.clientWidth;});
-      window.registerSelectMenu?.(dropdown);if(catSelect)window.registerSelectMenu?.(catSelect);
+      window.registerSelectMenu?.(dropdown);if(!r.transfer)installInlineDropdown(dropdown);if(catSelect){window.registerSelectMenu?.(catSelect);installInlineDropdown(catSelect);}
       return row;
   }
   function refreshRow(r,i,previous,focusTransfer=false){
+    closeInlineDropdown();
     const row=renderRow(r,i,chosenAccount(),savedDescriptions(),previous);
     if(focusTransfer){row.querySelector('.bank-transfer-check input').focus({preventScroll:true});if(r.transfer){const select=row.querySelector('#bankRowAccount-'+i),target=select?.closest('.select-wrapper')||select;if(target){target.classList.add('bank-transfer-highlight');setTimeout(()=>target.classList.remove('bank-transfer-highlight'),2000);}}}
     updateSummary();
@@ -344,7 +372,7 @@
     const key=contextKey();if(key!==draftKey || !hasResult){draftKey=key;loadDraft();}
     marker=Date.now().toString(36)+Math.random().toString(36).slice(2);history.pushState({...history.state,abaBank:marker},'');document.querySelector('.wrap').inert=true;screen.classList.remove('hidden');screen.focus({preventScroll:true});render();if(hasResult&&chosenAccount()&&!attempted)checkMatches();
   };
-  function closeBank(){if(filterMenu){filterMenu.hidden=true;filterTrigger?.setAttribute('aria-expanded','false');}if(confirmDialog.open)confirmDialog.close();if($bank('bankRestoreDialog').open)$bank('bankRestoreDialog').close();screen.classList.add('hidden');document.querySelector('.wrap').inert=false;$bank('btnBankImport').focus({preventScroll:true});}
+  function closeBank(){closeInlineDropdown();if(filterMenu){filterMenu.hidden=true;filterTrigger?.setAttribute('aria-expanded','false');}if(confirmDialog.open)confirmDialog.close();if($bank('bankRestoreDialog').open)$bank('bankRestoreDialog').close();screen.classList.add('hidden');document.querySelector('.wrap').inert=false;$bank('btnBankImport').focus({preventScroll:true});}
   function navigateBankBack(){if(importing)return;if(history.state?.abaBank===marker)history.back();else closeBank();}
   if($bank('bankBack'))$bank('bankBack').onclick=navigateBankBack;
   window.addEventListener('popstate',()=>{

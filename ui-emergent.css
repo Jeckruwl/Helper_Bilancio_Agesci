@@ -599,3 +599,10 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
 .bank-row.bank-pending-highlight::after{content:"";position:absolute;inset:1px;z-index:50;pointer-events:none;box-sizing:border-box;border:3px solid #92b3d7;border-radius:inherit;animation:bank-pending-border-pulse 1s ease-in-out 2}
 @keyframes bank-pending-border-pulse{0%,100%{border-color:rgba(146,179,215,.28)}50%{border-color:#92b3d7}}
 @media(prefers-reduced-motion:reduce){.bank-row.bank-pending-highlight::after{animation:none;border-color:#92b3d7}}
+/* Voci tipologia e categoria nello stesso pannello delle descrizioni. */
+.bank-screen .bank-inline-choices{position:fixed;z-index:120;left:0;right:auto;top:0;display:flex;flex-direction:column;width:auto;max-width:none;overflow:hidden}
+.bank-inline-search{flex:none;width:calc(100% - 12px);margin:6px;font:inherit}
+.bank-inline-choices [role=listbox]{overflow:auto;overscroll-behavior:contain}
+.bank-screen .bank-inline-choices button.bank-inline-option:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palette-item,.bank-pending-link){display:block;width:100%;text-align:left;font:inherit;border:0!important;border-radius:0;background:transparent!important;color:var(--txt)!important;box-shadow:none!important}
+.bank-screen .bank-inline-choices button.bank-inline-option:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palette-item,.bank-pending-link):is(:hover,:focus-visible,[aria-selected=true]){background:#462678!important;color:#fff!important}
+.bank-screen .bank-inline-choices button.bank-inline-option:disabled{opacity:.5;cursor:not-allowed}

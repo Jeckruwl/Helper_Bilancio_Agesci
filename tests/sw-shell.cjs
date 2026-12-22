@@ -15,7 +15,7 @@ vm.runInNewContext(fs.readFileSync('sw.js', 'utf8'), {self, caches, URL, Promise
   let task;
   handlers.install({waitUntil: p => task = p}); await task;
   assert(shell.includes('./index.html'));
-  assert(shell.includes('./ui-emergent.css?v=149'));
+  assert(shell.includes('./ui-emergent.css?v=150'));
   assert(shell.includes('./assets/body-bg.png'));
   assert(shell.includes('./assets/body-bg-inverted.png'));
   assert(shell.includes('./descriptions-store.js?v=2'));
@@ -26,7 +26,7 @@ vm.runInNewContext(fs.readFileSync('sw.js', 'utf8'), {self, caches, URL, Promise
   assert(shell.includes('./cash-flow-model.js?v=1'));
   assert(shell.includes('./cash-flow.js?v=1'));
   assert(shell.includes('./receipt.js?v=2'));
-  assert(shell.includes('./bank-import.js?v=209'));
+  assert(shell.includes('./bank-import.js?v=210'));
   assert(!shell.some(s => /(?:mapping-v\d+|bank-import-v\d+)\.js/.test(s)));
   assert(shell.includes('./vendor/roboto/Roboto-variable.ttf'));
   assert(shell.includes('./vendor/roboto/Roboto-variable-italic.ttf'));
