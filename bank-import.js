@@ -312,7 +312,16 @@
     ++generation;++matchRun;matches=[];matchState='idle';sourceFingerprint=null;pendingAccount='';rows=[];errors=[];attempted=false;hasResult=false;outcome='';draftWarning='';file.value='';render();
   });
   let pendingHighlightRun=0;
-  $bank('bankPending').addEventListener('click',()=>{let row=rowsEl.querySelector('.bank-unbooked');if(!row&&rows.some(r=>!r.booked)){statusFilter='all';$bank('bankSearch').value='';const trigger=$bank('bankFilterTrigger'),menu=$bank('bankFilterMenu');trigger?.classList.remove('bank-filter-active');menu?.querySelectorAll('[data-bank-filter]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.bankFilter==='all')));if($bank('bankFilter'))$bank('bankFilter').value='all';render();row=rowsEl.querySelector('.bank-unbooked');}if(!row)return;const run=++pendingHighlightRun;row.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});row.focus({preventScroll:true});const target=row;setTimeout(()=>{if(run!==pendingHighlightRun||!target.isConnected)return;target.classList.remove('bank-pending-highlight');void target.offsetWidth;target.classList.add('bank-pending-highlight');setTimeout(()=>{if(run===pendingHighlightRun)target.classList.remove('bank-pending-highlight');},2000);},350);});
+  $bank('bankPending').addEventListener('click',()=>{
+    let row=rowsEl.querySelector('.bank-unbooked');
+    if(!row&&rows.some(r=>!r.booked)){statusFilter='all';$bank('bankSearch').value='';const trigger=$bank('bankFilterTrigger'),menu=$bank('bankFilterMenu');trigger?.classList.remove('bank-filter-active');menu?.querySelectorAll('[data-bank-filter]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.bankFilter==='all')));if($bank('bankFilter'))$bank('bankFilter').value='all';render();row=rowsEl.querySelector('.bank-unbooked');}
+    if(!row)return;const run=++pendingHighlightRun,target=row;let pulseNumber=0;
+    const pulse=()=>{if(run!==pendingHighlightRun||!target.isConnected)return;const pulseId=++pulseNumber;target.classList.remove('bank-pending-highlight');void target.offsetWidth;target.classList.add('bank-pending-highlight');setTimeout(()=>{if(run===pendingHighlightRun&&pulseId===pulseNumber)target.classList.remove('bank-pending-highlight');},2000);};
+    const rect=target.getBoundingClientRect(),screenRect=screen.getBoundingClientRect();const needsScroll=screen.scrollHeight>screen.clientHeight&&Math.abs((rect.top+rect.bottom-screenRect.top-screenRect.bottom)/2)>40;
+    let restarted=false;const restartAfterScroll=()=>{if(restarted)return;restarted=true;screen.removeEventListener('scrollend',restartAfterScroll);pulse();};
+    if(needsScroll){screen.addEventListener('scrollend',restartAfterScroll,{once:true});setTimeout(restartAfterScroll,1800);}
+    target.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});target.focus({preventScroll:true});pulse();
+  });
   file.addEventListener('change',()=>{
     const f=file.files?.[0];if(!f)return;
     file.value='';readPdf(f);

@@ -595,6 +595,8 @@ select:not([multiple]):not([size]){appearance:none;-webkit-appearance:none;backg
 .bank-table-head button.table-column-trigger:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palette-item,.bank-pending-link){background:transparent!important;color:inherit!important;border:0!important;box-shadow:none!important}
 .bank-table-head button.bank-filter-active:not(.select-trigger,.map-port,.map-node-remove,.select-option,.map-palette-item,.bank-pending-link){color:var(--viola)!important}
 @media(min-width:701px) and (max-width:1050px){.bank-review-controls{flex-wrap:wrap}}
-.bank-row.bank-pending-highlight{outline:2px solid #92b3d7!important;outline-offset:-2px;animation:bank-transfer-pulse 1s ease-in-out 2}
-@media(prefers-reduced-motion:reduce){.bank-row.bank-pending-highlight{animation:none}}
+.bank-row.bank-pending-highlight{position:relative}
+.bank-row.bank-pending-highlight::after{content:"";position:absolute;inset:1px;z-index:50;pointer-events:none;box-sizing:border-box;border:3px solid #92b3d7;border-radius:inherit;animation:bank-pending-border-pulse 1s ease-in-out 2}
+@keyframes bank-pending-border-pulse{0%,100%{border-color:rgba(146,179,215,.28)}50%{border-color:#92b3d7}}
+@media(prefers-reduced-motion:reduce){.bank-row.bank-pending-highlight::after{animation:none;border-color:#92b3d7}}
 #bankAccountStatus:not([hidden]){margin:6px 0 0;color:var(--err);font-size:13px}#bankAccountsRetry:not([hidden]){margin-top:6px}
